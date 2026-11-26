@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://china-bruce.github.io/minigames/sitemap.xml
