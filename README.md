@@ -22,7 +22,7 @@
     pluck-pluck/       # 拔拔鼻毛（拔鼻毛；逻辑在 game.js，art 用 scripts/make-pluck-art.js 生成）
     bubble-wrap/       # 捏泡泡纸（Canvas 程序化绘制 + 合成音效；页面由 /workspace/newgames 的模板生成）
     soap-cutting/      # 切肥皂（Canvas 程序化纹理 + ASMR 合成音）
-    mud-pig-wash/      # 洗猪（AI 生成写实猪图 pig.webp + 程序化泥巴/水流/音效，自研实现）
+    mud-pig-wash/      # 洗猪（真 3D：SDF 生成小猪网格 + three.js 本地打包 three.min.js，MIT；弹性皮肤/泥巴都在着色器里；自研实现）
   functions/api/       # Pages Functions（只有 /api/* 会触发 Functions，静态文件不计调用次数）
     views.js           # GET 浏览量表 / POST 计一次（同 IP 同游戏每天 1 次，每 IP 每分钟 ≤30 次）
     rank.js            # 排行榜：开局令牌 + 分数校验 + 限频

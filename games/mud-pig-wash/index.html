@@ -94,25 +94,33 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
   #hint{bottom:64px}
 }
 #stage:has(#result.show) #sbtns,#stage:has(#result.show) .gbtn{visibility:hidden}
-#btnFlip{font-size:16px}
+#fx{pointer-events:none}
+#hint{bottom:82px}
+.flipbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:8;display:flex;align-items:center;gap:7px;font:inherit;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(#ff8fb1,#e0568a);border:3px solid #fff;border-radius:999px;padding:9px 20px;box-shadow:0 4px 12px #0005;white-space:nowrap;cursor:pointer;pointer-events:auto;text-shadow:0 1px 2px #8a2b50}
+.flipbtn span:first-child{font-size:20px}
+.flipbtn.pulse{animation:fpulse 1.5s ease-in-out infinite}
+@keyframes fpulse{0%,100%{box-shadow:0 4px 12px #0005,0 0 0 0 #ff8fb1cc}60%{box-shadow:0 4px 12px #0005,0 0 0 12px #ff8fb100}}
+.flipbtn:active{transform:translateX(-50%) scale(.94)}
+#stage:has(#result.show) .flipbtn{visibility:hidden}
+@media (min-width:1024px) and (min-height:560px){.flipbtn{bottom:16px}}
 </style>
 </head>
 <body>
 <div id="stage">
   <h1 class="sr" data-t="name">Mud Pig Wash</h1>
-  <canvas id="c" aria-label="Mud Pig Wash game"></canvas>
+  <canvas id="c" aria-label="Mud Pig Wash game"></canvas><canvas id="fx" aria-hidden="true"></canvas>
   <div id="top">
     <div class="col">
       <div class="row1"><header class="gback" id="gback" hidden><a href="../../" id="btnBack" data-t="back">← Back</a></header></div>
       <div id="lvl">Sheet 1</div>
       <div id="score">Popped 0</div>
     </div>
-    <div id="sbtns"><label class="langbtn" data-tt="lang" title="Language"><span aria-hidden="true">🌐</span><span id="langLbl">English</span><span aria-hidden="true">▾</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="mini" id="btnFlip" data-tt="mp.flip" title="Turn around">🔄</button><button class="mini" id="btnSnd" data-tt="sound" title="Sound">🔊</button><button class="mini" id="btnVib" data-tt="vib" title="Vibration">📳</button></div>
+    <div id="sbtns"><label class="langbtn" data-tt="lang" title="Language"><span aria-hidden="true">🌐</span><span id="langLbl">English</span><span aria-hidden="true">▾</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="mini" id="btnSnd" data-tt="sound" title="Sound">🔊</button><button class="mini" id="btnVib" data-tt="vib" title="Vibration">📳</button></div>
   </div>
   <div id="toast"></div>
   <div id="hint"></div>
 
-  <button type="button" class="glink gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
+  <button type="button" class="glink gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button><button type="button" class="flipbtn pulse" id="btnFlip"><span aria-hidden="true">🔄</span><span data-t="mp.flip">Other side</span></button>
   <div class="ov" id="tips" role="dialog" aria-modal="true" aria-labelledby="tipsT">
     <div class="tipbox">
       <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
@@ -174,9 +182,9 @@ const TX={
   "tips.ok": "Got it",
   "tips.more": "Full guide & FAQ",
   "tips.1": "💦 <b>Press and drag</b> to spray water and blast the mud off the pig.",
-  "tips.2": "🔄 Don’t forget the other side — tap <b>🔄</b> (or two-finger tap / right-click) to turn the pig around.",
+  "tips.2": "🔄 Don’t forget the other side — tap the big <b>🔄 Other side</b> button below to spin the pig around (or drag with two fingers / the right mouse button).",
   "step1": "💦 <b>Press and hold</b> (or click and hold), then <b>drag</b> to aim the hose. The thicker the mud, the longer it takes.",
-  "step2": "🔄 <b>Turn the pig around</b> with the 🔄 button (or a two-finger tap, or right-click) and wash the other side too.",
+  "step2": "🔄 <b>Turn the pig around</b> with the big <b>🔄 Other side</b> button at the bottom (or drag with two fingers / the right mouse button to spin it freely) and wash the other side too.",
   "step3": "🐷 When it is all clean the piglet says <b>thank you</b>. Then wash another muddy pig.",
   "lvl": "#{n} {name}",
   "score": "Clean {s}%",
@@ -184,8 +192,8 @@ const TX={
   "vib": "Vibration",
   "lang": "Language",
   "back": "← Back",
-  "mp.flip": "Turn the pig around",
-  "mp.flip.hint": "🔄 Turn the pig around to wash the other side",
+  "mp.flip": "Other side",
+  "mp.flip.hint": "🔄 Tap “Other side” to wash the other flank",
   "mp.n1": "Rosie",
   "mp.n2": "Truffle",
   "mp.n3": "Pinky",
@@ -204,19 +212,19 @@ const TX={
   "rec.text": "So satisfying! Washing a muddy pig 🐷💦 turnoffbrain.com",
   "g.close": "✕ Close",
   "g.about.h": "About Mud Pig Wash",
-  "g.about": "<p><b>Mud Pig Wash</b> is a free pig-washing game that runs in your browser. A piglet is caked in mud — hold the hose, spray it and watch the mud soften, run off and wash away, leaving clean pink skin with a wet sheen. The piglet grunts and squeals as you spray, and says thank you when it is spotless.</p><p>There is no timer or fail state. Thick mud on the legs and belly takes a little longer, and the other side of the pig needs washing too.</p>",
+  "g.about": "<p><b>Mud Pig Wash</b> is a free 3D pig-washing game that runs in your browser. A piglet is caked in mud — hold the hose, spray it and watch the mud soften, run off and wash away, leaving clean pink skin with a wet sheen. The skin is soft: it dents where the water hits and jiggles back, and the whole piglet wobbles. It grunts and squeals as you spray, and says thank you when it is spotless.</p><p>There is no timer or fail state. Thick mud on the legs and belly takes a little longer, and the other side of the pig needs washing too.</p>",
   "g.how.h": "How to play",
   "g.ctrl.h": "Controls",
-  "g.ctrl": "<ul><li><b>Phone:</b> press and drag with one finger to spray (the water lands just above your finger so you can see it); tap with a second finger to turn the pig around.</li><li><b>Mouse:</b> hold the left button and move to spray; right-click to turn the pig around.</li><li><b>🔄 button:</b> turns the pig around on any device.</li><li><b>Sound / vibration:</b> 🔊 and 📳 at the top right. <b>Record:</b> tap ⏺ to save a clip with sound.</li></ul>",
+  "g.ctrl": "<ul><li><b>Phone:</b> press and drag with one finger to spray (the water lands just above your finger so you can see it); drag with two fingers to spin the pig.</li><li><b>Mouse:</b> hold the left button and move to spray; hold the right button and drag to spin the pig.</li><li><b>🔄 Other side button</b> (big, at the bottom): smoothly turns the pig around on any device.</li><li><b>Sound / vibration:</b> 🔊 and 📳 at the top right. <b>Record:</b> tap ⏺ to save a clip with sound.</li></ul>",
   "g.faq.h": "FAQ",
   "g.q1": "Is Mud Pig Wash free?",
   "g.a1": "Yes. It is completely free and runs in the browser — no download, no sign-up.",
   "g.q2": "How do I know when the pig is clean?",
   "g.a2": "The Clean % at the top counts both sides of the pig. When it is clean enough the little patches that are left wash away by themselves and the pig says thank you.",
   "g.q3": "How do I wash the other side?",
-  "g.a3": "Tap the 🔄 button, tap with two fingers, or right-click with a mouse. The pig turns around and shows its other side.",
+  "g.a3": "Tap the big 🔄 Other side button at the bottom of the game. The 3D pig turns around and shows its other flank. You can also drag with two fingers (or the right mouse button) to spin it any way you like.",
   "g.q4": "Does the water harm the pig?",
-  "g.a4": "No — it is a cartoon-free but totally gentle game: the piglet loves its bath, grunts happily and says thank you at the end.",
+  "g.a4": "No — it is a gentle game: the piglet loves its bath, grunts happily, wobbles like jelly when the water hits and says thank you at the end.",
   "g.more.h": "More games",
   "g.more": "Browse all games →",
   "g.coming": "More satisfying mini-games are on the way ✨"
@@ -231,9 +239,9 @@ const TX={
   "tips.ok": "知道了",
   "tips.more": "完整玩法与常见问题",
   "tips.1": "💦 <b>按住并拖动</b>，水枪就往那里喷水，把小猪身上的泥冲掉。",
-  "tips.2": "🔄 别忘了另一面——点 <b>🔄</b>（或双指点一下 / 鼠标右键）把小猪转过来。",
+  "tips.2": "🔄 别忘了另一面——点下面这个大按钮 <b>🔄 翻到另一面</b>，把小猪转过来（也可以双指拖动 / 鼠标右键拖动）。",
   "step1": "💦 <b>按住</b>（或按住鼠标左键）并<b>拖动</b>来瞄准水枪。泥越厚，冲得越久。",
-  "step2": "🔄 用 🔄 按钮（或双指点一下、鼠标右键）把<b>小猪转过来</b>，洗另一面。",
+  "step2": "🔄 点底部的大按钮 <b>🔄 翻到另一面</b> 把<b>小猪转过来</b>（也可以双指拖动、鼠标右键拖动自由旋转），洗另一面。",
   "step3": "🐷 全部冲干净后，小猪会开心地说<b>谢谢</b>。然后换下一只泥巴猪。",
   "lvl": "第{n}只 · {name}",
   "score": "干净 {s}%",
@@ -241,8 +249,8 @@ const TX={
   "vib": "震动",
   "lang": "语言",
   "back": "← 返回",
-  "mp.flip": "把小猪转过来",
-  "mp.flip.hint": "🔄 把小猪转过来，洗另一面",
+  "mp.flip": "翻到另一面",
+  "mp.flip.hint": "🔄 点「翻到另一面」，洗小猪的另一侧",
   "mp.n1": "露西",
   "mp.n2": "松露",
   "mp.n3": "粉粉",
@@ -261,19 +269,19 @@ const TX={
   "rec.text": "太解压了！给泥巴小猪洗澡 🐷💦 turnoffbrain.com",
   "g.close": "✕ 关闭",
   "g.about.h": "关于洗猪",
-  "g.about": "<p><b>洗猪</b>是一款在浏览器里直接玩的免费给小猪洗澡的解压小游戏。小猪浑身糊满了泥巴——拿起水枪冲过去，看泥巴被打湿、流淌、一点点冲掉，露出带着水光的干净粉嫩皮肤。你冲水时小猪会哼哼、尖叫，洗干净后还会说谢谢。</p><p>没有倒计时，也没有失败。腿和肚子上的泥比较厚，要多冲一会儿；小猪的另一面也要洗。</p>",
+  "g.about": "<p><b>洗猪</b>是一款在浏览器里直接玩的免费 3D 给小猪洗澡的解压小游戏。小猪浑身糊满了泥巴——拿起水枪冲过去，看泥巴被打湿、流淌、一点点冲掉，露出带着水光的干净粉嫩皮肤。小猪的皮肤是软的：水打到的地方会凹下去再弹回来，整只小猪还会跟着晃。你冲水时它会哼哼、尖叫，洗干净后还会说谢谢。</p><p>没有倒计时，也没有失败。腿和肚子上的泥比较厚，要多冲一会儿；小猪的另一面也要洗。</p>",
   "g.how.h": "怎么玩",
   "g.ctrl.h": "操作方式",
-  "g.ctrl": "<ul><li><b>手机：</b>单指按住拖动就喷水（水会落在手指上方一点，方便看见）；用第二根手指点一下可以把小猪转过来。</li><li><b>鼠标：</b>按住左键移动喷水，右键点一下转身。</li><li><b>🔄 按钮：</b>任何设备都能把小猪转过来。</li><li><b>音效 / 震动：</b>右上角 🔊 和 📳。<b>录像：</b>点 ⏺ 录下带声音的片段。</li></ul>",
+  "g.ctrl": "<ul><li><b>手机：</b>单指按住拖动就喷水（水会落在手指上方一点，方便看见）；双指拖动可以转动小猪。</li><li><b>鼠标：</b>按住左键移动喷水；按住右键拖动可以转动小猪。</li><li><b>🔄 翻到另一面按钮</b>（底部的大按钮）：任何设备都能让小猪平滑地转到另一面。</li><li><b>音效 / 震动：</b>右上角 🔊 和 📳。<b>录像：</b>点 ⏺ 录下带声音的片段。</li></ul>",
   "g.faq.h": "常见问题",
   "g.q1": "洗猪要钱吗？",
   "g.a1": "完全免费，在浏览器里直接玩，不用下载也不用注册。",
   "g.q2": "怎么知道洗干净了？",
   "g.a2": "顶部的“干净 %”统计小猪正反两面。差不多干净时，剩下的小泥点会自己冲掉，小猪就会说谢谢。",
   "g.q3": "怎么洗另一面？",
-  "g.a3": "点 🔄 按钮、双指点一下，或者用鼠标右键。小猪会转过来露出另一面。",
+  "g.a3": "点游戏区底部的大按钮 🔄 翻到另一面，3D 小猪就会转身，露出另一侧身体。也可以用双指（或鼠标右键）拖动，随意转动小猪。",
   "g.q4": "小猪会不舒服吗？",
-  "g.a4": "不会，小猪洗澡洗得很开心，边冲边哼哼，洗完还会说谢谢。",
+  "g.a4": "不会，这是个很温柔的小游戏：小猪洗澡洗得很开心，边冲边哼哼，被水打到的地方会像果冻一样弹一下，洗完还会说谢谢。",
   "g.more.h": "更多游戏",
   "g.more": "查看全部游戏 →",
   "g.coming": "更多解压小游戏正在制作中 ✨"
@@ -288,9 +296,9 @@ const TX={
   "tips.ok": "OK",
   "tips.more": "くわしい遊び方・FAQ",
   "tips.1": "💦 <b>押したままドラッグ</b>で水をかけて、ブタの泥を洗い流そう。",
-  "tips.2": "🔄 反対側も忘れずに。<b>🔄</b>（または2本指タップ／右クリック）でブタを回転。",
+  "tips.2": "🔄 反対側も忘れずに。下の大きな <b>🔄 反対側へ</b> ボタンでブタを回転できます（2本指ドラッグ／右ボタンドラッグでも回せます）。",
   "step1": "💦 <b>押したまま</b>（マウスは左ボタン）<b>ドラッグ</b>してホースを向ける。泥が厚いほど時間がかかる。",
-  "step2": "🔄 🔄ボタン（2本指タップ、右クリックでも可）で<b>ブタを回転</b>して反対側も洗う。",
+  "step2": "🔄 下の大きな <b>🔄 反対側へ</b> ボタンで<b>ブタを回転</b>（2本指ドラッグや右ボタンドラッグで自由に回すことも可能）して反対側も洗う。",
   "step3": "🐷 ぜんぶ洗えたら子ブタが<b>ありがとう</b>と言ってくれる。次の泥んこブタへ。",
   "lvl": "{n}匹目 · {name}",
   "score": "きれい {s}%",
@@ -298,8 +306,8 @@ const TX={
   "vib": "バイブ",
   "lang": "言語",
   "back": "← 戻る",
-  "mp.flip": "ブタを回転",
-  "mp.flip.hint": "🔄 ブタを回して反対側も洗おう",
+  "mp.flip": "反対側へ",
+  "mp.flip.hint": "🔄「反対側へ」で反対のわき腹も洗おう",
   "mp.n1": "ロージー",
   "mp.n2": "トリュフ",
   "mp.n3": "ピンキー",
@@ -318,19 +326,19 @@ const TX={
   "rec.text": "スッキリ！泥んこブタ洗い 🐷💦 turnoffbrain.com",
   "g.close": "✕ 閉じる",
   "g.about.h": "泥んこブタ洗いについて",
-  "g.about": "<p><b>泥んこブタ洗い</b>は、ブラウザですぐ遊べる無料のブタ洗いゲームです。泥だらけの子ブタにホースで水をかけると、泥がふやけて流れ落ち、つやつやのピンクの肌が出てきます。水をかけるとブーブー鳴いて、洗い終わると「ありがとう」と言ってくれます。</p><p>制限時間も失敗もありません。足やお腹の泥は厚いので少し時間がかかります。反対側も洗ってあげましょう。</p>",
+  "g.about": "<p><b>泥んこブタ洗い</b>は、ブラウザですぐ遊べる無料の3Dブタ洗いゲームです。泥だらけの子ブタにホースで水をかけると、泥がふやけて流れ落ち、つやつやのピンクの肌が出てきます。肌はやわらかく、水が当たった所はへこんでぷるんと戻り、体ぜんぶがゆらゆら揺れます。水をかけるとブーブー鳴いて、洗い終わると「ありがとう」と言ってくれます。</p><p>制限時間も失敗もありません。足やお腹の泥は厚いので少し時間がかかります。反対側も洗ってあげましょう。</p>",
   "g.how.h": "遊び方",
   "g.ctrl.h": "操作方法",
-  "g.ctrl": "<ul><li><b>スマホ：</b>1本指で押したままドラッグして水をかける（指の少し上に水が当たります）。2本目の指でタップするとブタが回転。</li><li><b>マウス：</b>左ボタンを押したまま動かして水をかけ、右クリックで回転。</li><li><b>🔄ボタン：</b>どの端末でもブタを回転できます。</li><li><b>サウンド／バイブ：</b>右上の 🔊 📳。<b>録画：</b>⏺ で音つきの動画を保存。</li></ul>",
+  "g.ctrl": "<ul><li><b>スマホ：</b>1本指で押したままドラッグして水をかける（指の少し上に水が当たります）。2本指でドラッグするとブタが回ります。</li><li><b>マウス：</b>左ボタンを押したまま動かして水をかけ、右ボタンを押したままドラッグで回転。</li><li><b>🔄 反対側へボタン</b>（下の大きなボタン）：どの端末でもブタがなめらかに反対向きになります。</li><li><b>サウンド／バイブ：</b>右上の 🔊 📳。<b>録画：</b>⏺ で音つきの動画を保存。</li></ul>",
   "g.faq.h": "よくある質問",
   "g.q1": "泥んこブタ洗いは無料ですか？",
   "g.a1": "はい、完全無料です。ブラウザでそのまま遊べて、ダウンロードも登録も不要です。",
   "g.q2": "洗い終わりはどう分かりますか？",
   "g.a2": "上の「きれい %」はブタの表と裏の合計です。ほぼきれいになると、残った小さな泥は自然に流れ落ちて、子ブタがお礼を言います。",
   "g.q3": "反対側はどうやって洗うの？",
-  "g.a3": "🔄ボタン、2本指タップ、またはマウスの右クリックでブタが回転して反対側が見えます。",
+  "g.a3": "ゲーム画面の下にある大きな 🔄 反対側へ ボタンを押すと、3Dのブタがくるっと回って反対側が見えます。2本指（またはマウスの右ボタン）のドラッグで好きな向きに回すこともできます。",
   "g.q4": "ブタは嫌がりませんか？",
-  "g.a4": "大丈夫。子ブタはお風呂が大好きで、ブーブー鳴いて喜び、最後に「ありがとう」と言ってくれます。",
+  "g.a4": "大丈夫。子ブタはお風呂が大好きで、ブーブー鳴いて喜び、水が当たるとぷるんと揺れて、最後に「ありがとう」と言ってくれます。",
   "g.more.h": "他のゲーム",
   "g.more": "すべてのゲームを見る →",
   "g.coming": "スッキリ系ミニゲームを制作中 ✨"
@@ -365,6 +373,7 @@ document.addEventListener('click',e=>{
   else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
 })();
 </script>
+<script src="three.min.js"></script>
 <script src="game.js"></script>
 <script>
 // 平台接入：分享 + 左上角「返回」
