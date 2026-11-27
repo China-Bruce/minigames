@@ -176,6 +176,16 @@ if [ "${SKIP_DOMAIN:-0}" != 1 ]; then
   check "https://$DOMAIN/zh/games/mud-pig-wash/" 200 || FAIL=1
   check "https://$DOMAIN/zh/games/soap-cutting/" 200 || FAIL=1
   check "https://$DOMAIN/zh/games/bubble-wrap/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/sablune/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/fluid/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/sand-and-ink/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/grain/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/fireworks/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/physics-sandbox/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/stress-relief/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/particle-life/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/suika/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/color-buttons/" 200 || FAIL=1
   check "https://$DOMAIN/api/health" 200 || FAIL=1
   check "https://www.$DOMAIN/games/pupu-nose/" 301 300 || FAIL=1
 fi

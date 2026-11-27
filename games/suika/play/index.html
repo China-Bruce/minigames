@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.9">
+    <title>Suika Game</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="col info">
+            <h2 class="title">Score:</h2>
+            <h2 id="score"></h2>
+            <h2 class="title">Max Score:</h2>
+            <h2 id="max-score"></h2>
+        </div>
+        <canvas id="app"></canvas>
+        <div class="col next">
+            <h2 class="title">Next:</h2>
+            <canvas id="fruit-info"></canvas>
+        </div>
+    </div>
+
+    <script src="js/script.js" type="module"></script>
+
+<script>
+(function(){
+  const lang=(new URLSearchParams(location.search).get('lang')||'en').slice(0,2);
+  const L={en:['Score:','Max Score:','Next:'],zh:['得分：','最高分：','下一个：'],ja:['スコア：','ハイスコア：','次：']}[lang]||['Score:','Max Score:','Next:'];
+  const ts=document.querySelectorAll('.title');
+  if(ts[0]) ts[0].textContent=L[0];
+  if(ts[1]) ts[1].textContent=L[1];
+  if(ts[2]) ts[2].textContent=L[2];
+})();
+</script>
+</body>
+
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070712">
+<title>Fireworks · Tap to Launch a Colourful Show | Turn Off Brain</title>
+<meta name="description" content="Fireworks is a free browser fireworks show. Tap or click to launch bursts, or let them fire on their own — shapes, finales and sound included. No score, no goal. Phone and desktop, no download.">
+<script src="../../config.js"></script>
+<script src="../../site.js"></script>
+<script src="../../rec.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#070712;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#f4f0ea;touch-action:none;overscroll-behavior:none}
+#stage{position:relative;height:100vh;height:100dvh;width:min(100vw,430px);margin:0 auto;overflow:hidden;background:#0c0c1e;box-shadow:0 0 50px #0009;display:flex;flex-direction:column}
+#chrome{flex:none;display:flex;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 8px 6px;background:linear-gradient(#0006,#0000);position:relative;z-index:8;pointer-events:none;min-height:44px}
+#chrome>*{pointer-events:auto}
+.gback a{display:inline-block;font-size:13px;font-weight:900;color:#2a1a16;text-decoration:none;background:#fffd;border:2px solid #fff;border-radius:999px;padding:4px 11px;box-shadow:0 2px 6px #0003;line-height:1.3;white-space:nowrap}
+#sbtns{margin-left:auto;display:flex;gap:6px;align-items:center;flex-shrink:0}
+.langbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:34px;padding:0 10px;border-radius:18px;border:2px solid #ffb347;background:#fff;font-size:13px;font-weight:900;color:#2a1a16;font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #0002}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.gbtn{font:inherit;font-size:13px;font-weight:900;color:#2a1a16;background:#fffd;border:2px solid #fff;border-radius:999px;padding:6px 12px;cursor:pointer;box-shadow:0 2px 6px #0003;white-space:nowrap}
+#frameWrap{flex:1;min-height:0;position:relative;background:#000}
+#play{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0c0c1e}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#tips{display:none;position:fixed;inset:0;background:#0008;backdrop-filter:blur(2px);z-index:20;align-items:center;justify-content:center;padding:16px}
+#tips.show{display:flex}
+.tipbox{width:min(92%,340px);background:#fff8f4;color:#5a2d3a;border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px #0006;text-align:left}
+.tipbox h2{margin:0 0 8px;font-size:18px;color:#b81d55}
+.tipbox p{margin:6px 0;font-size:14.5px;line-height:1.55;font-weight:600}
+.tipbox p b{color:#c8325f}
+.tipbox .btn{display:block;margin:14px auto 4px;font:inherit;font-size:17px;font-weight:900;padding:10px 28px;border-radius:999px;border:0;background:linear-gradient(#ff8fb1,#ff5c8a);color:#fff;cursor:pointer}
+.tipbox .glink{display:block;margin:6px auto 0;font-size:12.5px;border-color:transparent;background:none;text-decoration:underline;color:#6d5560;cursor:pointer}
+#guide{display:none}
+.side{color:#5a2d3a;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.side *{user-select:text;-webkit-user-select:text}
+.side .card{background:#fff7f4;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 16px #0003;font-size:14px;line-height:1.6}
+.side h2{margin:0 0 6px;font-size:17px;color:#b81d55}
+.side p{margin:6px 0}.side ul{margin:4px 0;padding-left:18px}.side li{margin:3px 0}
+.side b{color:#b81d55}
+.side details{border-top:1px solid #f6d5df;padding:7px 0}.side details:first-of-type{border-top:0}
+.side summary{cursor:pointer;font-weight:800}
+.side a{color:#b81d55;font-weight:800}
+.side .coming{color:#6d5560;font-size:13px}
+.gclose{display:none}
+html.guide-open{overflow:hidden}
+html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:#fdf0ea;padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain}
+html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid #ff8fb1;border-radius:999px;padding:6px 14px;color:#5a2d3a;cursor:pointer;z-index:1}
+@media (hover:hover){
+  .gbtn:hover,.langbtn:hover,.gback a:hover,.tipbox .btn:hover{filter:brightness(1.06)}
+}
+#recBar{position:static;left:auto;top:auto;bottom:auto}#chrome #recBar{position:static}
+@media (min-width:1024px) and (min-height:560px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto;touch-action:auto}
+  #stage{width:min(100vw,calc(100dvh * .78));height:100dvh;margin:0 auto}
+  #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
+  #guide .card{width:100%}
+  #chrome{padding-left:14px;padding-right:14px}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1 class="sr" data-t="name">Fireworks</h1>
+  <div id="chrome">
+    <header class="gback" id="gback" hidden><a href="../../" id="btnBack" data-t="back">← Back</a></header>
+    <div id="sbtns">
+      <label class="langbtn" data-tt="lang" title="Language"><span aria-hidden="true">🌐</span><span id="langLbl">English</span><span aria-hidden="true">▾</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label>
+      <button type="button" class="gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
+    </div>
+  </div>
+  <div id="frameWrap">
+    <iframe id="play" title="Fireworks" src="/games/fireworks/play/" allow="autoplay; fullscreen"></iframe>
+  </div>
+  <div id="tips" role="dialog" aria-labelledby="tipsT">
+    <div class="tipbox">
+      <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
+      <p data-th="tips.1"></p>
+      <p data-th="tips.2"></p>
+      <button type="button" class="btn" id="btnTipsClose" data-t="tips.ok">Got it</button>
+      <button type="button" class="glink" id="btnGuide" data-t="tips.more">Full guide &amp; FAQ</button>
+    </div>
+  </div>
+</div>
+<div id="guide" aria-label="Guide">
+  <aside class="side" id="sideL">
+    <button type="button" class="gclose" id="btnGuideClose" data-t="g.close">✕ Close</button>
+    <div class="card"><h2 data-t="g.about.h">About</h2><div data-th="g.about"></div></div>
+    <div class="card"><h2 data-t="g.how.h">How to play</h2><div class="gsteps"><p data-th="step1"></p><p data-th="step2"></p><p data-th="step3"></p></div></div>
+  </aside>
+  <aside class="side" id="sideR">
+    <div class="card"><h2 data-t="g.ctrl.h">Controls</h2><div data-th="g.ctrl"></div></div>
+    <div class="card faq"><h2 data-t="g.faq.h">FAQ</h2>
+      <details open><summary data-t="g.q1"></summary><p data-t="g.a1"></p></details>
+      <details><summary data-t="g.q2"></summary><p data-t="g.a2"></p></details>
+      <details><summary data-t="g.q3"></summary><p data-t="g.a3"></p></details>
+      <details><summary data-t="g.q4"></summary><p data-t="g.a4"></p></details>
+    </div>
+    <div class="card plat-only"><h2 data-t="g.more.h">More games</h2><p><a href="../../" data-t="g.more">Browse all games →</a></p><p class="coming" data-t="g.coming"></p></div>
+  </aside>
+</div>
+<script>
+(()=>{
+const LANGS=['en','zh','ja'],HTML_LANG={en:'en',zh:'zh-Hans',ja:'ja'},LBL={en:'English',zh:'中文',ja:'日本語'},KEY='tob_lang';
+const SLUG='fireworks';
+const TX={
+  "en": {
+    "title": "Fireworks · Tap to Launch a Colourful Show | Turn Off Brain",
+    "meta.desc": "Fireworks is a free browser fireworks show. Tap or click to launch bursts, or let them fire on their own — shapes, finales and sound included. No score, no goal. Phone and desktop, no download.",
+    "name": "Fireworks",
+    "sub": "Tap the night sky and watch the bursts.",
+    "tips.btn": "Guide",
+    "tips.title": "Quick tips",
+    "tips.ok": "Got it",
+    "tips.more": "Full guide & FAQ",
+    "tips.1": "🎆 Tap or click the sky to send up a burst.",
+    "tips.2": "You can also let the show fire on its own, and trigger a finale.",
+    "step1": "🎆 <b>Tap or click</b> the sky to launch a firework at that spot.",
+    "step2": "🎛 Use the on-screen controls to change style, auto-fire or start a finale.",
+    "step3": "There is no score. Watch, launch, and enjoy the sound.",
+    "back": "← Back",
+    "share.plain": "Fireworks — Tap the night sky and watch the bursts. ✨",
+    "rec.title": "Your Fireworks clip 🎬",
+    "rec.text": "Fireworks on turnoffbrain.com",
+    "g.guide": "📖 Guide & FAQ",
+    "g.close": "✕ Close",
+    "g.about.h": "About Fireworks",
+    "g.about": "<p><b>Fireworks</b> is a colourful fireworks toy: click or tap to send up a burst, or sit back and watch an automatic show, including a finale. Sounds are made in the browser.</p><p>Based on the open-source <a href=\"https://github.com/fireworksshowj/fireworksshowj.github.io\" rel=\"noopener\" target=\"_blank\">Fireworks Show</a> by Yuliya Kolesnikova, released under the <a href=\"/games/fireworks/LICENSE\">MIT License</a>.</p>",
+    "g.how.h": "How to play",
+    "g.ctrl.h": "Controls",
+    "g.ctrl": "<ul><li><b>Phone:</b> tap to launch.</li><li><b>Mouse:</b> click to launch; some shortcuts work on a keyboard.</li><li><b>Record:</b> tap ⏺ for a short clip.</li></ul>",
+    "g.faq.h": "FAQ",
+    "g.q1": "Is it free?",
+    "g.a1": "Yes. It runs in the browser — no download, no sign-up.",
+    "g.q2": "Can I just watch?",
+    "g.a2": "Yes. Turn on auto-fire and sit back, or launch each burst yourself.",
+    "g.q3": "Does it work on a phone?",
+    "g.a3": "Yes. Tap to launch. The control panel is a little tighter on a small screen, but the show itself fills the sky.",
+    "g.q4": "Who made the original?",
+    "g.a4": "Yuliya Kolesnikova. The project is MIT-licensed; credit and the license file are kept on this page.",
+    "g.more.h": "More games",
+    "g.more": "Browse all games →",
+    "g.coming": "More satisfying mini-games are on the way ✨"
+  },
+  "zh": {
+    "title": "烟花秀 · 点一下放出满天烟花 | 关脑小游戏",
+    "meta.desc": "烟花秀是免费的网页烟花表演：点击或点按就能放出一朵，也可以自动连放，还有各种形状和终章。没有分数，也没有关卡。手机电脑都能玩，免下载。",
+    "name": "烟花秀",
+    "sub": "点一点夜空，看烟花绽放。",
+    "tips.btn": "玩法",
+    "tips.title": "小提示",
+    "tips.ok": "知道了",
+    "tips.more": "完整玩法与常见问题",
+    "tips.1": "🎆 点一下夜空就能放出一朵烟花。",
+    "tips.2": "也可以开自动燃放，或放一出终章。",
+    "step1": "🎆 <b>点按或点击</b>夜空，在那个位置放出一朵烟花。",
+    "step2": "🎛 用屏幕上的控件切换样式、自动燃放或开始终章。",
+    "step3": "没有分数。看、放、听就好。",
+    "back": "← 返回",
+    "share.plain": "烟花秀 — 点一点夜空，看烟花绽放。 ✨",
+    "rec.title": "你的烟花秀录像 🎬",
+    "rec.text": "在「烟花秀」里玩了一会儿 turnoffbrain.com",
+    "g.guide": "📖 玩法与常见问题",
+    "g.close": "✕ 关闭",
+    "g.about.h": "关于烟花秀",
+    "g.about": "<p><b>烟花秀</b>是一个彩色烟花玩具：点击放出一朵，或坐着看自动表演，还可以放终章。声音在浏览器里合成。</p><p>基于 Yuliya Kolesnikova 的开源项目 <a href=\"https://github.com/fireworksshowj/fireworksshowj.github.io\" rel=\"noopener\" target=\"_blank\">Fireworks Show</a>，以 <a href=\"/games/fireworks/LICENSE\">MIT 许可证</a>发布。</p>",
+    "g.how.h": "怎么玩",
+    "g.ctrl.h": "操作",
+    "g.ctrl": "<ul><li><b>手机：</b>点一下放一朵。</li><li><b>鼠标：</b>点击放一朵；电脑上还有一些快捷键。</li><li><b>录像：</b>点 ⏺ 留下一小段。</li></ul>",
+    "g.faq.h": "常见问题",
+    "g.q1": "这游戏免费吗？",
+    "g.a1": "免费。浏览器里就能玩，不用下载，也不用注册。",
+    "g.q2": "能不能只看不放？",
+    "g.a2": "能。打开自动燃放就行，也可以自己一朵一朵放。",
+    "g.q3": "手机能玩吗？",
+    "g.a3": "能。点一下就能放。小屏幕上控制面板会紧一些，但烟花会铺满夜空。",
+    "g.q4": "原作是谁做的？",
+    "g.a4": "Yuliya Kolesnikova。项目以 MIT 许可证开源，本页保留了署名和许可证。",
+    "g.more.h": "更多游戏",
+    "g.more": "浏览全部游戏 →",
+    "g.coming": "更多解压小游戏正在路上 ✨"
+  },
+  "ja": {
+    "title": "花火ショー · タップして夜空に打ち上げる | 脳オフゲーム",
+    "meta.desc": "花火ショーはブラウザで遊べる無料の花火。タップやクリックで打ち揚げたり、自動で連発したり、形やフィナーレも楽しめます。点数もゴールもなく、スマホでもパソコンでも、ダウンロード不要。",
+    "name": "花火ショー",
+    "sub": "夜空をタップして、花火を見る。",
+    "tips.btn": "ガイド",
+    "tips.title": "ヒント",
+    "tips.ok": "わかった",
+    "tips.more": "遊び方とよくある質問",
+    "tips.1": "🎆 空をタップまたはクリックすると花火が上がります。",
+    "tips.2": "自動で打ち上げたり、フィナーレを出したりもできます。",
+    "step1": "🎆 空を<b>タップまたはクリック</b>して、その場所に花火を打ち上げる。",
+    "step2": "🎛 画面の操作でスタイル、自動打ち上げ、フィナーレを変えられる。",
+    "step3": "点数はありません。見て、打ち上げて、音を楽しむ。",
+    "back": "← 戻る",
+    "share.plain": "花火ショー — 夜空をタップして、花火を見る。 ✨",
+    "rec.title": "花火ショーの録画 🎬",
+    "rec.text": "「花火ショー」でひと遊び turnoffbrain.com",
+    "g.guide": "📖 ガイドとFAQ",
+    "g.close": "✕ 閉じる",
+    "g.about.h": "花火ショーについて",
+    "g.about": "<p><b>花火ショー</b>は色とりどりの花火トイです。クリックやタップで打ち上げるか、自動のショーを眺め、フィナーレも出せます。音はブラウザで作られます。</p><p>原作は Yuliya Kolesnikova のオープンソース <a href=\"https://github.com/fireworksshowj/fireworksshowj.github.io\" rel=\"noopener\" target=\"_blank\">Fireworks Show</a> で、<a href=\"/games/fireworks/LICENSE\">MIT ライセンス</a>です。</p>",
+    "g.how.h": "遊び方",
+    "g.ctrl.h": "操作",
+    "g.ctrl": "<ul><li><b>スマホ：</b>タップで打ち上げ。</li><li><b>マウス：</b>クリックで打ち上げ。キーボードのショートカットもあります。</li><li><b>録画：</b>⏺ で短いクリップを残せます。</li></ul>",
+    "g.faq.h": "よくある質問",
+    "g.q1": "無料ですか？",
+    "g.a1": "はい。ブラウザですぐ遊べて、ダウンロードも登録も不要です。",
+    "g.q2": "見ているだけでもいい？",
+    "g.a2": "はい。自動打ち上げをオンにすれば眺められますし、自分で一発ずつ上げることもできます。",
+    "g.q3": "スマホで遊べますか？",
+    "g.a3": "はい。タップで打ち上げられます。小さい画面ではパネルが少し窮屈ですが、花火は空いっぱいに広がります。",
+    "g.q4": "原作は誰ですか？",
+    "g.a4": "Yuliya Kolesnikova です。MIT ライセンスで、このページにクレジットとライセンスを残しています。",
+    "g.more.h": "ほかのゲーム",
+    "g.more": "ゲーム一覧へ →",
+    "g.coming": "癒しのミニゲーム、まだまだ追加予定 ✨"
+  }
+};
+function detect(){const pl=document.documentElement.dataset.langPage;if(LANGS.includes(pl))return pl;
+  let s=null;try{s=localStorage.getItem(KEY)}catch(e){}if(LANGS.includes(s))return s;
+  const list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
+  for(const raw of list){const l=String(raw||'').toLowerCase();if(l.startsWith('zh'))return'zh';if(l.startsWith('ja'))return'ja';if(l.startsWith('en'))return'en'}
+  return'en'}
+let lang=detect();
+const t=k=>(TX[lang]&&TX[lang][k])||(TX.en&&TX.en[k])||k;
+function apply(fromSite){
+  document.documentElement.lang=HTML_LANG[lang]||lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=t(el.getAttribute('data-t'));if(v!=null)el.textContent=v});
+  document.querySelectorAll('[data-th]').forEach(el=>{const v=t(el.getAttribute('data-th'));if(v!=null)el.innerHTML=v});
+  const lbl=document.getElementById('langLbl');if(lbl)lbl.textContent=LBL[lang];
+  const sel=document.getElementById('langSel');if(sel)sel.value=lang;
+  const iframe=document.getElementById('play');
+  if(iframe){
+    const want='/games/'+SLUG+'/play/?lang='+lang;
+    const cur=iframe.getAttribute('src')||'';
+    if(!cur.includes('lang='+lang)) iframe.src=want;
+  }
+}
+window.PK_I18N={t,get lang(){return lang},TX};
+function set(l,fromSite){
+  if(!LANGS.includes(l)||l===lang) { apply(fromSite); return; }
+  lang=l;
+  if(!fromSite&&window.Site&&Site.setLang&&Site.setLang(l))return;
+  apply(fromSite);
+}
+const sel=document.getElementById('langSel');
+if(sel) sel.addEventListener('change',e=>set(e.target.value));
+if(window.Site&&Site.onLang)Site.onLang(l=>set(l,true));
+if(window.Site&&Site.addDict)Site.addDict(TX);
+apply();
+
+document.addEventListener('click',e=>{
+  const tips=document.getElementById('tips');
+  if(e.target.closest('#btnTips')){tips.classList.add('show')}
+  else if(e.target.closest('#btnTipsClose')||e.target===tips){tips.classList.remove('show')}
+  else if(e.target.closest('#btnGuide')){tips.classList.remove('show');const g=document.getElementById('guide');
+    if(matchMedia('(min-width:1024px) and (min-height:560px)').matches){if(g)g.scrollIntoView({behavior:'smooth'});return}
+    document.documentElement.classList.add('guide-open');if(g)g.scrollTop=0}
+  else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
+
+const back=document.getElementById('gback');
+const a=document.getElementById('btnBack');
+if(back&&a&&window.Site){
+  back.hidden=false;
+  a.addEventListener('click',e=>{
+    let fromHome=false;
+    try{const r=new URL(document.referrer);fromHome=r.origin===location.origin&&r.pathname===new URL(a.href).pathname;}catch(err){}
+    if(fromHome&&history.length>1){e.preventDefault();history.back()}
+  });
+}
+
+let rec=null;
+function hookRec(){
+  const iframe=document.getElementById('play');
+  let canvas=null;
+  try{
+    const doc=iframe&&iframe.contentDocument;
+    if(doc){
+      const prefer=doc.querySelector('#sim, #app, #c, canvas.main')||null;
+      const ranked=[...doc.querySelectorAll('canvas')].map(c=>{
+        const r=c.getBoundingClientRect();
+        return {c, a:r.width*r.height, w:r.width};
+      }).filter(x=>x.w>60).sort((a,b)=>b.a-a.a);
+      canvas=(prefer && prefer.getBoundingClientRect().width>60 ? prefer : null) || (ranked[0]&&ranked[0].c) || null;
+    }
+  }catch(err){}
+  if(!canvas||!window.TOBRec||rec) return;
+  rec=TOBRec.create({
+    stage:document.getElementById('stage'),
+    canvas,
+    t:k=>t(k),
+    lang:()=>lang,
+    onLang:fn=>{if(window.Site&&Site.onLang)Site.onLang(fn)},
+    file:SLUG,
+    maxSec:60
+  });
+  const bar=document.getElementById('recBar');
+  const sbtns=document.getElementById('sbtns');
+  if(bar&&sbtns) sbtns.insertBefore(bar,sbtns.firstChild);
+}
+const iframe=document.getElementById('play');
+if(iframe){
+  iframe.addEventListener('load',()=>{
+    hookRec();
+    let n=0;const id=setInterval(()=>{hookRec();if(rec||++n>20)clearInterval(id)},400);
+  });
+}
+})();
+</script>
+<script src="../../ad.js" data-inline="#stage"></script>
+</body>
+</html>

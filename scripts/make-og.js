@@ -31,6 +31,36 @@ GAMES['soap-cutting'] = { bg: '#f1dcc0', en: { name: "Soap Cutting", tag: "Slice
 GAMES['mud-pig-wash'] = { bg: '#d7ecfa', en: { name: "Mud Pig Wash", tag: "Hose the mud off a happy piglet — and hear it say thanks", site: "Turn Off Brain" },
     zh: { name: "洗猪", tag: "用水枪把泥巴小猪冲干净，听它说谢谢", site: "关脑小游戏" },
     ja: { name: "泥んこブタ洗い", tag: "ホースで子ブタの泥をピカピカに洗い流そう", site: "脳オフゲーム" } };
+GAMES['sablune'] = { bg: '#3a2a55', en: { name: "Sablune", tag: "Slice soft sand. Fill a glass jar. Breathe.", site: "Turn Off Brain" },
+    zh: { name: "切沙装罐", tag: "切开软沙，装满玻璃罐，慢慢呼吸。", site: "关脑小游戏" },
+    ja: { name: "サンドカット", tag: "やわらかい砂を切って、瓶を満たして、呼吸する。", site: "脳オフゲーム" } };
+GAMES['fluid'] = { bg: '#101018', en: { name: "Fluid", tag: "Stir colourful liquid with your fingers.", site: "Turn Off Brain" },
+    zh: { name: "流体", tag: "用手指搅动彩色的液体。", site: "关脑小游戏" },
+    ja: { name: "フルイド", tag: "指でカラフルな液体をかき混ぜる。", site: "脳オフゲーム" } };
+GAMES['sand-and-ink'] = { bg: '#ebe4d4', en: { name: "Sand and Ink", tag: "Bloom ink on paper, or pour sand, water and fire.", site: "Turn Off Brain" },
+    zh: { name: "墨息", tag: "在纸上晕开水墨，或倒沙子、水和火。", site: "关脑小游戏" },
+    ja: { name: "墨息", tag: "紙に墨をにじませる。または砂・水・火を流す。", site: "脳オフゲーム" } };
+GAMES['grain'] = { bg: '#1c1b18', en: { name: "Grain", tag: "Draw sand, water, fire and watch them react.", site: "Turn Off Brain" },
+    zh: { name: "落沙", tag: "画沙子、水和火，看它们彼此反应。", site: "关脑小游戏" },
+    ja: { name: "落ち砂", tag: "砂・水・火を描いて、反応を見る。", site: "脳オフゲーム" } };
+GAMES['fireworks'] = { bg: '#0c0c1e', en: { name: "Fireworks", tag: "Tap the night sky and watch the bursts.", site: "Turn Off Brain" },
+    zh: { name: "烟花秀", tag: "点一点夜空，看烟花绽放。", site: "关脑小游戏" },
+    ja: { name: "花火ショー", tag: "夜空をタップして、花火を見る。", site: "脳オフゲーム" } };
+GAMES['physics-sandbox'] = { bg: '#1b1e28', en: { name: "Physics Sandbox", tag: "Spawn, drag, smash and explode.", site: "Turn Off Brain" },
+    zh: { name: "物理沙盒", tag: "生成、拖拽、砸碎、炸掉。", site: "关脑小游戏" },
+    ja: { name: "物理サンドボックス", tag: "生み出して、ドラッグして、壊して、爆破する。", site: "脳オフゲーム" } };
+GAMES['stress-relief'] = { bg: '#12080c', en: { name: "Stress Relief", tag: "Pop bubbles, burn a rant, invent an excuse.", site: "Turn Off Brain" },
+    zh: { name: "解压中心", tag: "捏泡泡、烧掉烦心事、编一条借口。", site: "关脑小游戏" },
+    ja: { name: "ストレス発散", tag: "バブルをつぶし、不満を燃やし、言い訳を作る。", site: "脳オフゲーム" } };
+GAMES['particle-life'] = { bg: '#101014', en: { name: "Particle Life", tag: "Colours attract and repel, and patterns appear.", site: "Turn Off Brain" },
+    zh: { name: "粒子生命", tag: "颜色互相吸引或排斥，图案自己长出来。", site: "关脑小游戏" },
+    ja: { name: "パーティクルライフ", tag: "色が引き合い、反発し、模様が現れる。", site: "脳オフゲーム" } };
+GAMES['suika'] = { bg: '#c68e51', en: { name: "Suika", tag: "Drop fruit, merge matches, grow a watermelon.", site: "Turn Off Brain" },
+    zh: { name: "合成西瓜", tag: "放下水果，相同的合成，长大成西瓜。", site: "关脑小游戏" },
+    ja: { name: "スイカゲーム", tag: "果物を落とし、同じものを合成し、スイカを育てる。", site: "脳オフゲーム" } };
+GAMES['color-buttons'] = { bg: '#1e3a8a', en: { name: "Color Buttons", tag: "Tap the colourful buttons as they pop up.", site: "Turn Off Brain" },
+    zh: { name: "彩色按钮", tag: "冒出来的彩色按钮，一个个点掉。", site: "关脑小游戏" },
+    ja: { name: "カラーボタン", tag: "現れるカラフルなボタンを、タップして消す。", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;

@@ -10,7 +10,7 @@ rsync -a \
   --exclude 'functions/' --exclude 'server/' --exclude 'migrations/' --exclude 'scripts/' \
   --exclude 'dist/' --exclude '.wrangler/' --exclude 'node_modules/' \
   --exclude 'wrangler.toml' --exclude 'README.md' --exclude 'package.json' --exclude 'package-lock.json' \
-  --exclude '.gitignore' --exclude '.dev.vars' --exclude '*.md' --exclude '.DS_Store' \
+  --exclude '.gitignore' --exclude '.dev.vars' --include 'LICENSE.md' --include 'NOTICE.md' --exclude '*.md' --exclude '.DS_Store' \
   --exclude 'og-src/' --exclude 'sitemap.xml' \
   ./ dist/
 # 三种语言的静态页面 + sitemap.xml + 共享脚本版本号（覆盖 dist 里复制过去的英文模板）
