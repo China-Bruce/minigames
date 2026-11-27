@@ -2,7 +2,7 @@
  * site.js —— 每个页面在 <head> 里紧跟 config.js 引入。
  *   <script src="config.js"></script>
  *   <script src="site.js"></script>                      （首页、about 加 data-adsense-verify）
- * 负责：GA4、AdSense 验证代码（仅首页/about）、站点根路径、localStorage 封装、分享、浏览量（/api/views）。
+ * 负责：多语言（按 URL 分语言）、GA4、AdSense 验证代码（仅首页/about）、站点根路径、localStorage 封装、分享、浏览量（/api/views）。
  * 所有功能在配置留空时安全降级。
  */
 (() => {
@@ -10,22 +10,47 @@
   const me = document.currentScript;
 
   // ---------- 多语言（en / zh / ja） ----------
-  // 首次访问按 navigator.languages[0] 自动选：zh* → 中文，ja* → 日文，其他 → 英文；
-  // 用户在右上角切换后存 localStorage 的 lang（纯字符串），全站生效（游戏页也读同一个键）。
+  // 每种语言有独立 URL：英文 /…，中文 /zh/…，日文 /ja/…（build 生成静态 HTML，<html data-lang-page="zh">）。
+  // 只有用户主动在右上角切换才保存选择：localStorage「tob_lang」+ cookie「tob_lang」（给根路径的 Pages Function 用）。
+  // 旧版本的「lang」键不再读取，避免测试遗留值让访客卡在某种语言。
+  // 根路径 / ：没保存过选择 → 按 navigator.languages 跳到 /zh/ 或 /ja/（服务端也会按 Accept-Language 302，这里是兜底）。
   const LANGS = ['en', 'zh', 'ja'];
   const LANG_NAMES = { en: 'English', zh: '中文', ja: '日本語' };
-  const HTML_LANG = { en: 'en', zh: 'zh-CN', ja: 'ja' };
-  function detectLang() {
-    let s = null;
-    try { s = localStorage.getItem('lang'); } catch (e) {}
-    if (LANGS.includes(s)) return s;
-    const l = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase();
-    return l.startsWith('zh') ? 'zh' : l.startsWith('ja') ? 'ja' : 'en';
+  const HTML_LANG = { en: 'en', zh: 'zh-Hans', ja: 'ja' };
+  const HREFLANG = HTML_LANG;
+  const KEY = 'tob_lang';
+  const saved = () => { try { const v = localStorage.getItem(KEY); return LANGS.includes(v) ? v : null; } catch (e) { return null; } };
+  function browserLang() {
+    const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+    for (const raw of list) {
+      const l = String(raw || '').toLowerCase();
+      if (l.startsWith('zh')) return 'zh';
+      if (l.startsWith('ja')) return 'ja';
+      if (l.startsWith('en')) return 'en';
+    }
+    return 'en';
   }
-  let LANG = detectLang();
   const htmlEl = document.documentElement;
+  const PAGE_LANG = LANGS.includes(htmlEl.dataset.langPage) ? htmlEl.dataset.langPage : null;
+  let LANG = PAGE_LANG || saved() || browserLang();
+  // 站点根目录：site.js 所在目录（turnoffbrain.com 上就是 /）
+  const ROOT = me ? new URL('./', me.src).href : new URL('./', location.href).href;
+  const ROOT_PATH = new URL(ROOT).pathname;
+  const prefixOf = l => (l === 'en' ? '' : l + '/');
+  const HOME = ROOT + prefixOf(LANG);
+  // 当前页面在其他语言下的地址（build 写在 <link rel="alternate" hreflang>）
+  function altUrl(l) {
+    const link = document.querySelector('link[rel="alternate"][hreflang="' + HREFLANG[l] + '"]');
+    if (!link) return null;
+    const u = new URL(link.getAttribute('href'), location.href);
+    return u.pathname + location.search;
+  }
+  if (PAGE_LANG === 'en' && location.pathname === ROOT_PATH) {
+    const want = saved() || browserLang();
+    if (want !== 'en') { const u = altUrl(want); if (u) location.replace(u); }
+  }
   const setHtmlLang = () => { htmlEl.lang = HTML_LANG[LANG]; htmlEl.dataset.uiLang = LANG; };
-  setHtmlLang(); // 在 <head> 里同步执行，避免整页先闪一下英文
+  setHtmlLang();
 
   const SITE_NAME = { en: C.siteNameEn || 'Turn Off Brain', zh: C.siteName || '关脑小游戏', ja: C.siteNameJa || '脳オフゲーム' };
   const COMMON = {
@@ -72,32 +97,49 @@
     });
     if (pageDict[LANG].title || pageDict.en.title) document.title = t('title');
     document.querySelectorAll('select.lang-switch').forEach(sel => { sel.value = LANG; });
+    document.querySelectorAll('.lang-cur').forEach(el => { el.textContent = LANG_NAMES[LANG]; });
   }
   function addDict(d) { LANGS.forEach(l => Object.assign(pageDict[l], (d && d[l]) || {})); }
+  function remember(l) {
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+    try { document.cookie = KEY + '=' + l + ';path=/;max-age=31536000;samesite=lax'; } catch (e) {}
+  }
+  // 返回 true 表示要跳到另一种语言的 URL（调用方不用再原地切换）
   function setLang(l) {
-    if (!LANGS.includes(l)) return;
+    if (!LANGS.includes(l)) return false;
+    remember(l);
+    if (PAGE_LANG) {
+      if (l === LANG) return false;
+      const u = altUrl(l);
+      if (u) { location.href = u; return true; }
+    }
     LANG = l;
-    try { localStorage.setItem('lang', l); } catch (e) {}
     setHtmlLang();
     applyI18n();
     langListeners.forEach(fn => { try { fn(l); } catch (e) {} });
+    return false;
   }
+  // 右上角语言切换：「🌐 中文 ▾」胶囊，原生 <select> 盖在上面（手机上弹系统选择器）
   function langSwitcher() {
+    const wrap = document.createElement('label');
+    wrap.className = 'lang-pill';
+    wrap.title = 'Language / 语言 / 言語';
+    const cur = document.createElement('span');
+    cur.className = 'lang-cur';
+    cur.textContent = LANG_NAMES[LANG];
     const sel = document.createElement('select');
     sel.className = 'lang-switch';
     sel.setAttribute('aria-label', 'Language / 语言 / 言語');
     LANGS.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = LANG_NAMES[l]; sel.append(o); });
     sel.value = LANG;
-    sel.addEventListener('change', () => setLang(sel.value));
-    return sel;
+    sel.addEventListener('change', () => { if (!setLang(sel.value)) cur.textContent = LANG_NAMES[LANG]; });
+    wrap.append('🌐 ', cur, ' ▾', sel);
+    return wrap;
   }
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-lang-switcher]').forEach(el => el.append(langSwitcher()));
     applyI18n();
   });
-  // 站点根目录：site.js 所在目录（turnoffbrain.com 上就是 /）
-  const ROOT = me ? new URL('./', me.src).href : new URL('./', location.href).href;
-  const ROOT_PATH = new URL(ROOT).pathname; // 例如 /minigames/ 或 /
 
   // ---------- GA4 ----------
   if (/^G-[A-Z0-9]+$/i.test(C.ga4Id || '')) {
@@ -186,8 +228,8 @@
   // 游戏页：counter 模式下打开即 POST /api/views 计一次（每个浏览器会话只发一次，服务端再按 IP/天去重）
   function pingView() {
     if (!C.viewsUrl || C.viewsMode !== 'counter') return;
-    const path = location.pathname.startsWith(ROOT_PATH)
-      ? '/' + location.pathname.slice(ROOT_PATH.length) : location.pathname;
+    const path = (location.pathname.startsWith(ROOT_PATH)
+      ? '/' + location.pathname.slice(ROOT_PATH.length) : location.pathname).replace(/^\/(zh|ja)\//, '/');
     const k = 'site:pinged:' + path;
     try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
     fetch(C.viewsUrl, {
@@ -203,6 +245,10 @@
     langs: LANGS,
     langNames: LANG_NAMES,
     lang: () => LANG,
+    pageLang: PAGE_LANG,
+    home: HOME,
+    prefix: prefixOf(LANG),
+    htmlLang: HTML_LANG,
     setLang,
     onLang: fn => langListeners.push(fn),
     t,

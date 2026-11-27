@@ -3,7 +3,7 @@
   --bg: #fff7f2;
   --card: #ffffff;
   --ink: #3b2a33;
-  --sub: #8a7380;
+  --sub: #75606b;
   --brand: #ff5c8a;
   --brand2: #ffb03a;
   --line: #f1e1e6;
@@ -24,7 +24,7 @@ img { max-width: 100%; }
   background: rgba(255, 247, 242, .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.site-header .in { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
+.site-header .in { max-width: 1240px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; }
 .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 900; font-size: 19px; white-space: nowrap; }
 .logo img { width: 34px; height: 34px; border-radius: 10px; }
 .logo small { font-weight: 700; font-size: 12px; color: var(--sub); letter-spacing: .5px; }
@@ -32,7 +32,7 @@ img { max-width: 100%; }
 .site-header nav a { color: var(--sub); text-decoration: none; font-weight: 700; }
 .site-header nav a:hover { color: var(--brand); }
 
-main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
+main { max-width: 1240px; margin: 0 auto; padding: 18px 16px 40px; }
 
 .hero { padding: 10px 0 6px; }
 .hero h1 { margin: 0; font-size: clamp(24px, 5vw, 34px); line-height: 1.25; }
@@ -88,7 +88,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
 .card { background: #fff; border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 2px 0 var(--line); }
 
 .site-footer { border-top: 1px solid var(--line); color: var(--sub); font-size: 13px; }
-.site-footer .in { max-width: 1100px; margin: 0 auto; padding: 18px 16px 30px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.site-footer .in { max-width: 1240px; margin: 0 auto; padding: 18px 16px 30px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
 .site-footer a { color: var(--sub); text-decoration: none; }
 .site-footer a:hover { color: var(--brand); }
 .site-footer .copy { margin-left: auto; }
@@ -99,17 +99,16 @@ main { max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
   .site-footer .copy { margin-left: 0; width: 100%; }
 }
 
-/* 语言切换（右上角） */
-.lang-switch {
-  font: inherit; font-size: 13px; font-weight: 800; color: var(--ink);
-  border: 2px solid var(--line); background: #fff; border-radius: 999px;
-  padding: 4px 26px 4px 10px; cursor: pointer; appearance: none; -webkit-appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
-  background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+/* 语言切换（右上角）：「🌐 中文 ▾」胶囊，手机和电脑都始终显示，不折叠 */
+.lang-pill {
+  position: relative; display: inline-flex; align-items: center; gap: 2px; flex: none;
+  font-size: 14px; font-weight: 900; color: var(--ink); white-space: nowrap;
+  background: #fff; border: 2px solid var(--brand); border-radius: 999px; padding: 5px 12px;
+  box-shadow: 0 2px 0 #ffd0dd; cursor: pointer; line-height: 1.2;
 }
-.lang-switch:focus { outline: none; border-color: var(--brand); }
-.site-header .tools { margin-left: auto; display: flex; align-items: center; gap: 14px; }
-.site-header .tools nav { margin-left: 0; }
+.lang-pill:hover, .lang-pill:focus-within { background: #fff0f5; }
+.lang-pill .lang-switch { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: 0; }
+.site-header .tools { margin-left: auto; display: flex; align-items: center; gap: 14px; flex: none; }
 
 /* 长文页面：三种语言各一块，只显示当前语言（无 JS 时显示英文） */
 [data-lang] { display: none; }
@@ -119,7 +118,14 @@ html[data-ui-lang="zh"] [data-lang="zh"],
 html[data-ui-lang="ja"] [data-lang="ja"] { display: block; }
 
 @media (max-width: 560px) {
-  .site-header .in { flex-wrap: wrap; row-gap: 4px; }
-  .site-header .tools { gap: 10px; }
-  .site-header nav { font-size: 12px; gap: 8px; }
+  .logo { font-size: 17px; min-width: 0; }
+  .logo span { overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* 首页简介 / 常见问题（静态 HTML，给访客也给搜索引擎） */
+.home-about { margin-top: 28px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.home-about h2 { font-size: 18px; margin: 0 0 6px; }
+.home-about p, .home-about li { font-size: 14px; color: #5d4a54; }
+.home-about details { border-top: 1px solid var(--line); padding: 8px 0; }
+.home-about summary { cursor: pointer; font-weight: 800; font-size: 14px; }
+.home-about details p { margin: 6px 0 0; }

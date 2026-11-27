@@ -9,7 +9,9 @@
   const me = document.currentScript;
   const ROOT = me ? new URL('./', me.src).href : new URL('../../', location.href).href;
   const rootPath = new URL(ROOT).pathname;
-  const here = location.pathname.startsWith(rootPath) ? location.pathname.slice(rootPath.length) : '';
+  // 去掉语言前缀 zh/ ja/：最近游玩、浏览量都按不带语言的路径 games/<slug>/ 记
+  const here = (location.pathname.startsWith(rootPath) ? location.pathname.slice(rootPath.length) : '').replace(/^(zh|ja)\//, '');
+  const HOME = window.Site && Site.home ? Site.home : ROOT;
   const isGame = /^games\/[^/]+\/(index\.html)?$/.test(here);
   const myPath = here.replace(/index\.html$/, '');
 
@@ -34,7 +36,7 @@
             const a = li.querySelector('a[href]');
             const h = li.querySelector('h3');
             const en = (h ? h.textContent : a ? a.textContent : '').trim();
-            return a && { path: a.getAttribute('href').replace(/index\.html$/, ''), title: { en, zh: li.dataset.titleZh || en, ja: li.dataset.titleJa || en } };
+            return a && { path: (li.dataset.path || a.getAttribute('href')).replace(/index\.html$/, '').replace(/^\/((zh|ja)\/)?/, ''), title: { en, zh: li.dataset.titleZh || en, ja: li.dataset.titleJa || en } };
           }).filter(Boolean);
         })
         .catch(() => []);
@@ -55,7 +57,7 @@
     const home = document.querySelector('a[data-home]');
     const a = document.createElement('a');
     a.className = 'more-next';
-    a.href = ROOT + g.path;
+    a.href = HOME + g.path;
     const lang = window.Site ? Site.lang() : 'en';
     const label = () => {
       const l = window.Site ? Site.lang() : lang;

@@ -1,0 +1,53 @@
+// 生成 1200×630 分享图（og:image）：og/site-{en,zh,ja}.jpg、games/pupu-nose/og-{en,zh,ja}.jpg
+// 一次性资源脚本（需要 Playwright）：node scripts/make-og.js   —— 产物已提交，部署不需要运行它。
+const path = require('path');
+const fs = require('fs');
+const PW = process.env.PLAYWRIGHT || '/workspace/pwtest/node_modules/playwright';
+const { chromium } = require(PW);
+const ROOT = path.resolve(__dirname, '..');
+const b64 = f => 'data:image/' + (f.endsWith('.png') ? 'png' : f.endsWith('.webp') ? 'webp' : 'jpeg') + ';base64,' + fs.readFileSync(path.join(ROOT, f)).toString('base64');
+const SITE = {
+  en: { name: 'Turn Off Brain', tag: 'Free satisfying mini-games in your browser', sub: 'No download · No sign-up · Phone & desktop' },
+  zh: { name: '关脑小游戏', tag: '点开就玩的解压网页小游戏', sub: '免下载 · 免注册 · 手机电脑都能玩' },
+  ja: { name: '脳オフゲーム', tag: 'ブラウザですぐ遊べる癒しのミニゲーム', sub: 'ダウンロード不要 · 登録不要 · スマホ & PC' },
+};
+const GAME = {
+  en: { name: 'Pop Pop Nose', tag: 'Pinch blackheads, pull out stubborn plugs, enjoy the fireworks', site: 'Turn Off Brain' },
+  zh: { name: '噗噗鼻', tag: '两指一捏“噗”地挤出黑头，顽固的用镊子慢慢拔', site: '关脑小游戏' },
+  ja: { name: 'プチプチ鼻', tag: '角栓を指でつまんで「プチッ」、頑固なのはピンセットで', site: '脳オフゲーム' },
+};
+const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
+const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
+const siteHtml = (l, s) => `<html lang="${l}"><style>${css}
+.w{width:1200px;height:630px;background:linear-gradient(135deg,#fff7f2,#ffe1ea 60%,#ffd0dd);display:flex;align-items:center;padding:0 70px;gap:56px}
+.l{flex:1}.ic{width:120px;height:120px;border-radius:28px;box-shadow:0 10px 30px #ff4f8b44}
+h1{font-size:${l === 'en' ? 84 : 88}px;font-weight:900;margin:26px 0 14px;letter-spacing:${l === 'en' ? 0 : 4}px;line-height:1.05}
+.t{font-size:36px;font-weight:800;color:#ff4f8b;line-height:1.3}.s{font-size:26px;color:#8a7380;margin-top:18px;font-weight:700}
+.card{width:440px;border-radius:28px;overflow:hidden;background:#fff;box-shadow:0 18px 50px #b4566d40;transform:rotate(3deg)}
+.card img{width:440px;height:330px;object-fit:cover;display:block}.card div{padding:16px 22px;font-size:30px;font-weight:900}
+.u{position:absolute;left:70px;bottom:34px;font-size:24px;font-weight:800;color:#b48a98}</style>
+<div class="w"><div class="l"><img class="ic" src="${b64('icon.png')}"><h1>${s.name}</h1><div class="t">${s.tag}</div><div class="s">${s.sub}</div></div>
+<div class="card"><img src="${b64('games/pupu-nose/thumb.webp')}"><div>${GAME[l].name}</div></div></div><div class="u">turnoffbrain.com</div></html>`;
+const gameHtml = (l, g) => `<html lang="${l}"><style>${css}
+.w{width:1200px;height:630px;position:relative;background:#c99578}
+.bg{position:absolute;right:0;top:0;width:640px;height:630px;object-fit:cover}
+.fade{position:absolute;inset:0;background:linear-gradient(90deg,#fff3f6 0,#fff3f6 520px,#fff3f600 700px)}
+.l{position:absolute;left:70px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:${l === 'en' ? 96 : 110}px;font-weight:900;color:#ff5c8a;line-height:1.05;letter-spacing:${l === 'en' ? 0 : 6}px;text-shadow:0 5px 0 #fff,0 10px 0 #ffb3c6}
+.t{font-size:34px;font-weight:800;line-height:1.4;margin-top:34px}
+.site{display:flex;align-items:center;gap:14px;margin-top:40px;font-size:28px;font-weight:900;color:#8a5a68}.site img{width:56px;height:56px;border-radius:14px}</style>
+<div class="w"><img class="bg" src="${b64('games/pupu-nose/thumb.webp')}"><div class="fade"></div>
+<div class="l"><h1>${g.name}</h1><div class="t">${g.tag}</div><div class="site"><img src="${b64('icon.png')}">${g.site} · turnoffbrain.com</div></div></div></html>`;
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+  fs.mkdirSync(path.join(ROOT, 'og'), { recursive: true });
+  for (const l of ['en', 'zh', 'ja']) {
+    await p.setContent(siteHtml(l, SITE[l])); await p.waitForTimeout(150);
+    await p.screenshot({ path: path.join(ROOT, `og/site-${l}.jpg`), type: 'jpeg', quality: 88 });
+    await p.setContent(gameHtml(l, GAME[l])); await p.waitForTimeout(150);
+    await p.screenshot({ path: path.join(ROOT, `games/pupu-nose/og-${l}.jpg`), type: 'jpeg', quality: 85 });
+  }
+  await b.close();
+  console.log('ok');
+})();

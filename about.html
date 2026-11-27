@@ -23,7 +23,6 @@
   <div class="in">
     <a class="logo" href="./"><img src="icon.png?v=2" alt="" width="34" height="34"><span data-i18n="siteName">Turn Off Brain</span></a>
     <div class="tools">
-      <nav><a href="./" data-i18n="nav.games">All games</a><a href="about" data-i18n="nav.about">About / Contact</a><a href="privacy" data-i18n="nav.privacy">Privacy</a></nav>
       <span data-lang-switcher></span>
     </div>
   </div>
@@ -110,7 +109,7 @@
   </div>
 </footer>
 <script>
-Site.addDict({"en": {"title": "About / Contact · Turn Off Brain"}, "zh": {"title": "关于我们 / 联系方式 · 关脑小游戏"}, "ja": {"title": "運営者情報・お問い合わせ · 脳オフゲーム"}});
+Site.addDict({"en": {"title": "About / Contact · Turn Off Brain", "meta.desc": "About Turn Off Brain, a free collection of original satisfying browser mini-games, and how to contact us."}, "zh": {"title": "关于我们 / 联系方式 · 关脑小游戏", "meta.desc": "关于关脑小游戏：免费的原创解压网页小游戏合集，以及联系方式。"}, "ja": {"title": "運営者情報・お問い合わせ · 脳オフゲーム", "meta.desc": "無料のオリジナル癒し系ブラウザミニゲーム集「脳オフゲーム」の運営者情報とお問い合わせ先。"}});
 // 联系方式从 config.js 读取：有邮箱显示邮箱，没有则只显示 GitHub Issues；切换语言时重画
 (() => {
   const C = window.SITE_CONFIG || {};

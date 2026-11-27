@@ -1,0 +1,285 @@
+#!/usr/bin/env node
+/*
+ * gen-pages.js —— build.sh 调用：把源页面（英文模板 + 字典）生成三种语言的静态 HTML 到 dist/。
+ *   英文 /…   中文 /zh/…   日文 /ja/…
+ * 每页输出：对应语言的正文、title、description、canonical、hreflang(en / zh-Hans / ja / x-default)、
+ *           og / twitter、JSON-LD（WebSite、BreadcrumbList，游戏页再加 VideoGame）、html lang。
+ * 另外生成 sitemap.xml（含 xhtml:link alternate）、给共享 JS/CSS 加 ?v=内容哈希（避免浏览器拿旧缓存）。
+ * 字典来源：site.js 的 COMMON、各页面的 Site.addDict({...})、游戏页的 const TX={...}。
+ * 无依赖，只用 Node 内置模块。
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const SRC = path.resolve(__dirname, '..');
+const DIST = path.join(SRC, 'dist');
+const ORIGIN = 'https://turnoffbrain.com';
+const LANGS = ['en', 'zh', 'ja'];
+const HREFLANG = { en: 'en', zh: 'zh-Hans', ja: 'ja' };
+const OG_LOCALE = { en: 'en_US', zh: 'zh_CN', ja: 'ja_JP' };
+const PREFIX = { en: '/', zh: '/zh/', ja: '/ja/' };
+const SITE_NAME = { en: 'Turn Off Brain', zh: '关脑小游戏', ja: '脳オフゲーム' };
+const HOME_CRUMB = { en: 'Home', zh: '首页', ja: 'ホーム' };
+const GAMES_CRUMB = { en: 'Games', zh: '游戏', ja: 'ゲーム' };
+
+// 页面清单：src 源文件，route 不带语言前缀的路径
+const PAGES = [
+  { src: 'index.html', route: '', kind: 'home', priority: '1.0' },
+  { src: 'games/pupu-nose/index.html', route: 'games/pupu-nose/', kind: 'game', slug: 'pupu-nose', priority: '0.9',
+    genre: { en: ['Casual', 'Relaxing', 'Simulation'], zh: ['休闲', '解压', '模拟'], ja: ['カジュアル', '癒し', 'シミュレーション'] } },
+  { src: 'about.html', route: 'about', kind: 'page', priority: '0.4' },
+  { src: 'privacy.html', route: 'privacy', kind: 'page', priority: '0.3' },
+  { src: 'terms.html', route: 'terms', kind: 'page', priority: '0.3' },
+];
+const PAGE_ROUTES = new Set(PAGES.map(p => '/' + p.route));
+
+// ---------- 小工具 ----------
+const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const stripTags = s => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// 从 start 位置开始找配对的 { }，返回对象字面量源码（跳过字符串）
+function balanced(src, start) {
+  let i = src.indexOf('{', start), depth = 0, q = null;
+  const from = i;
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (q) { if (c === '\\') i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'" || c === '`') q = c;
+    else if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) return src.slice(from, i + 1);
+  }
+  throw new Error('unbalanced braces');
+}
+const evalObj = (code, scope) => new Function(...Object.keys(scope || {}), 'return (' + code + ');')(...Object.values(scope || {}));
+const url = (l, route) => ORIGIN + PREFIX[l] + route;
+const urlPath = (l, route) => PREFIX[l] + route;
+
+// ---------- 字典 ----------
+const siteJs = read('site.js');
+const COMMON = evalObj(balanced(siteJs, siteJs.indexOf('const COMMON =')), { SITE_NAME });
+function pageDict(html, kind) {
+  if (kind === 'game') return evalObj(balanced(html, html.indexOf('const TX=')));
+  const i = html.indexOf('Site.addDict(');
+  return i < 0 ? { en: {}, zh: {}, ja: {} } : evalObj(balanced(html, i));
+}
+function makeT(dict, l) {
+  return (k, vars) => {
+    let v = (dict[l] || {})[k];
+    if (v === undefined) v = COMMON[l][k];
+    if (v === undefined) v = dict.en[k];
+    if (v === undefined) v = COMMON.en[k];
+    if (v === undefined) { console.warn('  ! 缺少翻译键', k, l); v = k; }
+    return vars ? String(v).replace(/\{(\w+)\}/g, (m, x) => (vars[x] !== undefined ? vars[x] : m)) : String(v);
+  };
+}
+
+// ---------- 静态资源版本号（内容哈希） ----------
+const VERSIONED = ['site.js', 'config.js', 'ad.js', 'more.js', 'rank.js', 'net.js', 'style.css'];
+const VER = {};
+for (const f of VERSIONED) {
+  if (fs.existsSync(path.join(SRC, f))) VER['/' + f] = crypto.createHash('sha1').update(read(f)).digest('hex').slice(0, 8);
+}
+
+// ---------- 文本替换 ----------
+function fillI18n(html, t, kind) {
+  const T = kind === 'game' ? { text: 'data-t', html: 'data-th', title: 'data-tt' } : { text: 'data-i18n', html: 'data-i18n-html' };
+  // 纯文本叶子元素
+  html = html.replace(new RegExp(`(<(\\w+)\\b[^>]*\\s${T.text}="([^"]+)"[^>]*>)([^<]*)(</\\2>)`, 'g'),
+    (m, open, tag, key, inner, close) => open + esc(t(key)) + close);
+  // 允许 HTML 的元素（内容当前为空或简单内容）
+  html = html.replace(new RegExp(`(<(\\w+)\\b[^>]*\\s${T.html}="([^"]+)"[^>]*>)([\\s\\S]*?)(</\\2>)`, 'g'),
+    (m, open, tag, key, inner, close) => open + t(key) + close);
+  if (T.title) html = html.replace(new RegExp(`(<\\w+\\b[^>]*\\s${T.title}="([^"]+)"[^>]*?)\\stitle="[^"]*"`, 'g'),
+    (m, pre, key) => pre + ' title="' + esc(t(key)) + '"');
+  // data-i18n-attr="placeholder:key;aria-label:key"
+  html = html.replace(/<(\w+)\b([^>]*)\sdata-i18n-attr="([^"]+)"([^>]*)>/g, (m, tag, a, spec, b) => {
+    let attrs = a + ' data-i18n-attr="' + spec + '"' + b;
+    spec.split(';').forEach(pair => {
+      const [attr, key] = pair.split(':').map(x => x.trim());
+      if (!attr || !key) return;
+      const re = new RegExp('\\s' + attr + '="[^"]*"');
+      const v = ' ' + attr + '="' + esc(t(key)) + '"';
+      attrs = re.test(attrs) ? attrs.replace(re, v) : attrs + v;
+    });
+    return '<' + tag + attrs + '>';
+  });
+  return html;
+}
+// 长文页：只保留当前语言的 <div data-lang="xx"> 块（按 div 嵌套深度切）
+function keepLangBlocks(html, l) {
+  let out = '', i = 0;
+  const open = /<div data-lang="(en|zh|ja)"[^>]*>/g;
+  let m;
+  while ((m = open.exec(html))) {
+    out += html.slice(i, m.index);
+    let depth = 1, j = m.index + m[0].length;
+    const tagRe = /<\/?div\b[^>]*>/g;
+    tagRe.lastIndex = j;
+    let tm;
+    while ((tm = tagRe.exec(html))) { depth += tm[0][1] === '/' ? -1 : 1; if (!depth) break; }
+    const end = tm.index + tm[0].length;
+    if (m[1] === l) out += html.slice(m.index, end).replace(/^<div data-lang="\w+"( lang="[^"]*")?/, '<div class="lang-block"');
+    i = end;
+    open.lastIndex = end;
+  }
+  return out + html.slice(i);
+}
+// 首页卡片：h3 / p / alt 换成对应语言
+function fillCards(html, l) {
+  if (l === 'en') return html;
+  return html.replace(/<li\b([^>]*)>([\s\S]*?)<\/li>/g, (m, attrs, body) => {
+    const tt = (attrs.match(new RegExp(`data-title-${l}="([^"]*)"`)) || [])[1];
+    const dd = (attrs.match(new RegExp(`data-desc-${l}="([^"]*)"`)) || [])[1];
+    if (!tt) return m;
+    body = body.replace(/(<h3>)[^<]*(<\/h3>)/, `$1${tt}$2`).replace(/(<p>)[^<]*(<\/p>)/, dd ? `$1${dd}$2` : '$&').replace(/(class="thumb"><img [^>]*alt=")[^"]*"/, `$1${tt}"`);
+    return '<li' + attrs + '>' + body + '</li>';
+  });
+}
+// href/src：相对地址 → 根相对；站内页面加语言前缀；共享 JS/CSS 加 ?v=
+function rewriteLinks(html, page, l, srcPath) {
+  const base = ORIGIN + '/' + srcPath.replace(/index\.html$/, '').replace(/[^/]+\.html$/, '');
+  return html.replace(/(\s(?:href|src))="([^"]*)"/g, (m, attr, v) => {
+    if (!v || /^(https?:|\/\/|#|data:|mailto:|javascript:)/.test(v)) return m;
+    const u = new URL(v, base);
+    let p = u.pathname.replace(/index\.html$/, '').replace(/\.html$/, '');
+    if (PAGE_ROUTES.has(p)) p = PREFIX[l] + p.slice(1);
+    else if (VER[p] && !u.search) u.search = '?v=' + VER[p];
+    return `${attr}="${p}${u.search}${u.hash}"`;
+  });
+}
+
+// ---------- <head> ----------
+function stripSeo(head) {
+  return head
+    .replace(/\s*<title>[\s\S]*?<\/title>/g, '')
+    .replace(/\s*<meta\s+name="(description|twitter:[^"]+|robots)"[^>]*>/g, '')
+    .replace(/\s*<meta\s+property="og:[^"]+"[^>]*>/g, '')
+    .replace(/\s*<link\s+rel="(canonical|icon|apple-touch-icon|alternate|manifest)"[^>]*>/g, '')
+    .replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+    .replace(/\s*<!--[^>]*?(SEO|分享标签)[\s\S]*?-->/g, '');
+}
+function ogImage(page, l) {
+  return page.kind === 'game' ? `${ORIGIN}/games/${page.slug}/og-${l}.jpg` : `${ORIGIN}/og/site-${l}.jpg`;
+}
+function seoHead(page, l, t) {
+  const title = t('title');
+  const desc = t('meta.desc');
+  const canon = url(l, page.route);
+  const img = ogImage(page, l);
+  const alts = LANGS.map(x => `<link rel="alternate" hreflang="${HREFLANG[x]}" href="${url(x, page.route)}">`).join('\n')
+    + `\n<link rel="alternate" hreflang="x-default" href="${url('en', page.route)}">`;
+  const website = {
+    '@type': 'WebSite', '@id': url(l, '') + '#website', name: SITE_NAME[l],
+    alternateName: LANGS.filter(x => x !== l).map(x => SITE_NAME[x]),
+    url: url(l, ''), inLanguage: HREFLANG[l],
+  };
+  const graph = [website];
+  if (page.kind !== 'home') {
+    const items = [{ name: HOME_CRUMB[l], item: url(l, '') }];
+    if (page.kind === 'game') items.push({ name: GAMES_CRUMB[l], item: url(l, '') + '#games' });
+    items.push({ name: page.kind === 'game' ? t('name') : stripTags(title.split(' · ')[0]), item: canon });
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.item })) });
+  }
+  if (page.kind === 'game') {
+    graph.push({
+      '@type': 'VideoGame', name: t('name'), alternateName: LANGS.filter(x => x !== l).map(x => page.names[x]),
+      description: desc, url: canon, image: img, inLanguage: HREFLANG[l],
+      genre: page.genre[l], gamePlatform: ['Web browser', 'iOS', 'Android', 'Windows', 'macOS'],
+      applicationCategory: 'Game', operatingSystem: 'Any', playMode: 'SinglePlayer', isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
+      publisher: { '@type': 'Organization', name: 'Turn Off Brain', url: ORIGIN + '/' },
+      isPartOf: { '@id': url(l, '') + '#website' },
+    });
+  }
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 1).replace(/</g, '\\u003c');
+  const ogType = page.kind === 'game' ? 'game' : 'website';
+  return `
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${canon}">
+${alts}
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="${ogType === 'game' ? 'website' : 'website'}">
+<meta property="og:site_name" content="${esc(SITE_NAME[l])}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${canon}">
+<meta property="og:image" content="${img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(page.kind === 'game' ? t('name') : SITE_NAME[l])}">
+<meta property="og:locale" content="${OG_LOCALE[l]}">
+${LANGS.filter(x => x !== l).map(x => `<meta property="og:locale:alternate" content="${OG_LOCALE[x]}">`).join('\n')}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${img}">
+<script type="application/ld+json">${ld}</script>`;
+}
+
+// ---------- 生成 ----------
+function build() {
+  const written = [];
+  const gameNames = {};
+  for (const page of PAGES) {
+    const src = read(page.src);
+    const dict = pageDict(src, page.kind);
+    if (page.kind === 'game') { page.names = {}; LANGS.forEach(l => { page.names[l] = makeT(dict, l)('name'); }); gameNames[page.route] = page.names; }
+    for (const l of LANGS) {
+      const t = makeT(dict, l);
+      let html = src;
+      // head
+      const hs = html.indexOf('<head>') + 6, he = html.indexOf('</head>');
+      let head = stripSeo(html.slice(hs, he));
+      head = head.replace(/(<meta name="viewport"[^>]*>)/, `$1${seoHead(page, l, t)}`);
+      html = html.slice(0, hs) + head + html.slice(he);
+      html = html.replace(/<html lang="[^"]*"[^>]*>/, `<html lang="${HREFLANG[l]}" data-lang-page="${l}" data-ui-lang="${l}">`);
+      // body（去掉 HTML 注释：注释里写给开发者的说明不发布）
+      html = html.replace(/<!--[\s\S]*?-->\n?/g, '');
+      html = keepLangBlocks(html, l);
+      html = fillI18n(html, t, page.kind);
+      if (page.kind === 'home') html = fillCards(html, l);
+      if (page.kind === 'game') {
+        html = html.replace(/(['"])assets\//g, `$1/games/${page.slug}/assets/`);
+        html = html.replace(/(<div id="lvl">)[^<]*(<\/div>)/, `$1${esc(t('lvl', { n: 1, name: t('nose.round') }))}$2`)
+          .replace(/(<div id="score">)[^<]*(<\/div>)/, `$1${esc(t('score', { s: 0 }))}$2`);
+        html = html.replace(/(<span id="langLbl">)[^<]*(<\/span>)/, `$1${{ en: 'English', zh: '中文', ja: '日本語' }[l]}$2`);
+        html = html.replace(/(<option value="(\w+)")( selected)?>/g, (m, a, v) => a + (v === l ? ' selected' : '') + '>');
+      }
+      html = rewriteLinks(html, page, l, page.src);
+      const out = path.join(DIST, PREFIX[l].slice(1), page.src);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, html);
+      written.push(path.relative(DIST, out));
+    }
+  }
+  // 404：只做 ?v= 版本号
+  let nf = read('404.html');
+  nf = nf.replace(/(\s(?:href|src))="(\/[^"?#]+)"/g, (m, a, p) => (VER[p] ? `${a}="${p}?v=${VER[p]}"` : m))
+    .replace('<link rel="icon" href="/icon.png?v=2" type="image/png">', '<link rel="icon" href="/favicon.ico" sizes="any">');
+  fs.writeFileSync(path.join(DIST, '404.html'), nf);
+  // sitemap
+  const today = new Date().toISOString().slice(0, 10);
+  const lastmod = f => { try { return require('child_process').execSync(`git log -1 --format=%cs -- "${f}"`, { cwd: SRC }).toString().trim() || today; } catch (e) { return today; } };
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+  for (const page of PAGES) {
+    const lm = page.kind === 'home' || page.kind === 'game' ? today : lastmod(page.src);
+    for (const l of LANGS) {
+      xml += `  <url>\n    <loc>${url(l, page.route)}</loc>\n    <lastmod>${lm}</lastmod>\n    <priority>${page.priority}</priority>\n`;
+      for (const x of LANGS) xml += `    <xhtml:link rel="alternate" hreflang="${HREFLANG[x]}" href="${url(x, page.route)}"/>\n`;
+      xml += `    <xhtml:link rel="alternate" hreflang="x-default" href="${url('en', page.route)}"/>\n  </url>\n`;
+    }
+  }
+  xml += '</urlset>\n';
+  fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml);
+  // 所有可收录 URL（IndexNow 提交用）
+  const urls = PAGES.flatMap(p => LANGS.map(l => url(l, p.route)));
+  fs.writeFileSync(path.join(SRC, 'scripts', '.urls.txt'), urls.join('\n') + '\n');
+  console.log(`gen-pages: ${written.length} 个页面，${urls.length} 个 URL 写入 sitemap.xml`);
+}
+build();

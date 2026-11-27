@@ -19,7 +19,7 @@
 
   if (me) {
     const more = document.createElement('script');
-    more.src = new URL('more.js', me.src).href;
+    more.src = new URL('more.js' + new URL(me.src).search, me.src).href; // 带上 ad.js 的 ?v= 版本号
     if (me.dataset.result) more.dataset.result = me.dataset.result;
     document.head.append(more);
   }

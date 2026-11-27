@@ -1,0 +1,15 @@
+{
+  "name": "Turn Off Brain · 关脑小游戏 · 脳オフゲーム",
+  "short_name": "Turn Off Brain",
+  "description": "Free satisfying browser mini-games. No download, no sign-up.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff7f2",
+  "theme_color": "#ff5c8a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
