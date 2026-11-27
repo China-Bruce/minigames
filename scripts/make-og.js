@@ -136,6 +136,21 @@ GAMES['dog-bubble-bath'] = { bg: '#cfe8ff', en: { name: "Dog Bubble Bath", tag: 
 GAMES['toothpaste-art'] = { bg: '#d8f0ea', en: { name: "Toothpaste Art", tag: "Squeeze a thick ribbon of striped paste — even onto the toothbrush", site: "Turn Off Brain" },
     zh: { name: "挤牙膏画画", tag: "挤出有体积感的条纹牙膏，还能挤到牙刷上", site: "关脑小游戏" },
     ja: { name: "歯磨き粉お絵かき", tag: "しま模様の立体的な歯みがきを絞り出して、歯ブラシにも", site: "脳オフゲーム" } };
+GAMES['pin-art'] = { bg: '#d4e3f7', en: { name: "Pin Art", tag: "Press metal pins into a 3D impression", site: "Turn Off Brain" },
+    zh: { name: "针板画", tag: "把金属针按出立体手印", site: "关脑小游戏" },
+    ja: { name: "ピンアート", tag: "金属のピンで立体の跡をつける", site: "脳オフゲーム" } };
+GAMES['block-snap'] = { bg: '#d4e8f7', en: { name: "Block Snap", tag: "Snap toy bricks together into a tower", site: "Turn Off Brain" },
+    zh: { name: "积木拼插", tag: "把玩具积木咔哒扣成高塔", site: "关脑小游戏" },
+    ja: { name: "ブロックはめ", tag: "おもちゃのブロックをカチッと積み上げる", site: "脳オフゲーム" } };
+GAMES['crank-music-box'] = { bg: '#f7e8d4', en: { name: "Crank Music Box", tag: "Turn the crank and a tinkling tune plays", site: "Turn Off Brain" },
+    zh: { name: "摇柄八音盒", tag: "转动曲柄，叮叮咚咚奏出旋律", site: "关脑小游戏" },
+    ja: { name: "オルゴール", tag: "ハンドルを回すとやさしいメロディ", site: "脳オフゲーム" } };
+GAMES['abacus-beads'] = { bg: '#f7e1d4', en: { name: "Abacus Beads", tag: "Flick glossy beads along the rods and hear them clack", site: "Turn Off Brain" },
+    zh: { name: "算盘珠", tag: "在横杆上拨光滑的珠子，听啪嗒声", site: "关脑小游戏" },
+    ja: { name: "そろばん珠", tag: "ツヤツヤの珠をはじいてパチパチ", site: "脳オフゲーム" } };
+GAMES['zipper'] = { bg: '#d4e3f7', en: { name: "Zipper", tag: "Zip it open and shut and hear the teeth go zzzip", site: "Turn Off Brain" },
+    zh: { name: "拉链", tag: "拉开合上，听齿咬合的“刺啦”声", site: "关脑小游戏" },
+    ja: { name: "ファスナー", tag: "開け閉めでジーッと気持ちいい音", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
