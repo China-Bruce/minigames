@@ -64,6 +64,97 @@ const PAGES = [
   { src: 'terms.html', route: 'terms', kind: 'page', priority: '0.3' },
 ];
 const PAGE_ROUTES = new Set(PAGES.map(p => '/' + p.route));
+const PER_PAGE = 12; // 首页每页游戏数：电脑约 4 列 × 3 行，手机也刚好一屏多一点
+const DEFAULT_GENRE = {
+  en: ['Casual', 'Relaxing', 'Simulation'],
+  zh: ['休闲', '解压', '模拟'],
+  ja: ['カジュアル', '癒し', 'シミュレーション'],
+};
+const homeRoute = n => (n <= 1 ? '' : 'page/' + n + '/');
+
+function parseGameCards(html) {
+  const m = html.match(/<ul id="games">([\s\S]*?)<\/ul>/);
+  if (!m) return [];
+  const cards = [];
+  const re = /<li\b[^>]*>[\s\S]*?<\/li>/g;
+  let lm;
+  while ((lm = re.exec(m[1]))) {
+    const block = lm[0];
+    const attrs = (block.match(/^<li\b([^>]*)>/) || [])[1] || '';
+    const path = ((attrs.match(/data-path="([^"]*)"/) || [])[1] || '').replace(/^\//, '').replace(/index\.html$/, '');
+    if (!path.startsWith('games/')) continue;
+    const slug = path.replace(/^games\/|\/$/g, '');
+    const date = (attrs.match(/data-date="([^"]*)"/) || [])[1] || '';
+    const tags = (attrs.match(/data-tags="([^"]*)"/) || [])[1] || '';
+    const titleEn = ((block.match(/<h3>([^<]*)<\/h3>/) || [])[1] || '').trim();
+    const descEn = ((block.match(/<p>([^<]*)<\/p>/) || [])[1] || '').trim();
+    const titleZh = (attrs.match(/data-title-zh="([^"]*)"/) || [])[1] || titleEn;
+    const titleJa = (attrs.match(/data-title-ja="([^"]*)"/) || [])[1] || titleEn;
+    const descZh = (attrs.match(/data-desc-zh="([^"]*)"/) || [])[1] || descEn;
+    const descJa = (attrs.match(/data-desc-ja="([^"]*)"/) || [])[1] || descEn;
+    const thumb = (block.match(/<img[^>]*\ssrc="([^"]+)"/) || [])[1] || ('games/' + slug + '/thumb.webp');
+    cards.push({ html: block, path, slug, date, tags, thumb, title: { en: titleEn, zh: titleZh, ja: titleJa }, desc: { en: descEn, zh: descZh, ja: descJa } });
+  }
+  return cards;
+}
+function discoverGamesFromHome(cards) {
+  const have = new Set(PAGES.filter(p => p.kind === 'game').map(p => p.slug));
+  const insertAt = PAGES.findIndex(p => p.kind === 'page');
+  let added = 0;
+  for (const c of cards) {
+    if (have.has(c.slug)) continue;
+    const src = 'games/' + c.slug + '/index.html';
+    if (!fs.existsSync(path.join(SRC, src))) { console.warn('  ! 首页卡片没有对应游戏页', c.slug); continue; }
+    PAGES.splice(insertAt + added, 0, { src, route: 'games/' + c.slug + '/', kind: 'game', slug: c.slug, priority: '0.9', genre: DEFAULT_GENRE });
+    have.add(c.slug);
+    added++;
+    console.log('  + 从首页卡片自动加入', c.slug);
+  }
+}
+function syncRoutes(totalPages) {
+  PAGE_ROUTES.clear();
+  for (const p of PAGES) PAGE_ROUTES.add('/' + p.route);
+  for (let n = 2; n <= totalPages; n++) PAGE_ROUTES.add('/page/' + n + '/');
+}
+function renderPager(l, t, pageNum, totalPages) {
+  if (totalPages <= 1) return '<nav class="pager" id="pager" hidden></nav>';
+  const prev = pageNum > 1
+    ? `<a class="pager-btn" href="${urlPath(l, homeRoute(pageNum - 1))}" rel="prev">${esc(t('pager.prev'))}</a>`
+    : `<span class="pager-btn is-disabled">${esc(t('pager.prev'))}</span>`;
+  const next = pageNum < totalPages
+    ? `<a class="pager-btn" href="${urlPath(l, homeRoute(pageNum + 1))}" rel="next">${esc(t('pager.next'))}</a>`
+    : `<span class="pager-btn is-disabled">${esc(t('pager.next'))}</span>`;
+  let nums = '';
+  for (let n = 1; n <= totalPages; n++) {
+    const href = urlPath(l, homeRoute(n));
+    nums += n === pageNum
+      ? `<a class="pager-num" href="${href}" aria-current="page">${n}</a>`
+      : `<a class="pager-num" href="${href}">${n}</a>`;
+  }
+  return `<nav class="pager" id="pager" aria-label="${esc(t('pager.label'))}">${prev}<div class="pager-nums">${nums}</div>${next}</nav>`;
+}
+function applyHomePage(html, l, t, pageNum, totalPages) {
+  html = html.replace(/<template id="games-all"><\/template>\s*/g, '');
+  html = html.replace(/<nav class="pager"[^>]*>[\s\S]*?<\/nav>\s*/g, '');
+  html = html.replace(/<ul id="games">([\s\S]*?)<\/ul>/, (m, inner) => {
+    const cards = [];
+    const re = /<li\b[^>]*>[\s\S]*?<\/li>/g;
+    let lm;
+    while ((lm = re.exec(inner))) cards.push(lm[0]);
+    const start = (pageNum - 1) * PER_PAGE;
+    const slice = cards.slice(start, start + PER_PAGE);
+    return `<ul id="games">\n${slice.join('\n')}\n</ul>\n<template id="games-all">\n${cards.join('\n')}\n</template>`;
+  });
+  const title = totalPages > 1 ? t('all.paged', { n: pageNum, pages: totalPages }) : t('all');
+  html = html.replace(/<h2 class="section-title" id="listTitle"[^>]*>[^<]*<\/h2>/,
+    `<h2 class="section-title" id="listTitle">${esc(title)}</h2>`);
+  html = html.replace(/<p class="empty"/, renderPager(l, t, pageNum, totalPages) + '\n  <p class="empty"');
+  html = html.replace(/<html\b([^>]*)>/, (m, attrs) => {
+    attrs = attrs.replace(/\sdata-home-page="[^"]*"/g, '').replace(/\sdata-home-pages="[^"]*"/g, '').replace(/\sdata-per-page="[^"]*"/g, '');
+    return `<html${attrs} data-home-page="${pageNum}" data-home-pages="${totalPages}" data-per-page="${PER_PAGE}">`;
+  });
+  return html;
+}
 
 // ---------- 小工具 ----------
 const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
@@ -197,7 +288,8 @@ function ogImage(page, l) {
   return page.kind === 'game' ? `${ORIGIN}/games/${page.slug}/og-${l}.jpg` : `${ORIGIN}/og/site-${l}.jpg`;
 }
 function seoHead(page, l, t) {
-  const title = t('title');
+  let title = t('title');
+  if (page.kind === 'home' && page.pageNum > 1) title = t('title.paged', { title, n: page.pageNum });
   const desc = t('meta.desc');
   const canon = url(l, page.route);
   const img = ogImage(page, l);
@@ -209,10 +301,10 @@ function seoHead(page, l, t) {
     url: url(l, ''), inLanguage: HREFLANG[l],
   };
   const graph = [website];
-  if (page.kind !== 'home') {
+  if (page.kind !== 'home' || (page.pageNum && page.pageNum > 1)) {
     const items = [{ name: HOME_CRUMB[l], item: url(l, '') }];
     if (page.kind === 'game') items.push({ name: GAMES_CRUMB[l], item: url(l, '') + '#games' });
-    items.push({ name: page.kind === 'game' ? t('name') : stripTags(title.split(' · ')[0]), item: canon });
+    items.push({ name: page.kind === 'game' ? t('name') : (page.kind === 'home' ? t('pager.n', { n: page.pageNum }) : stripTags(title.split(' · ')[0])), item: canon });
     graph.push({ '@type': 'BreadcrumbList', itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.item })) });
   }
   if (page.kind === 'game') {
@@ -232,7 +324,7 @@ function seoHead(page, l, t) {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${canon}">
-${alts}
+${alts}${page.kind === 'home' && page.totalPages > 1 && page.pageNum > 1 ? `\n<link rel="prev" href="${url(l, homeRoute(page.pageNum - 1))}">` : ''}${page.kind === 'home' && page.totalPages > 1 && page.pageNum < page.totalPages ? `\n<link rel="next" href="${url(l, homeRoute(page.pageNum + 1))}">` : ''}
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -257,11 +349,32 @@ ${LANGS.filter(x => x !== l).map(x => `<meta property="og:locale:alternate" cont
 
 // ---------- 生成 ----------
 function build() {
+  const homeSrc = read('index.html');
+  const cards = parseGameCards(homeSrc);
+  discoverGamesFromHome(cards);
+  const totalPages = Math.max(1, Math.ceil(cards.length / PER_PAGE));
+  syncRoutes(totalPages);
+
   const written = [];
   const gameNames = {};
+  const jobs = [];
   for (const page of PAGES) {
-    const src = read(page.src);
-    const dict = pageDict(src, page.kind);
+    if (page.kind === 'home') {
+      page.pageNum = 1;
+      page.totalPages = totalPages;
+      jobs.push(page);
+      for (let n = 2; n <= totalPages; n++) {
+        jobs.push({ ...page, route: homeRoute(n), src: 'page/' + n + '/index.html', pageNum: n, totalPages, priority: '0.6' });
+      }
+    } else {
+      jobs.push(page);
+    }
+  }
+  for (const page of jobs) {
+    // 首页分页的源始终是根目录 index.html（用来解析相对链接）
+    const srcFile = page.kind === 'home' ? 'index.html' : page.src;
+    const src = page.kind === 'home' ? homeSrc : read(srcFile);
+    const dict = pageDict(src, page.kind === 'home' ? 'home' : page.kind);
     if (page.kind === 'game') { page.names = {}; LANGS.forEach(l => { page.names[l] = makeT(dict, l)('name'); }); gameNames[page.route] = page.names; }
     for (const l of LANGS) {
       const t = makeT(dict, l);
@@ -275,8 +388,11 @@ function build() {
       // body（去掉 HTML 注释：注释里写给开发者的说明不发布）
       html = html.replace(/<!--[\s\S]*?-->\n?/g, '');
       html = keepLangBlocks(html, l);
-      html = fillI18n(html, t, page.kind);
-      if (page.kind === 'home') html = fillCards(html, l);
+      html = fillI18n(html, t, page.kind === 'home' ? 'home' : page.kind);
+      if (page.kind === 'home') {
+        html = fillCards(html, l);
+        html = applyHomePage(html, l, t, page.pageNum, page.totalPages);
+      }
       if (page.kind === 'game') {
         html = html.replace(/(['"])assets\//g, `$1/games/${page.slug}/assets/`);
         if (html.includes('<div id="lvl">')) html = html.replace(/(<div id="lvl">)[^<]*(<\/div>)/, `$1${esc(t('lvl', { n: 1, name: t(page.lvlName || 'nose.round') }))}$2`)
@@ -284,7 +400,7 @@ function build() {
         html = html.replace(/(<span id="langLbl">)[^<]*(<\/span>)/, `$1${{ en: 'English', zh: '中文', ja: '日本語' }[l]}$2`);
         html = html.replace(/(<option value="(\w+)")( selected)?>/g, (m, a, v) => a + (v === l ? ' selected' : '') + '>');
       }
-      html = rewriteLinks(html, page, l, page.src);
+      html = rewriteLinks(html, page, l, srcFile);
       const out = path.join(DIST, PREFIX[l].slice(1), page.src);
       fs.mkdirSync(path.dirname(out), { recursive: true });
       fs.writeFileSync(out, html);
@@ -296,11 +412,16 @@ function build() {
   nf = nf.replace(/(\s(?:href|src))="(\/[^"?#]+)"/g, (m, a, p) => (VER[p] ? `${a}="${p}?v=${VER[p]}"` : m))
     .replace('<link rel="icon" href="/icon.png?v=2" type="image/png">', '<link rel="icon" href="/favicon.ico" sizes="any">');
   fs.writeFileSync(path.join(DIST, '404.html'), nf);
+  // 全站游戏清单（首页搜索 / more.js「下一个游戏」用；不进 sitemap）
+  const catalog = cards.map(c => ({ path: c.path, date: c.date, tags: c.tags, title: c.title, desc: c.desc, thumb: c.thumb }));
+  fs.writeFileSync(path.join(DIST, 'games.json'), JSON.stringify(catalog, null, 2) + '\n');
   // sitemap
   const today = new Date().toISOString().slice(0, 10);
   const lastmod = f => { try { return require('child_process').execSync(`git log -1 --format=%cs -- "${f}"`, { cwd: SRC }).toString().trim() || today; } catch (e) { return today; } };
+  const sitemapPages = PAGES.slice();
+  for (let n = 2; n <= totalPages; n++) sitemapPages.push({ src: 'index.html', route: homeRoute(n), kind: 'home', priority: '0.6' });
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
-  for (const page of PAGES) {
+  for (const page of sitemapPages) {
     const lm = page.kind === 'home' || page.kind === 'game' ? today : lastmod(page.src);
     for (const l of LANGS) {
       xml += `  <url>\n    <loc>${url(l, page.route)}</loc>\n    <lastmod>${lm}</lastmod>\n    <priority>${page.priority}</priority>\n`;
@@ -311,8 +432,8 @@ function build() {
   xml += '</urlset>\n';
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml);
   // 所有可收录 URL（IndexNow 提交用）
-  const urls = PAGES.flatMap(p => LANGS.map(l => url(l, p.route)));
+  const urls = sitemapPages.flatMap(p => LANGS.map(l => url(l, p.route)));
   fs.writeFileSync(path.join(SRC, 'scripts', '.urls.txt'), urls.join('\n') + '\n');
-  console.log(`gen-pages: ${written.length} 个页面，${urls.length} 个 URL 写入 sitemap.xml`);
+  console.log(`gen-pages: ${written.length} 个页面，${cards.length} 个游戏，首页 ${totalPages} 页，${urls.length} 个 URL 写入 sitemap.xml`);
 }
 build();

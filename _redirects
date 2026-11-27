@@ -1,0 +1,7 @@
+# 首页第 1 页的地址是 /（以及 /zh/、/ja/），不要使用 /page/1/
+/page/1 / 301
+/page/1/ / 301
+/zh/page/1 /zh/ 301
+/zh/page/1/ /zh/ 301
+/ja/page/1 /ja/ 301
+/ja/page/1/ /ja/ 301

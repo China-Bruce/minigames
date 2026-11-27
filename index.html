@@ -64,7 +64,8 @@
 
   <h2 class="section-title" id="listTitle" data-i18n="all">All games</h2>
   <!--
-    游戏列表 —— 新游戏把整段 <li> 复制到最前面（上边是更新的）。
+    游戏列表（首页唯一数据源）—— 新游戏把整段 <li> 复制到最前面（上边是更新的）。
+    构建时 scripts/gen-pages.js 按这里的顺序分页（每页 12 个），生成 /、/page/2/ 和对应的 /zh/、/ja/ 页面，并写入 games.json、sitemap。
     h3 / p 写英文（给搜索引擎和无 JS 访客）；中文、日文写在 li 的 data-title-zh / data-desc-zh / data-title-ja / data-desc-ja。
     data-date：上线日期（30 天内显示 NEW）；data-tags：分类键，用英文逗号分隔（显示名在下面脚本的 TAGS 里）；
     href 用相对路径 games/<slug>/ 。
@@ -263,6 +264,8 @@
       </a>
     </li>
   </ul>
+  <template id="games-all"></template>
+  <nav class="pager" id="pager" hidden></nav>
   <p class="empty" id="empty" hidden data-i18n="empty">No games match your search</p>
   <div class="coming" data-i18n="coming">More satisfying mini-games are on the way ✨</div>
 
@@ -308,6 +311,8 @@ Site.addDict({
     empty: 'No games match your search', coming: 'More satisfying mini-games are on the way ✨',
     fav: 'Add to favorites', unfav: 'Remove from favorites', popularHint: 'Available once view counts load',
     'tag.relax': 'Relaxing', 'tag.sim': 'Simulation',
+    'all.paged': 'All games · page {n} of {pages}', 'title.paged': '{title} · Page {n}',
+    'pager.prev': 'Previous', 'pager.next': 'Next', 'pager.label': 'Pagination', 'pager.n': 'Page {n}',
   },
   zh: {
     'meta.desc': "免下载、免注册、点开就玩的原创解压网页小游戏，手机电脑都能玩。用「噗噗鼻」挤黑头、用「拔拔鼻毛」拔鼻毛、用「柠檬桌上足球」踢一场，更多解压小游戏持续更新。", 'about.h': "关脑小游戏是什么？", 'about.body': "<p>关脑小游戏是一个免费的原创解压网页小游戏合集。每个游戏都是一个网页，手机、平板、电脑打开就能玩——不用装 App、不用注册、不用下载。</p><p>每局只要几分钟：点一点、捏一捏、噗一下，放空大脑。成绩和设置只保存在你自己的浏览器里。</p>", 'faq.h': "常见问题",
@@ -323,6 +328,8 @@ Site.addDict({
     empty: '没有找到符合条件的游戏', coming: '更多解压小游戏正在制作中，敬请期待 ✨',
     fav: '收藏', unfav: '取消收藏', popularHint: '浏览量加载后可用',
     'tag.relax': '解压', 'tag.sim': '模拟',
+    'all.paged': '全部游戏 · 第 {n} / {pages} 页', 'title.paged': '{title} · 第 {n} 页',
+    'pager.prev': '上一页', 'pager.next': '下一页', 'pager.label': '分页', 'pager.n': '第 {n} 页',
   },
   ja: {
     'meta.desc': "ダウンロード・登録不要、ブラウザですぐ遊べるオリジナルの癒し系ミニゲーム集。スマホでもPCでもOK。「プチプチ鼻」で角栓をスッキリ、「鼻毛ぬきぬき」で鼻毛をスポッ、「レモン卓上サッカー」で一戦。", 'about.h': "脳オフゲームとは？", 'about.body': "<p>脳オフゲームは、無料で遊べるオリジナルの癒し系ブラウザミニゲーム集です。どのゲームもWebページ1枚で、スマホ・タブレット・PCですぐ遊べます。アプリも登録もダウンロードも不要です。</p><p>1プレイ数分。タップして、つまんで、プチッとして、頭をからっぽに。スコアや設定はお使いのブラウザ内にだけ保存されます。</p>", 'faq.h': "よくある質問",
@@ -338,13 +345,23 @@ Site.addDict({
     empty: '条件に合うゲームが見つかりません', coming: 'スッキリ系ミニゲームを制作中。お楽しみに ✨',
     fav: 'お気に入りに追加', unfav: 'お気に入りから外す', popularHint: '閲覧数の読み込み後に使えます',
     'tag.relax': '癒し', 'tag.sim': 'シミュレーション',
+    'all.paged': 'すべてのゲーム · {n}/{pages}ページ', 'title.paged': '{title} · {n}ページ目',
+    'pager.prev': '前へ', 'pager.next': '次へ', 'pager.label': 'ページ送り', 'pager.n': '{n}ページ目',
   },
 });
 (() => {
   const store = Site.store('');               // 首页用无前缀的 favorites / recent / sort
   const t = Site.t;
   const list = document.getElementById('games');
-  const games = [...list.children];
+  const pager = document.getElementById('pager');
+  const page = +(document.documentElement.dataset.homePage || 1);
+  const pages = +(document.documentElement.dataset.homePages || 1);
+  const perPage = +(document.documentElement.dataset.perPage || 12);
+  // 构建后 #games-all 里是全部卡片；没有模板时（未构建的源文件）就用当前列表
+  const tpl = document.getElementById('games-all');
+  const games = (tpl && tpl.content && tpl.content.querySelector('li'))
+    ? [...tpl.content.querySelectorAll('li')].map(li => li.cloneNode(true))
+    : [...list.children];
   const pathOf = li => li.dataset.path || li.querySelector('a').getAttribute('href').replace(/^\/((zh|ja)\/)?/, '');
   const cap = l => l[0].toUpperCase() + l.slice(1);
   const tagsOf = li => (li.dataset.tags || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -356,6 +373,8 @@ Site.addDict({
   });
   const titleOf = (li, l) => li.dataset['title' + cap(l || Site.lang())] || li.dataset.titleEn;
   const descOf = (li, l) => li.dataset['desc' + cap(l || Site.lang())] || li.dataset.descEn;
+  let sortMode = store.get('sort', 'new');
+  const isDefault = () => !q.value.trim() && !filter && sortMode === 'new';
 
   // NEW 标记：30 天内
   const now = Date.now();
@@ -408,26 +427,35 @@ Site.addDict({
     chips.append(b);
   });
 
-  // 搜索 + 过滤（三种语言的标题、简介都能搜到）
+  // 搜索 + 过滤（三种语言的标题、简介都能搜到；搜/筛/按人气时看全部游戏，默认「最新」只显示当前页）
   const q = document.getElementById('q');
   q.addEventListener('input', apply);
   function apply() {
     const kw = q.value.trim().toLowerCase();
-    let n = 0;
+    const def = isDefault();
+    const visible = [];
     games.forEach(li => {
       const text = ['en', 'zh', 'ja'].map(l => titleOf(li, l) + ' ' + descOf(li, l)).join(' ').toLowerCase()
         + ' ' + tagsOf(li).map(x => ['en', 'zh', 'ja'].map(() => t('tag.' + x))).join(' ').toLowerCase();
       const okKw = !kw || text.includes(kw);
       const okTag = !filter || (filter === '♥' ? favs.includes(pathOf(li)) : tagsOf(li).includes(filter));
-      li.hidden = !(okKw && okTag);
-      if (!li.hidden) n++;
+      const okPage = !def || (Math.floor(+li.dataset.order / perPage) + 1 === page);
+      if (okKw && okTag && okPage) visible.push(li);
     });
-    document.getElementById('empty').hidden = n > 0;
-    document.getElementById('listTitle').textContent = filter === '♥' ? t('favs') : filter ? t('tag.' + filter) : t('all');
+    list.textContent = '';
+    visible.forEach(li => list.append(li));
+    document.getElementById('empty').hidden = visible.length > 0;
+    if (pager) pager.hidden = !def || pages <= 1;
+    const titleEl = document.getElementById('listTitle');
+    titleEl.textContent = filter === '♥' ? t('favs') : filter ? t('tag.' + filter) : (def && pages > 1 ? t('all.paged', { n: page, pages }) : t('all'));
   }
 
+  function syncTitle() {
+    document.title = (pages > 1 && page > 1) ? t('title.paged', { title: t('title'), n: page }) : t('title');
+  }
   // 按当前语言渲染卡片文字、分类名、最近玩过
   function render() {
+    syncTitle();
     games.forEach(li => {
       li.querySelector('h3').textContent = titleOf(li);
       li.querySelector('p').textContent = descOf(li);
@@ -452,17 +480,19 @@ Site.addDict({
   // 排序
   const sortBox = document.getElementById('sort');
   function sortBy(mode) {
-    const arr = [...games].sort((a, b) => mode === 'popular'
+    sortMode = mode;
+    games.sort((a, b) => mode === 'popular'
       ? (+b.dataset.views || 0) - (+a.dataset.views || 0) || a.dataset.order - b.dataset.order
       : a.dataset.order - b.dataset.order);
-    arr.forEach(li => list.append(li));
     sortBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.sort === mode));
     store.set('sort', mode);
+    apply();
   }
   sortBox.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b && !b.disabled) sortBy(b.dataset.sort);
   });
+  sortBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.sort === sortMode));
 
   // 浏览量（config.js 的 viewsUrl 留空时不请求，「人气」保持禁用）
   Site.loadViews().then(views => {
@@ -470,10 +500,13 @@ Site.addDict({
     games.forEach(li => {
       const n = Site.countViews(views, '/' + pathOf(li));
       li.dataset.views = n;
-      const v = document.createElement('span');
-      v.className = 'views';
-      v.textContent = '👀 ' + Site.formatViews(n);
-      li.querySelector('.meta').append(v);
+      const meta = li.querySelector('.meta');
+      if (!meta.querySelector('.views')) {
+        const v = document.createElement('span');
+        v.className = 'views';
+        meta.append(v);
+      }
+      meta.querySelector('.views').textContent = '👀 ' + Site.formatViews(n);
     });
     const pop = sortBox.querySelector('[data-sort="popular"]');
     pop.disabled = false;
@@ -502,7 +535,7 @@ Site.addDict({
     document.getElementById('recentWrap').hidden = !recent.length;
   }
 
-  // 随机一个（优先没玩过的）
+  // 随机一个（优先没玩过的；从全部游戏里抽，不只当前页）
   document.getElementById('random').addEventListener('click', () => {
     const all = games.map(pathOf);
     const fresh = all.filter(p => !recent.includes(p));
@@ -519,6 +552,7 @@ Site.addDict({
 
   render();
   Site.onLang(render);
+  document.addEventListener('DOMContentLoaded', syncTitle);
 })();
 </script>
 </body>

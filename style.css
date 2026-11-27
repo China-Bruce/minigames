@@ -130,3 +130,32 @@ html[data-ui-lang="ja"] [data-lang="ja"] { display: block; }
 .home-about details { border-top: 1px solid var(--line); padding: 8px 0; }
 .home-about summary { cursor: pointer; font-weight: 800; font-size: 14px; }
 .home-about details p { margin: 6px 0 0; }
+
+/* 首页分页 */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 22px 0 6px;
+}
+.pager[hidden] { display: none; }
+.pager-nums { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pager-btn, .pager-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; height: 40px; padding: 0 14px;
+  border: 2px solid var(--line); border-radius: 999px;
+  background: #fff; color: var(--ink);
+  font: inherit; font-size: 14px; font-weight: 800;
+  text-decoration: none; line-height: 1;
+}
+a.pager-btn:hover, a.pager-num:hover { border-color: var(--brand-strong); color: var(--brand-strong); background: #fff0f5; }
+.pager-num[aria-current="page"] {
+  background: var(--brand-strong); border-color: var(--brand-strong); color: #fff;
+}
+.pager-btn.is-disabled { opacity: .4; cursor: default; }
+@media (max-width: 560px) {
+  .pager { gap: 6px; }
+  .pager-btn, .pager-num { min-width: 38px; height: 38px; padding: 0 12px; font-size: 13px; }
+}

@@ -4,7 +4,7 @@
 
 - **Cloudflare Pages 托管静态站**：源码就是网站，没有编译；`scripts/build.sh` 只是把网站文件挑出来复制到 `dist/`（`.apps-script/`、`functions/`、`server/`、`migrations/`、`scripts/`、README 等不会发布）。
 - **Pages Functions 做后端**（`functions/api/*`，共享代码在 `server/`）：浏览量 `/api/views`、排行榜 `/api/rank`、自检 `/api/health`，数据在 **Cloudflare D1**。
-- 每个游戏一个目录 `games/<slug>/`，首页列表是静态 HTML 卡片，新游戏放最前面。
+- 每个游戏一个目录 `games/<slug>/`，首页列表是静态 HTML 卡片（`index.html` 的 `#games`，新游戏放最前面）。构建时按这个列表分页，每页 12 个，生成 `/`、`/page/2/`、`/zh/page/2/`、`/ja/page/2/` 等静态页，并写出 `games.json`。
 - 共享前端脚本：`config.js`（集中配置）、`site.js`（多语言 / GA4 / 分享 / 浏览量）、`ad.js`（结算页广告）、`more.js`（最近游玩 / 下一个游戏）、`rank.js`（排行榜客户端）、`net.js`（PeerJS 联机）。
 - 成绩默认存 localStorage；联机走 PeerJS（WebRTC 直连，不经过本站后端）；AdSense / GA4 前端逻辑不变。
 
@@ -53,13 +53,13 @@
 
 ## 多语言 + SEO（English / 中文 / 日本語）
 
-- **分语言 URL**：英文 `/`、`/games/<slug>/`、`/about`…；中文 `/zh/…`；日文 `/ja/…`。源文件是英文模板 + 字典，`scripts/build.sh` 调 `scripts/gen-pages.js` 生成三套静态 HTML 到 `dist/`：对应语言的正文、title、description、canonical、hreflang（en / zh-Hans / ja / x-default）、og / twitter（1200×630 分享图 `og/site-*.png`、`games/<slug>/og-*.jpg`）、JSON-LD（WebSite、BreadcrumbList、游戏页 VideoGame）、`sitemap.xml`（带 xhtml:link alternate），并给共享 JS/CSS 加 `?v=内容哈希`。
+- **分语言 URL**：英文 `/`、`/games/<slug>/`、`/about`…；中文 `/zh/…`；日文 `/ja/…`。源文件是英文模板 + 字典，`scripts/build.sh` 调 `scripts/gen-pages.js` 生成三套静态 HTML 到 `dist/`：对应语言的正文、title、description、canonical、hreflang（en / zh-Hans / ja / x-default）、og / twitter（1200×630 分享图 `og/site-*.png`、`games/<slug>/og-*.jpg`）、JSON-LD（WebSite、BreadcrumbList、游戏页 VideoGame）、`sitemap.xml`（带 xhtml:link alternate），并给共享 JS/CSS 加 `?v=内容哈希`。首页游戏多时分页：第 1 页仍是 `/`、`/zh/`、`/ja/`，第 2 页起是 `/page/2/`、`/zh/page/2/`、`/ja/page/2/`（带 title、canonical、hreflang、`rel=prev/next`，并写入 sitemap）。
 - 字典：`site.js` 的 `COMMON`、页面里的 `Site.addDict({...})`（含 `title`、`meta.desc`）、游戏页的 `const TX={...}`。元素用 `data-i18n` / `data-i18n-html` / `data-i18n-attr`（游戏里 `data-t` / `data-th` / `data-tt`）；长文页用三个 `<div data-lang="en|zh|ja">`，生成时只保留当前语言。首页卡片 `data-path`、`data-title-zh/ja`、`data-desc-zh/ja`。
 - **语言选择**：根路径 `/` 由 `functions/index.js` 按 cookie `tob_lang`（用户主动选过）或 Accept-Language 302 到 `/zh/`、`/ja/`（已知爬虫不跳，带 `Vary`）；`site.js` 再按 `navigator.languages` 兜底。右上角「🌐 语言 ▾」切换会保存 `tob_lang`（localStorage + cookie）并跳到对应语言的 URL。旧的 `lang` 键不再读取。
 - 游戏页左上角「← 返回」回当前语言首页（从首页进来时用 `history.back()` 保留滚动位置）。
 - 电脑（≥1024px 横屏）游戏页：画布按视口放大居中，两侧是玩法说明 / 常见问题；手机上点开始画面的「📖」打开同一份内容。
 - `*.pages.dev` 预览域名通过 `_headers` 返回 `X-Robots-Tag: noindex`；IndexNow 密钥文件在根目录 `<key>.txt`。
-- 新页面要加进 `scripts/gen-pages.js` 的 `PAGES`；新游戏还要有 `og-en/zh/ja.jpg`（`node scripts/make-og.js` 生成）。
+- 新的普通页面要加进 `scripts/gen-pages.js` 的 `PAGES`。新游戏只要在首页 `#games` 最前面加了卡片，并且有 `games/<slug>/index.html`，构建时会自动加入 sitemap 和分页（也可仍在 `PAGES` 里手写一条，以便自定义 genre）。新游戏还要有 `og-en/zh/ja.jpg`（`node scripts/make-og.js` 生成）。
 
 ## 加一个新游戏
 
@@ -92,8 +92,8 @@
    （没有固定结果节点就省略 `data-result`，由游戏调用 `resultAd(true / false)` 和 `moreGames()`。）
 5. 需要排行榜：在 `server/games.js` 登记游戏和防刷参数，页面引入 `../../rank.js`，每局开始 `Rank.start(slug)`，玩家点「登记成绩」时 `Rank.submit(slug, {name, score})`。
    本地成绩用 `const store = Site.store('<slug>')`，`store.get('best', 0)` / `store.set('best', n)`。
-6. 首页 `index.html` 里把一整段 `<li>` 复制到 `#games` **最前面**，改 `href="games/<slug>/"`、标题、简介、`data-date`、`data-tags`。
-7. 在 `scripts/gen-pages.js` 的 `PAGES` 里加一条（sitemap 自动生成），并生成分享图 `node scripts/make-og.js`。
+6. 首页 `index.html` 里把一整段 `<li>` 复制到 `#games` **最前面**，改 `href="games/<slug>/"`、标题、简介、`data-date`、`data-tags`。这是首页唯一的游戏清单：运行 `bash scripts/build.sh` 后会按每页 12 个自动分页（第 1 页 `/`，第 2 页 `/page/2/`，中日文同样），并更新 `sitemap.xml` 和 `games.json`。
+7. 生成分享图 `node scripts/make-og.js`。游戏页一般不用再改 `scripts/gen-pages.js` 的 `PAGES`（有首页卡片就会自动加入）；若要自定义 genre，仍可手写一条。
 8. 提交并部署：`git add -A && git commit -m "Add <slug>" && git push && bash scripts/cf-deploy.sh`
 
 需要联机的游戏：`<script src="../../net.js"></script>`，用法见 `net.js` 顶部注释（`Net.host()` / `Net.join()` / `Net.roomFromUrl()`）。

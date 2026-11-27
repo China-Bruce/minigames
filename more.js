@@ -25,21 +25,34 @@
     if (window.Site && Site.pingView) Site.pingView();
   }
 
+  function parseHomeList(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const tpl = doc.getElementById('games-all');
+    const nodes = [
+      ...(tpl && tpl.content ? tpl.content.querySelectorAll('li') : []),
+      ...doc.querySelectorAll('#games > li'),
+    ];
+    const seen = new Set();
+    return nodes.map(li => {
+      const a = li.querySelector('a[href]');
+      const h = li.querySelector('h3');
+      const en = (h ? h.textContent : a ? a.textContent : '').trim();
+      const path = a && (li.dataset.path || a.getAttribute('href')).replace(/index\.html$/, '').replace(/^\/((zh|ja)\/)?/, '');
+      if (!path || seen.has(path)) return null;
+      seen.add(path);
+      return { path, title: { en, zh: li.dataset.titleZh || en, ja: li.dataset.titleJa || en } };
+    }).filter(Boolean);
+  }
   let listPromise = null;
   function loadList() {
     if (!listPromise) {
-      listPromise = fetch(ROOT, { cache: 'no-cache' })
-        .then(r => r.ok ? r.text() : '')
-        .then(html => {
-          const doc = new DOMParser().parseFromString(html, 'text/html');
-          return [...doc.querySelectorAll('#games > li')].map(li => {
-            const a = li.querySelector('a[href]');
-            const h = li.querySelector('h3');
-            const en = (h ? h.textContent : a ? a.textContent : '').trim();
-            return a && { path: (li.dataset.path || a.getAttribute('href')).replace(/index\.html$/, '').replace(/^\/((zh|ja)\/)?/, ''), title: { en, zh: li.dataset.titleZh || en, ja: li.dataset.titleJa || en } };
-          }).filter(Boolean);
-        })
-        .catch(() => []);
+      listPromise = fetch(ROOT + 'games.json', { cache: 'no-cache' })
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(arr => (arr || []).map(g => ({ path: g.path, title: g.title || {} })))
+        .catch(() => fetch(ROOT, { cache: 'no-cache' })
+          .then(r => r.ok ? r.text() : '')
+          .then(html => parseHomeList(html))
+          .catch(() => []));
     }
     return listPromise;
   }
