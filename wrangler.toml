@@ -10,5 +10,5 @@ compatibility_date = "2026-11-01"
 binding = "DB"
 database_name = "turnoffbrain"
 # scripts/cf-deploy.sh 会创建 D1 并把真实 ID 写到这里；本地开发用占位 ID 即可
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "086cd666-c011-4e66-a2a6-7a81b4369beb"
 migrations_dir = "migrations"
