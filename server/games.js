@@ -23,6 +23,11 @@ export const GAMES = {
   'suika': { title: '合成西瓜', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'color-buttons': { title: '彩色按钮', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'milk-cow': { title: '挤牛奶', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'slime-squish': { title: '捏史莱姆', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'keyboard-clack': { title: '敲键盘', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'lawn-mowing': { title: '割草', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'wood-plane': { title: '刨木头', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'pottery-wheel': { title: '陶艺转盘', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
 };
 
 export const isGame = slug => Object.prototype.hasOwnProperty.call(GAMES, slug);

@@ -64,6 +64,21 @@ GAMES['color-buttons'] = { bg: '#1e3a8a', en: { name: "Color Buttons", tag: "Tap
 GAMES['milk-cow'] = { bg: '#b8e4ff', en: { name: "Milk the Cow", tag: "Hold a teat, pull down, and fill the bucket — the cow will moo", site: "Turn Off Brain" },
     zh: { name: "挤牛奶", tag: "按住乳头往下拉，鲜奶滴进木桶，奶牛还会哞哞叫", site: "关脑小游戏" },
     ja: { name: "牛乳しぼり", tag: "乳頭を引いてしぼる。バケツがいっぱいになるまで、牛がモーと鳴く", site: "脳オフゲーム" } };
+GAMES['slime-squish'] = { bg: '#d4f7e0', en: { name: "Slime Squish", tag: "Squish, stretch and jiggle a glossy slime", site: "Turn Off Brain" },
+    zh: { name: "捏史莱姆", tag: "捏、拉、抖，软软的史莱姆", site: "关脑小游戏" },
+    ja: { name: "スライムむにゅむにゅ", tag: "むにゅっと押して、びよーんと伸ばす", site: "脳オフゲーム" } };
+GAMES['keyboard-clack'] = { bg: '#d4e3f7', en: { name: "Keyboard Clack", tag: "Clack away on a clicky mechanical keyboard", site: "Turn Off Brain" },
+    zh: { name: "敲键盘", tag: "噼里啪啦敲机械键盘", site: "关脑小游戏" },
+    ja: { name: "キーボードカチカチ", tag: "カチカチ鳴らして気持ちいい", site: "脳オフゲーム" } };
+GAMES['lawn-mowing'] = { bg: '#ddf7d4', en: { name: "Lawn Mowing", tag: "Mow a tall lawn into neat stripes", site: "Turn Off Brain" },
+    zh: { name: "割草", tag: "把杂草割成整齐的条纹", site: "关脑小游戏" },
+    ja: { name: "芝刈り", tag: "伸びた芝をきれいなシマ模様に", site: "脳オフゲーム" } };
+GAMES['wood-plane'] = { bg: '#f7e7d4', en: { name: "Wood Planing", tag: "Plane a rough board smooth, with curly shavings", site: "Turn Off Brain" },
+    zh: { name: "刨木头", tag: "把粗糙木板刨得光滑，刨花卷卷飞出", site: "关脑小游戏" },
+    ja: { name: "かんな掛け", tag: "ざらざらの板をつるつるに、削りくずがくるり", site: "脳オフゲーム" } };
+GAMES['pottery-wheel'] = { bg: '#f7ded4', en: { name: "Pottery Wheel", tag: "Shape spinning clay into a vase with your finger", site: "Turn Off Brain" },
+    zh: { name: "陶艺转盘", tag: "用手指把旋转的泥坯捏成花瓶", site: "关脑小游戏" },
+    ja: { name: "ろくろ", tag: "回る粘土を指で花びんの形に", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
