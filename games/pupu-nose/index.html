@@ -38,6 +38,7 @@
 <!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量 / 多语言），配置留空时自动降级 -->
 <script src="../../config.js"></script>
 <script src="../../site.js"></script>
+<script src="../../rec.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#2a1c18;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#5a2d3a;touch-action:none;overscroll-behavior:none}
@@ -152,23 +153,8 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
   #pwrap{margin-bottom:8px}
   #zoomBar{right:14px}#recBar{left:14px}
 }
-/* ---- 录像 ---- */
-#recBar{position:absolute;left:8px;bottom:158px;z-index:4;pointer-events:auto}
-.recbtn{font-size:13px;height:34px;white-space:nowrap}
-.recbtn.recon{display:flex;align-items:center;gap:5px;color:#c4002c;border-color:#ff9aa8;background:#fff}
-.recbtn[hidden]{display:none}
-.rdot{width:10px;height:10px;border-radius:50%;background:#e8002d;animation:rblink 1s infinite}
-@keyframes rblink{50%{opacity:.25}}
-#stage.rec-on #recBar{z-index:7}
-#recOv{position:fixed;inset:0;z-index:80;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
-#recOv[hidden]{display:none}
-.recbox{background:#fff7f9;border-radius:20px;padding:14px;width:min(440px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px #0008}
-.rech{font-weight:900;font-size:17px;color:#b81d55;text-align:center}
-#recVid{width:100%;max-height:62vh;background:#000;border-radius:12px;display:block}
-.recbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.rb{font:inherit;font-size:14px;font-weight:800;color:#5a2d3a;text-decoration:none;background:#fff;border:2px solid #ffb3c6;border-radius:999px;padding:7px 16px;cursor:pointer}
-.rb.main{background:linear-gradient(#ff8fb1,#ff5c8a);color:#fff;border-color:#ff5c8a}
-@media (hover:hover){.rb:hover{filter:brightness(1.05)}}
+/* ---- 录像（按钮/弹窗样式在共享 rec.js 里；这里只定位置） ---- */
+#recBar{left:8px;bottom:158px}
 /* 结算时 HUD 按钮不可用，隐藏它们（也让广告位与按钮保持安全距离） */
 #stage:has(#result.show) #sbtns,#stage:has(#result.show) #zoomBar{visibility:hidden}
 </style>
@@ -189,10 +175,6 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
     <button class="zbtn" id="btnZoomIn" data-tt="zin" title="Zoom in">+</button>
     <button class="zbtn" id="btnZoomReset" data-tt="zreset" title="Reset zoom">1.0×</button>
     <button class="zbtn" id="btnZoomOut" data-tt="zout" title="Zoom out">−</button>
-  </div>
-  <div id="recBar" hidden>
-    <button class="zbtn recbtn" id="btnRec" type="button" data-t="rec.btn">⏺ Record</button>
-    <button class="zbtn recbtn recon" id="btnRecStop" type="button" hidden><i class="rdot"></i><span id="recTime">0:00</span> <span data-t="rec.stop">Stop</span></button>
   </div>
   <div id="combo"></div>
   <div id="hint"></div>
@@ -228,19 +210,6 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
     <div style="height:12px"></div>
     <button class="btn alt" id="btnAgain" data-t="again">Replay level</button>
     <div class="reslinks"><a href="../../" data-home data-t="more">🏠 More games</a><button type="button" id="btnShare" data-t="share">📤 Share</button></div>
-  </div>
-</div>
-
-<!-- 录像预览 -->
-<div id="recOv" hidden>
-  <div class="recbox" role="dialog" aria-modal="true" aria-labelledby="recH">
-    <div class="rech" id="recH" data-t="rec.title">Your clip</div>
-    <video id="recVid" controls playsinline loop></video>
-    <div class="recbtns">
-      <a class="rb main" id="recDl" href="#" download data-t="rec.dl">⬇ Download</a>
-      <button class="rb" id="recShare" type="button" hidden data-t="rec.share">📤 Share</button>
-      <button class="rb" id="recClose" type="button" data-t="rec.close">✕ Close</button>
-    </div>
   </div>
 </div>
 
@@ -1578,88 +1547,20 @@ function render(){
 
 /* ---------- 主循环 ---------- */
 let last=performance.now();
-/* ---------- 录像：游戏画布 + 已挤/剩余 + 水印 合成到录制画布；音效经 MediaStreamDestination 同时进扬声器和录像 ---------- */
-const REC={on:false,c:null,x:null,dest:null,mr:null,chunks:[],t0:0,timer:0,url:'',blob:null,ext:'webm'};
-const recOK=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&window.MediaStream);
-const REC_MAX=60;
-function recMime(){
-  // 只在真 H.264 时用 mp4（Safari / 带专有编解码的 Chrome）；否则 webm，避免 Chromium 的 vp9-in-mp4 在 iOS 上放不了
-  const c=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4;codecs=avc1','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
-  for(const m of c){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return''}
-function recDraw(){
-  const c=REC.c,x=REC.x;if(!c)return;const W=c.width,H=c.height,k=W/CW;
-  x.drawImage(cv,0,0,W,H);
-  // HUD（DOM 不会被录到）：关卡、已挤 / 剩余
-  x.save();x.scale(k,k);x.textBaseline='top';x.lineJoin='round';
-  const font=w=>w+'px "PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif';
-  const txt=(t,X,Y,size,col)=>{x.font='900 '+font(size);x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.92)';x.strokeText(t,X,Y);x.fillStyle=col;x.fillText(t,X,Y)};
-  const lv=($('lvl')||{}).textContent||'',dn=($('doneN')||{}).textContent||'0',lf=($('leftN')||{}).textContent||'0';
-  txt(lv,12,12,15,'#5a2d3a');
-  txt(tr('popped')+' '+dn+tr('unit')+'  /  '+tr('left')+' '+lf+tr('unit'),12,34,17,'#ff3d7a');
-  // 连击文字（DOM）可见时也画上
-  const cb=$('combo');if(cb&&cb.classList.contains('pop')&&+getComputedStyle(cb).opacity>.05){x.globalAlpha=+getComputedStyle(cb).opacity;x.textAlign='center';txt(cb.textContent,CW/2,CH*.2,34,'#ff5c8a');x.textAlign='left';x.globalAlpha=1}
-  // 水印
-  x.font='800 '+font(13);x.textAlign='right';x.textBaseline='bottom';x.fillStyle='rgba(255,255,255,.85)';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=4;
-  x.fillText('turnoffbrain.com',CW-10,CH-8);
-  x.restore();
-}
-function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function recUI(){
-  $('btnRec').hidden=REC.on;$('btnRecStop').hidden=!REC.on;$('stage').classList.toggle('rec-on',REC.on);
-}
-function recStart(){
-  if(REC.on||!recOK)return;
-  initAudio();
-  const sc=Math.min(Math.max(DPR,1),1280/Math.max(CW,CH));
-  const c=document.createElement('canvas');c.width=Math.round(CW*sc/2)*2;c.height=Math.round(CH*sc/2)*2;
-  REC.c=c;REC.x=c.getContext('2d');recDraw();
-  const tracks=[...c.captureStream(30).getVideoTracks()];
-  try{if(AC&&master){if(!REC.dest){REC.dest=AC.createMediaStreamDestination();master.connect(REC.dest)}tracks.push(...REC.dest.stream.getAudioTracks())}}catch(e){}
-  const ms=new MediaStream(tracks),mime=recMime();
-  let mr;try{mr=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:5e6,audioBitsPerSecond:128e3}:undefined)}catch(e){try{mr=new MediaRecorder(ms)}catch(e2){alert(tr('rec.fail'));return}}
-  REC.chunks=[];REC.mr=mr;
-  mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
-  mr.onstop=()=>{
-    ms.getVideoTracks().forEach(t=>t.stop());
-    const type=(mr.mimeType||mime||'video/webm').split(';')[0];
-    REC.ext=type.includes('mp4')?'mp4':'webm';
-    REC.blob=new Blob(REC.chunks,{type});REC.c=null;REC.x=null;
-    recPreview();
-  };
-  mr.start(250);REC.on=true;REC.t0=performance.now();$('recTime').textContent='0:00';recUI();
-  REC.timer=setInterval(()=>{const s=(performance.now()-REC.t0)/1000;$('recTime').textContent=fmt(s);if(s>=REC_MAX)recStop()},250);
-}
-function recStop(){
-  if(!REC.on)return;REC.on=false;clearInterval(REC.timer);recUI();
-  try{REC.mr.requestData();REC.mr.stop()}catch(e){}
-}
-function recPreview(){
-  if(!REC.blob||!REC.blob.size)return;
-  if(REC.url)URL.revokeObjectURL(REC.url);
-  REC.url=URL.createObjectURL(REC.blob);
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const name='turnoffbrain-pop-pop-nose-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+REC.ext;
-  REC.file=null;try{REC.file=new File([REC.blob],name,{type:REC.blob.type})}catch(e){}
-  const v=$('recVid');v.src=REC.url;
-  const dl=$('recDl');dl.href=REC.url;dl.download=name;
-  $('recShare').hidden=!(REC.file&&navigator.canShare&&navigator.canShare({files:[REC.file]}));
-  $('recOv').hidden=false;v.play().catch(()=>{});
-}
-function recClose(){$('recOv').hidden=true;const v=$('recVid');v.pause()}
-if(recOK){
-  $('recBar').hidden=false;
-  $('btnRec').addEventListener('click',e=>{e.stopPropagation();recStart()});
-  $('btnRecStop').addEventListener('click',e=>{e.stopPropagation();recStop()});
-  $('recClose').addEventListener('click',recClose);
-  $('recOv').addEventListener('click',e=>{if(e.target===$('recOv'))recClose()});
-  $('recShare').addEventListener('click',async()=>{try{await navigator.share({files:[REC.file],title:tr('name'),text:tr('rec.text')})}catch(e){}});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('recOv').hidden)recClose()});
-}
-window.__bh.rec={start:recStart,stop:recStop,get:()=>REC,ok:recOK};
+/* ---------- 录像（共享 rec.js）：游戏画布 + 关卡/已挤/剩余/连击 + 水印；音效经 master 同时进扬声器和录像 ---------- */
+const rec=window.TOBRec?TOBRec.create({
+  stage:$('stage'),canvas:cv,t:tr,lang:()=>window.PPN_I18N.lang(),onLang:f=>window.PPN_I18N.onChange(f),
+  audio:()=>{initAudio();return{ctx:AC,node:master}},file:'pop-pop-nose',
+  overlay:(x,W,H,txt)=>{
+    const lv=($('lvl')||{}).textContent||'',dn=($('doneN')||{}).textContent||'0',lf=($('leftN')||{}).textContent||'0';
+    txt(lv,12,12,15,'#5a2d3a');
+    txt(tr('popped')+' '+dn+tr('unit')+'  /  '+tr('left')+' '+lf+tr('unit'),12,34,17,'#ff3d7a');
+    const cb=$('combo');if(cb&&cb.classList.contains('pop')&&+getComputedStyle(cb).opacity>.05){x.globalAlpha=+getComputedStyle(cb).opacity;txt(cb.textContent,W/2,H*.2,34,'#ff5c8a','center');x.globalAlpha=1}
+  }}):{ok:false,start(){},stop(){},get:()=>({})};
+window.__bh.rec=rec;
 
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(REC.on)recDraw();
   if(G.phase==='menu'){
     // 开始画面被半透明遮罩盖住、画面静止：只在加载完和窗口尺寸变化后画一次，省电，也不持续占满主线程
     if(menuDrawT>=0){requestAnimationFrame(frame);return}

@@ -7,6 +7,7 @@
  */
 export const GAMES = {
   'pupu-nose': { title: '噗噗鼻', rank: true, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'pluck-pluck': { title: '拔拔鼻毛', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
 };
 
 export const isGame = slug => Object.prototype.hasOwnProperty.call(GAMES, slug);

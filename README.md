@@ -18,6 +18,7 @@
   site.js  ad.js  more.js  rank.js  net.js
   games/
     pupu-nose/         # 噗噗鼻（挤黑头）
+    pluck-pluck/       # 拔拔鼻毛（拔鼻毛；逻辑在 game.js，art 用 scripts/make-pluck-art.js 生成）
   functions/api/       # Pages Functions（只有 /api/* 会触发 Functions，静态文件不计调用次数）
     views.js           # GET 浏览量表 / POST 计一次（同 IP 同游戏每天 1 次，每 IP 每分钟 ≤30 次）
     rank.js            # 排行榜：开局令牌 + 分数校验 + 限频
@@ -126,3 +127,7 @@ API Token 最小权限（My Profile → API Tokens → Create Custom Token）：
 | Zone（只选 turnoffbrain.com） | Single Redirect：Edit | www → 裸域 301 规则 |
 
 可选：在 Pages 项目里设置机密 `IP_SALT`（任意随机串），用于 IP 哈希加盐：`wrangler pages secret put IP_SALT --project-name turnoffbrain`。
+
+## 录像（共享模块 rec.js）
+
+游戏页 `<script src="../../rec.js"></script>` 后调用 `TOBRec.create({stage, canvas, t, lang, onLang, audio, overlay, file})`：自动加「⏺ 录像」按钮和预览弹窗（三语言内置），录制画布 = 游戏画布 + overlay 画的 HUD + 水印 turnoffbrain.com，音效经 `audio()` 返回的总音量节点同时进扬声器和录像。按钮位置用游戏自己的 `#recBar{left:…;bottom:…}` 覆盖。

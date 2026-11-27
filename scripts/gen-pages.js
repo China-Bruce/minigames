@@ -27,7 +27,9 @@ const GAMES_CRUMB = { en: 'Games', zh: '游戏', ja: 'ゲーム' };
 // 页面清单：src 源文件，route 不带语言前缀的路径
 const PAGES = [
   { src: 'index.html', route: '', kind: 'home', priority: '1.0' },
-  { src: 'games/pupu-nose/index.html', route: 'games/pupu-nose/', kind: 'game', slug: 'pupu-nose', priority: '0.9',
+  { src: 'games/pupu-nose/index.html', route: 'games/pupu-nose/', kind: 'game', slug: 'pupu-nose', priority: '0.9', lvlName: 'nose.round',
+    genre: { en: ['Casual', 'Relaxing', 'Simulation'], zh: ['休闲', '解压', '模拟'], ja: ['カジュアル', '癒し', 'シミュレーション'] } },
+  { src: 'games/pluck-pluck/index.html', route: 'games/pluck-pluck/', kind: 'game', slug: 'pluck-pluck', priority: '0.9', lvlName: 'n.button',
     genre: { en: ['Casual', 'Relaxing', 'Simulation'], zh: ['休闲', '解压', '模拟'], ja: ['カジュアル', '癒し', 'シミュレーション'] } },
   { src: 'about.html', route: 'about', kind: 'page', priority: '0.4' },
   { src: 'privacy.html', route: 'privacy', kind: 'page', priority: '0.3' },
@@ -76,7 +78,7 @@ function makeT(dict, l) {
 }
 
 // ---------- 静态资源版本号（内容哈希） ----------
-const VERSIONED = ['site.js', 'config.js', 'ad.js', 'more.js', 'rank.js', 'net.js', 'style.css'];
+const VERSIONED = ['site.js', 'config.js', 'ad.js', 'more.js', 'rank.js', 'net.js', 'rec.js', 'style.css'];
 const VER = {};
 for (const f of VERSIONED) {
   if (fs.existsSync(path.join(SRC, f))) VER['/' + f] = crypto.createHash('sha1').update(read(f)).digest('hex').slice(0, 8);
@@ -145,7 +147,10 @@ function rewriteLinks(html, page, l, srcPath) {
     const u = new URL(v, base);
     let p = u.pathname.replace(/index\.html$/, '').replace(/\.html$/, '');
     if (PAGE_ROUTES.has(p)) p = PREFIX[l] + p.slice(1);
-    else if (VER[p] && !u.search) u.search = '?v=' + VER[p];
+    else if (!u.search && /\.(js|css)$/.test(p)) {
+      if (!VER[p] && fs.existsSync(path.join(SRC, p))) VER[p] = crypto.createHash('sha1').update(read(p.slice(1))).digest('hex').slice(0, 8);
+      if (VER[p]) u.search = '?v=' + VER[p];
+    }
     return `${attr}="${p}${u.search}${u.hash}"`;
   });
 }
@@ -246,7 +251,7 @@ function build() {
       if (page.kind === 'home') html = fillCards(html, l);
       if (page.kind === 'game') {
         html = html.replace(/(['"])assets\//g, `$1/games/${page.slug}/assets/`);
-        html = html.replace(/(<div id="lvl">)[^<]*(<\/div>)/, `$1${esc(t('lvl', { n: 1, name: t('nose.round') }))}$2`)
+        html = html.replace(/(<div id="lvl">)[^<]*(<\/div>)/, `$1${esc(t('lvl', { n: 1, name: t(page.lvlName || 'nose.round') }))}$2`)
           .replace(/(<div id="score">)[^<]*(<\/div>)/, `$1${esc(t('score', { s: 0 }))}$2`);
         html = html.replace(/(<span id="langLbl">)[^<]*(<\/span>)/, `$1${{ en: 'English', zh: '中文', ja: '日本語' }[l]}$2`);
         html = html.replace(/(<option value="(\w+)")( selected)?>/g, (m, a, v) => a + (v === l ? ' selected' : '') + '>');

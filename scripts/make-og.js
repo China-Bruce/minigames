@@ -1,4 +1,4 @@
-// 生成 1200×630 分享图（og:image）：og/site-{en,zh,ja}.jpg、games/pupu-nose/og-{en,zh,ja}.jpg
+// 生成 1200×630 分享图（og:image）：og/site-{en,zh,ja}.jpg、games/<slug>/og-{en,zh,ja}.jpg
 // 一次性资源脚本（需要 Playwright）：node scripts/make-og.js   —— 产物已提交，部署不需要运行它。
 const path = require('path');
 const fs = require('fs');
@@ -11,11 +11,15 @@ const SITE = {
   zh: { name: '关脑小游戏', tag: '点开就玩的解压网页小游戏', sub: '免下载 · 免注册 · 手机电脑都能玩' },
   ja: { name: '脳オフゲーム', tag: 'ブラウザですぐ遊べる癒しのミニゲーム', sub: 'ダウンロード不要 · 登録不要 · スマホ & PC' },
 };
-const GAME = {
-  en: { name: 'Pop Pop Nose', tag: 'Pinch blackheads, pull out stubborn plugs, enjoy the fireworks', site: 'Turn Off Brain' },
-  zh: { name: '噗噗鼻', tag: '两指一捏“噗”地挤出黑头，顽固的用镊子慢慢拔', site: '关脑小游戏' },
-  ja: { name: 'プチプチ鼻', tag: '角栓を指でつまんで「プチッ」、頑固なのはピンセットで', site: '脳オフゲーム' },
+const GAMES = {
+  'pupu-nose': { bg: '#c99578', en: { name: 'Pop Pop Nose', tag: 'Pinch blackheads, pull out stubborn plugs, enjoy the fireworks', site: 'Turn Off Brain' },
+    zh: { name: '噗噗鼻', tag: '两指一捏“噗”地挤出黑头，顽固的用镊子慢慢拔', site: '关脑小游戏' },
+    ja: { name: 'プチプチ鼻', tag: '角栓を指でつまんで「プチッ」、頑固なのはピンセットで', site: '脳オフゲーム' } },
+  'pluck-pluck': { bg: '#ffd9c2', en: { name: 'Pluck Pluck', tag: 'Grab a nose hair, pull slowly and steadily — pop! Too fast and it snaps', site: 'Turn Off Brain' },
+    zh: { name: '拔拔鼻毛', tag: '夹住鼻毛匀速往外拉，“啵”地连根拔出——太快会断！', site: '关脑小游戏' },
+    ja: { name: '鼻毛ぬきぬき', tag: '鼻毛をつまんでゆっくり引くと「スポッ」。速すぎると切れる！', site: '脳オフゲーム' } },
 };
+const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
 const siteHtml = (l, s) => `<html lang="${l}"><style>${css}
@@ -28,25 +32,30 @@ h1{font-size:${l === 'en' ? 84 : 88}px;font-weight:900;margin:26px 0 14px;letter
 .u{position:absolute;left:70px;bottom:34px;font-size:24px;font-weight:800;color:#b48a98}</style>
 <div class="w"><div class="l"><img class="ic" src="${b64('icon.png')}"><h1>${s.name}</h1><div class="t">${s.tag}</div><div class="s">${s.sub}</div></div>
 <div class="card"><img src="${b64('games/pupu-nose/thumb.webp')}"><div>${GAME[l].name}</div></div></div><div class="u">turnoffbrain.com</div></html>`;
-const gameHtml = (l, g) => `<html lang="${l}"><style>${css}
-.w{width:1200px;height:630px;position:relative;background:#c99578}
+const gameHtml = (l, g, slug) => `<html lang="${l}"><style>${css}
+.w{width:1200px;height:630px;position:relative;background:${GAMES[slug].bg}}
 .bg{position:absolute;right:0;top:0;width:640px;height:630px;object-fit:cover}
 .fade{position:absolute;inset:0;background:linear-gradient(90deg,#fff3f6 0,#fff3f6 520px,#fff3f600 700px)}
 .l{position:absolute;left:70px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
 h1{font-size:${l === 'en' ? 96 : 110}px;font-weight:900;color:#ff5c8a;line-height:1.05;letter-spacing:${l === 'en' ? 0 : 6}px;text-shadow:0 5px 0 #fff,0 10px 0 #ffb3c6}
 .t{font-size:34px;font-weight:800;line-height:1.4;margin-top:34px}
 .site{display:flex;align-items:center;gap:14px;margin-top:40px;font-size:28px;font-weight:900;color:#8a5a68}.site img{width:56px;height:56px;border-radius:14px}</style>
-<div class="w"><img class="bg" src="${b64('games/pupu-nose/thumb.webp')}"><div class="fade"></div>
+<div class="w"><img class="bg" src="${b64('games/' + slug + '/thumb.webp')}"><div class="fade"></div>
 <div class="l"><h1>${g.name}</h1><div class="t">${g.tag}</div><div class="site"><img src="${b64('icon.png')}">${g.site} · turnoffbrain.com</div></div></div></html>`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
   fs.mkdirSync(path.join(ROOT, 'og'), { recursive: true });
   for (const l of ['en', 'zh', 'ja']) {
+    if (process.env.ONLY) { /* 只生成某个游戏 */ } else {
     await p.setContent(siteHtml(l, SITE[l])); await p.waitForTimeout(150);
     await p.screenshot({ path: path.join(ROOT, `og/site-${l}.jpg`), type: 'jpeg', quality: 88 });
-    await p.setContent(gameHtml(l, GAME[l])); await p.waitForTimeout(150);
-    await p.screenshot({ path: path.join(ROOT, `games/pupu-nose/og-${l}.jpg`), type: 'jpeg', quality: 85 });
+    }
+    for (const slug of Object.keys(GAMES)) {
+      if (process.env.ONLY && process.env.ONLY !== slug) continue;
+      await p.setContent(gameHtml(l, GAMES[slug][l], slug)); await p.waitForTimeout(150);
+      await p.screenshot({ path: path.join(ROOT, `games/${slug}/og-${l}.jpg`), type: 'jpeg', quality: 85 });
+    }
   }
   await b.close();
   console.log('ok');

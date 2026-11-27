@@ -171,6 +171,7 @@ if [ "${SKIP_DOMAIN:-0}" != 1 ]; then
   # 自定义域证书首次签发可能要几分钟
   check "https://$DOMAIN/" 200 600 || FAIL=1
   check "https://$DOMAIN/games/pupu-nose/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/pluck-pluck/" 200 || FAIL=1
   check "https://$DOMAIN/api/health" 200 || FAIL=1
   check "https://www.$DOMAIN/games/pupu-nose/" 301 300 || FAIL=1
 fi
