@@ -79,6 +79,63 @@ GAMES['wood-plane'] = { bg: '#f7e7d4', en: { name: "Wood Planing", tag: "Plane a
 GAMES['pottery-wheel'] = { bg: '#f7ded4', en: { name: "Pottery Wheel", tag: "Shape spinning clay into a vase with your finger", site: "Turn Off Brain" },
     zh: { name: "陶艺转盘", tag: "用手指把旋转的泥坯捏成花瓶", site: "关脑小游戏" },
     ja: { name: "ろくろ", tag: "回る粘土を指で花びんの形に", site: "脳オフゲーム" } };
+GAMES['high-pressure-wash'] = { bg: '#b7e3f2', en: { name: "Pressure Wash", tag: "Hold to spray and blast the dirt away", site: "Turn Off Brain" },
+    zh: { name: "高压水枪洗地", tag: "按住喷射，把脏东西冲得干干净净", site: "关脑小游戏" },
+    ja: { name: "高圧洗浄", tag: "押しっぱなしで噴射して、汚れを洗い流す", site: "脳オフゲーム" } };
+GAMES['peel-screen-film'] = { bg: '#e6dff3', en: { name: "Peel the Screen Film", tag: "Peel the film from the corner — slow and satisfying", site: "Turn Off Brain" },
+    zh: { name: "撕手机膜", tag: "从角落慢慢撕开，听那一声嘶啦", site: "关脑小游戏" },
+    ja: { name: "保護フィルム剥がし", tag: "角からゆっくり剥がして、あの音を聞く", site: "脳オフゲーム" } };
+GAMES['peel-orange'] = { bg: '#ffe7c2', en: { name: "Peel an Orange", tag: "Peel the skin, pull the segments apart, and eat", site: "Turn Off Brain" },
+    zh: { name: "剥橘子", tag: "把皮剥下来，再一瓣瓣掰开吃掉", site: "关脑小游戏" },
+    ja: { name: "みかんの皮むき", tag: "皮をむいて、房を一つずつ分けて食べる", site: "脳オフゲーム" } };
+GAMES['crush-noodles'] = { bg: '#f3e0b8', en: { name: "Crush Instant Noodles", tag: "Crush the brick through the pack, then tear in the seasoning", site: "Turn Off Brain" },
+    zh: { name: "捏碎方便面", tag: "隔着包装把面饼捏得粉碎，再撒上调料", site: "关脑小游戏" },
+    ja: { name: "カップ麺を砕く", tag: "袋の上から麺を砕いて、スープの素をふりかける", site: "脳オフゲーム" } };
+GAMES['pull-radish'] = { bg: '#8ec8f0', en: { name: "Pull the Radish", tag: "Grab the leaves and pull — it keeps getting longer", site: "Turn Off Brain" },
+    zh: { name: "拔萝卜", tag: "抓住叶子往上拔，越拔越长、越拔越离谱", site: "关脑小游戏" },
+    ja: { name: "大根抜き", tag: "葉をつかんで引っ張り上げる。どんどん長くなっていく", site: "脳オフゲーム" } };
+GAMES['shear-sheep'] = { bg: '#c5e8ff', en: { name: "Shear the Sheep", tag: "Glide the clippers through fluffy wool until the sheep is bare", site: "Turn Off Brain" },
+    zh: { name: "给羊剪毛", tag: "用电推子滑过蓬松的羊毛，剪完它会害羞地咩叫", site: "关脑小游戏" },
+    ja: { name: "羊の毛刈り", tag: "ふわふわの毛にバリカンを滑らせると、羊ははにかんで鳴く", site: "脳オフゲーム" } };
+GAMES['pet-cat'] = { bg: '#f3d5b0', en: { name: "Pet the Cat", tag: "Stroke with the fur and it purrs; against it, the cat puffs up", site: "Turn Off Brain" },
+    zh: { name: "撸猫", tag: "顺着毛撸会呼噜，逆着毛会炸毛，猫毛还会飘起来", site: "关脑小游戏" },
+    ja: { name: "猫をなでる", tag: "毛並みに沿ってなでるとゴロゴロ、逆なですると逆立つ", site: "脳オフゲーム" } };
+GAMES['bubble-gum'] = { bg: '#ffc2d4', en: { name: "Bubble Gum", tag: "Hold to blow a huge bubble — pop it and it sticks to your face", site: "Turn Off Brain" },
+    zh: { name: "吹泡泡糖", tag: "长按把泡泡吹得大大的，人会被带着飘起来，一破就糊一脸", site: "关脑小游戏" },
+    ja: { name: "ガムの風船", tag: "長押しで大きなガム風船。割れると顔にベタッ", site: "脳オフゲーム" } };
+GAMES['poke-jelly'] = { bg: '#ffd6e8', en: { name: "Poke the Jelly", tag: "Poke, drag, and jiggle — the jelly has a face, and it can get mad", site: "Turn Off Brain" },
+    zh: { name: "戳果冻", tag: "戳、拖、弹都会晃，果冻有表情，戳多了会生气", site: "关脑小游戏" },
+    ja: { name: "ゼリーをつつく", tag: "つついたり引っ張ったりするとプルプル。顔があって、怒りもする", site: "脳オフゲーム" } };
+GAMES['swat-mosquito'] = { bg: '#161228', en: { name: "Swat Mosquitoes", tag: "Clap both hands and hear that satisfying smack", site: "Turn Off Brain" },
+    zh: { name: "拍蚊子", tag: "两手一拍，听那一声「啪」", site: "关脑小游戏" },
+    ja: { name: "蚊たたき", tag: "両手でパチン。あの気持ちいい音を聞く", site: "脳オフゲーム" } };
+GAMES['smash-ice'] = { bg: '#0d2a44', en: { name: "Smash the Ice", tag: "Swing the hammer and listen to the ice crack", site: "Turn Off Brain" },
+    zh: { name: "敲冰面", tag: "挥锤砸下去，听冰面清脆地裂开", site: "关脑小游戏" },
+    ja: { name: "氷割り", tag: "ハンマーを振り下ろして、氷の割れる音を聞く", site: "脳オフゲーム" } };
+GAMES['fry-egg'] = { bg: '#3a2418', en: { name: "Fry an Egg", tag: "Crack it on the pan and listen to the sizzle", site: "Turn Off Brain" },
+    zh: { name: "打蛋煎蛋", tag: "往锅边一磕，听热油滋滋响", site: "关脑小游戏" },
+    ja: { name: "卵を割って焼く", tag: "フライパンの縁で割り、油のジュワッという音を聞く", site: "脳オフゲーム" } };
+GAMES['snow-globe'] = { bg: '#1a2840', en: { name: "Snow Globe", tag: "Give it a shake and watch the snow drift down", site: "Turn Off Brain" },
+    zh: { name: "摇雪花球", tag: "轻轻一摇，看雪花缓缓飘落", site: "关脑小游戏" },
+    ja: { name: "スノーグローブ", tag: "やさしく振って、雪がゆっくり舞い落ちるのを見る", site: "脳オフゲーム" } };
+GAMES['elevator-button'] = { bg: '#1c1c24', en: { name: "Mash the Elevator", tag: "This button might do something if you mash it enough", site: "Turn Off Brain" },
+    zh: { name: "疯狂按电梯", tag: "这个按钮，按了说不定有用", site: "关脑小游戏" },
+    ja: { name: "エレベーター連打", tag: "このボタン、連打すれば何か起きるかもしれない", site: "脳オフゲーム" } };
+GAMES['rubber-duck-army'] = { bg: '#9ad8ee', en: { name: "Rubber Duck Army", tag: "Tap a duck, hear a squeak, and hatch another one", site: "Turn Off Brain" },
+    zh: { name: "橡皮鸭军团", tag: "按一下鸭子，「嘱」地叫一声，再孵出一只小鸭子", site: "关脑小游戏" },
+    ja: { name: "ラバーダック軍団", tag: "アヒルをタップすると「キュッ」。そして子アヒルがもう一羽", site: "脳オフゲーム" } };
+GAMES['popcorn-pot'] = { bg: '#f3d7a8', en: { name: "Popcorn Pot", tag: "Pour in the kernels, light the stove, and listen to them pop", site: "Turn Off Brain" },
+    zh: { name: "爆米花锅", tag: "把玉米粒撒进锅里，点火后听它们啪啪爆开", site: "关脑小游戏" },
+    ja: { name: "ポップコーン鍋", tag: "コーンを鍋に入れて火をつけ、パチパチ弾ける音を聞く", site: "脳オフゲーム" } };
+GAMES['peel-egg'] = { bg: '#f0e0c8', en: { name: "Peel a Boiled Egg", tag: "Crack a ring of lines, then peel the shell off in sheets", site: "Turn Off Brain" },
+    zh: { name: "剥鸡蛋壳", tag: "先磕出一圈裂纹，再把蛋壳整片剥下来", site: "关脑小游戏" },
+    ja: { name: "ゆで卵の殻むき", tag: "一周ひびを入れてから、殻を大きな破片ではがす", site: "脳オフゲーム" } };
+GAMES['dog-bubble-bath'] = { bg: '#cfe8ff', en: { name: "Dog Bubble Bath", tag: "Rub up a mountain of bubbles, then blow the dog into a fluffball", site: "Turn Off Brain" },
+    zh: { name: "给狗搓泡泡澡", tag: "在狗身上搓出一大堆泡泡，再给它吹成一团毛球", site: "关脑小游戏" },
+    ja: { name: "犬の泡風呂", tag: "体をこすって泡を山ほど作り、乾かしてふわふわの毛玉に", site: "脳オフゲーム" } };
+GAMES['toothpaste-art'] = { bg: '#d8f0ea', en: { name: "Toothpaste Art", tag: "Squeeze a thick ribbon of striped paste — even onto the toothbrush", site: "Turn Off Brain" },
+    zh: { name: "挤牙膏画画", tag: "挤出有体积感的条纹牙膏，还能挤到牙刷上", site: "关脑小游戏" },
+    ja: { name: "歯磨き粉お絵かき", tag: "しま模様の立体的な歯みがきを絞り出して、歯ブラシにも", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
