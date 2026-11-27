@@ -151,6 +151,36 @@ GAMES['abacus-beads'] = { bg: '#f7e1d4', en: { name: "Abacus Beads", tag: "Flick
 GAMES['zipper'] = { bg: '#d4e3f7', en: { name: "Zipper", tag: "Zip it open and shut and hear the teeth go zzzip", site: "Turn Off Brain" },
     zh: { name: "拉链", tag: "拉开合上，听齿咬合的“刺啦”声", site: "关脑小游戏" },
     ja: { name: "ファスナー", tag: "開け閉めでジーッと気持ちいい音", site: "脳オフゲーム" } };
+GAMES['domino-topple'] = { bg: '#d4f7e3', en: { name: "Domino Topple", tag: "Knock one over and watch the whole line fall", site: "Turn Off Brain" },
+    zh: { name: "推倒骨牌", tag: "轻轻一推，整串骨牌依次倒下", site: "关脑小游戏" },
+    ja: { name: "ドミノ倒し", tag: "ひとつ倒せば全部がパタパタ", site: "脳オフゲーム" } };
+GAMES['sweep-leaves'] = { bg: '#f7e4d4', en: { name: "Sweep Leaves", tag: "Sweep rustling leaves into the basket", site: "Turn Off Brain" },
+    zh: { name: "扫落叶", tag: "把沙沙作响的落叶扫进藤筐", site: "关脑小游戏" },
+    ja: { name: "落ち葉掃き", tag: "カサカサの落ち葉をかごへ掃き込む", site: "脳オフゲーム" } };
+GAMES['hammer-nails'] = { bg: '#f7e6d4', en: { name: "Hammer Nails", tag: "Tap to hammer nails flush into the board", site: "Turn Off Brain" },
+    zh: { name: "敲钉子", tag: "点一下敲一锤，把钉子敲平", site: "关脑小游戏" },
+    ja: { name: "くぎ打ち", tag: "タップして釘を板に打ち込む", site: "脳オフゲーム" } };
+GAMES['stamp-thud'] = { bg: '#f7d4d4', en: { name: "Stamp Thud", tag: "Thump a wooden stamp onto paper again and again", site: "Turn Off Brain" },
+    zh: { name: "盖章", tag: "一下一下，把木头章盖在纸上", site: "关脑小游戏" },
+    ja: { name: "スタンプぽん", tag: "木のスタンプをぽんぽん押す", site: "脳オフゲーム" } };
+GAMES['slinky'] = { bg: '#e8d4f7', en: { name: "Slinky", tag: "Swing and toss a rainbow slinky that goes ting-ting", site: "Turn Off Brain" },
+    zh: { name: "弹簧圈", tag: "甩动彩虹弹簧圈，叮叮作响", site: "关脑小游戏" },
+    ja: { name: "スリンキー", tag: "虹色のスリンキーを振ってチリンチリン", site: "脳オフゲーム" } };
+GAMES['wind-chimes'] = { bg: '#dad4f7', en: { name: "Wind Chimes", tag: "Brush through the tubes and let them ring", site: "Turn Off Brain" },
+    zh: { name: "风铃", tag: "手指拨过铜管，叮铃叮铃", site: "关脑小游戏" },
+    ja: { name: "風鈴", tag: "筒をなでるとチリンチリン", site: "脳オフゲーム" } };
+GAMES['newtons-cradle'] = { bg: '#d4ddf7', en: { name: "Newton's Cradle", tag: "Pull a ball back and let the clacks roll along", site: "Turn Off Brain" },
+    zh: { name: "牛顿摆", tag: "拉起一颗球，放手后咔咔传下去", site: "关脑小游戏" },
+    ja: { name: "ニュートンのゆりかご", tag: "球を引いて離すとカチカチ連鎖", site: "脳オフゲーム" } };
+GAMES['spray-graffiti'] = { bg: '#f7ddd4', en: { name: "Spray Graffiti", tag: "Spray colour clouds over a brick wall", site: "Turn Off Brain" },
+    zh: { name: "喷漆涂鸦", tag: "在砖墙上喷出一片片彩色的云", site: "关脑小游戏" },
+    ja: { name: "スプレーラクガキ", tag: "レンガの壁にカラフルな雲をシュッ", site: "脳オフゲーム" } };
+GAMES['ball-pit'] = { bg: '#e5d4f7', en: { name: "Ball Pit", tag: "Dive your finger into a pit of bouncy plastic balls", site: "Turn Off Brain" },
+    zh: { name: "球池", tag: "把手指埋进一池弹跳的塑料球", site: "关脑小游戏" },
+    ja: { name: "ボールプール", tag: "弾むカラーボールの海に指をダイブ", site: "脳オフゲーム" } };
+GAMES['fidget-spinner'] = { bg: '#f7d4d7', en: { name: "Fidget Spinner", tag: "Flick a spinner and listen to it hum", site: "Turn Off Brain" },
+    zh: { name: "指尖陀螺", tag: "拨一下，听它嗡嗡转", site: "关脑小游戏" },
+    ja: { name: "ハンドスピナー", tag: "はじいてブーンと回そう", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
