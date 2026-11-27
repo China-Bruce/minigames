@@ -132,6 +132,15 @@ html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
 .side a{color:#b81d55;font-weight:800}
 .side .coming{color:#6d5560;font-size:13px}
 .gclose{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gbtn{position:absolute;left:8px;bottom:206px;margin:0;z-index:8;font-size:13px;padding:6px 14px;box-shadow:0 2px 6px #0003;pointer-events:auto}
+#tips{background:#3a1a2aaa;backdrop-filter:blur(2px);z-index:20}
+.tipbox{width:min(92%,340px);background:#fff8fa;border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px #0006;text-align:left}
+.tipbox h2{margin:0 0 8px;font-size:18px;color:#b81d55}
+.tipbox p{margin:6px 0;font-size:14.5px;line-height:1.55;font-weight:600}
+.tipbox p b{color:#c8325f}
+.tipbox .btn{display:block;margin:14px auto 4px;font-size:17px;padding:10px 28px}
+.tipbox .glink{display:block;margin:6px auto 0;font-size:12.5px;border-color:transparent;background:none;text-decoration:underline;color:#6d5560}
 .glink{margin-top:12px;font:inherit;font-size:14px;font-weight:800;color:#5a2d3a;background:#fffd;border:2px solid #ffb3c6;border-radius:999px;padding:6px 16px;cursor:pointer}
 html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:#fdeef2;padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain}
 html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid #ff8fb1;border-radius:999px;padding:6px 14px;color:#5a2d3a;cursor:pointer;z-index:1}
@@ -151,17 +160,18 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
   #top{padding-left:16px;padding-right:16px}
   #pwrap,#tools{max-width:620px;margin-left:auto;margin-right:auto}
   #pwrap{margin-bottom:8px}
-  #zoomBar{right:14px}#recBar{left:14px}
+  #zoomBar{right:14px}#recBar{left:14px}.gbtn{left:14px}
 }
 /* ---- 录像（按钮/弹窗样式在共享 rec.js 里；这里只定位置） ---- */
 #recBar{left:8px;bottom:158px}
 /* 结算时 HUD 按钮不可用，隐藏它们（也让广告位与按钮保持安全距离） */
-#stage:has(#result.show) #sbtns,#stage:has(#result.show) #zoomBar{visibility:hidden}
+#stage:has(#result.show) #sbtns,#stage:has(#result.show) #zoomBar,#stage:has(#result.show) .gbtn{visibility:hidden}
 </style>
 </head>
 <body>
 <div id="wrap">
 <div id="stage">
+  <h1 class="sr" data-t="name">Pop Pop Nose</h1>
   <canvas id="c"></canvas>
   <div id="top">
     <div class="col">
@@ -188,17 +198,15 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
     </div>
   </div>
 
-  <div class="ov show" id="start">
-    <h1 data-t="name">Pop Pop Nose</h1>
-    <div class="sub" data-t="sub">A satisfying blackhead-popping game ✨</div>
-    <div class="steps">
-      <div data-th="step1"></div>
-      <div data-th="step2"></div>
-      <div data-th="step3"></div>
+  <button type="button" class="glink gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
+  <div class="ov" id="tips" role="dialog" aria-modal="true" aria-labelledby="tipsT">
+    <div class="tipbox">
+      <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
+      <p data-th="tips.1"></p>
+      <p data-th="tips.2"></p>
+      <button class="btn alt" type="button" id="btnTipsClose" data-t="tips.ok">Got it</button>
+      <button type="button" class="glink" id="btnGuide" data-t="tips.more">Full guide &amp; FAQ</button>
     </div>
-    <button class="btn" id="btnStart" disabled data-t="loading">Loading…</button>
-    <div id="best"></div>
-    <button type="button" class="glink" id="btnGuide" data-t="g.guide">📖 Guide &amp; FAQ</button>
   </div>
 
   <div class="ov" id="result">
@@ -276,6 +284,9 @@ en:{
   "g.coming":"More satisfying mini-games are on the way ✨",
   title:'Pop Pop Nose · Satisfying Blackhead Popping Game | Turn Off Brain',
   name:'Pop Pop Nose',sub:'A satisfying blackhead-popping game ✨',
+  'tips.btn':'Guide','tips.title':'Quick tips','tips.ok':'Got it','tips.more':'Full guide & FAQ',
+  'tips.1':'👆 <b>Press and hold</b> a blackhead; <b>let go</b> when the pressure bar is in the <b>green zone</b>.',
+  'tips.2':'🔧 Stubborn plugs only poke out — switch to <b>Tweezers</b> and <b>pull slowly</b>.',
   step1:'👆 <b>Fingers</b>: hold a blackhead and two fingers <b>pinch in</b> from both sides. <b>Let go</b> when the pressure bar hits the <b>green zone</b> — pop! On a phone, press with <b>two fingers</b> on either side for extra speed.',
   step2:'🔧 Big <b>stubborn blackheads</b> only <b>poke out</b> when squeezed. Switch to <b>Tweezers</b>, grab it and <b>pull slowly</b> to draw out the whole plug (too fast and it snaps!). Rock-hard ones need a 🧼 Cleanser scrub first.',
   step3:'🌀 <b>Vacuum</b>: hold and drag to suck them up. Clear the whole nose for a fireworks show! On desktop, <b>scroll to zoom</b>; drag empty skin, or use right-click / middle-click / Space to pan.',
@@ -331,6 +342,9 @@ zh:{
   "g.coming":"更多解压小游戏正在制作中 ✨",
   title:'噗噗鼻 · 给鼻子挤黑头的解压小游戏 | 关脑小游戏',
   name:'噗噗鼻',sub:'给鼻子挤黑头的解压小游戏 ✨',
+  'tips.btn':'玩法','tips.title':'小提示','tips.ok':'知道了','tips.more':'完整玩法与常见问题',
+  'tips.1':'👆 <b>按住</b>黑头，压力条进<b>绿区</b>时<b>松手</b>。',
+  'tips.2':'🔧 顽固黑头只会冒头：换<b>镊子</b>夹住，<b>慢慢拉</b>。',
   step1:'👆 <b>用手挤</b>：按住黑头，两根手指从两侧<b>合拢</b>，压力条进<b>绿区</b>时<b>松手</b>，“噗”地挤出来！手机可<b>双指</b>在黑头两侧一起按，更快。',
   step2:'🔧 大个<b>顽固黑头</b>挤一下只会<b>冒头</b>，换 <b>镊子</b> 夹住、<b>慢慢拉</b>出一长条（拉太快会断！）。硬邦邦的先 🧼洁面软化。',
   step3:'🌀 <b>吸黑头仪</b>按住拖动吸。全部挤干净后会放烟花庆祝！电脑用<b>滚轮放大</b>，空白处拖动或右键/中键/空格拖动查看。',
@@ -386,6 +400,9 @@ ja:{
   "g.coming":"スッキリ系ミニゲームを制作中 ✨",
   title:'プチプチ鼻 · 角栓スッキリ癒しゲーム | 脳オフゲーム',
   name:'プチプチ鼻',sub:'鼻の角栓をスッキリ押し出す癒しゲーム ✨',
+  'tips.btn':'遊び方','tips.title':'ワンポイント','tips.ok':'OK','tips.more':'くわしい遊び方・FAQ',
+  'tips.1':'👆 黒ずみを<b>長押し</b>して、圧力ゲージが<b>緑ゾーン</b>に入ったら<b>指を離す</b>。',
+  'tips.2':'🔧 頑固な角栓は頭が出るだけ。<b>ピンセット</b>に持ち替えて<b>ゆっくり引く</b>。',
   step1:'👆 <b>指で押す</b>：黒ずみを長押しすると、2本の指が両側から<b>寄っていきます</b>。圧力ゲージが<b>緑ゾーン</b>に入ったら<b>指を離して</b>「プチッ」！スマホなら<b>2本指</b>で両側を押すともっと速い。',
   step2:'🔧 大きな<b>頑固な角栓</b>は押しても<b>頭が出る</b>だけ。<b>ピンセット</b>に持ち替えてつまみ、<b>ゆっくり引き抜こう</b>（速すぎると切れる！）。カチカチのものは先に🧼洗顔でやわらかく。',
   step3:'🌀 <b>吸引器</b>は押したまま動かして吸い取る。全部取り切ると花火でお祝い！PCは<b>ホイールでズーム</b>、何もない所をドラッグ（右クリック・中クリック・スペースでも可）で移動。',
@@ -433,7 +450,10 @@ function init(){apply();const sel=document.getElementById('langSel');if(sel)sel.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 // 手机：开始画面「📖 玩法与常见问题」打开全屏说明
 document.addEventListener('click',e=>{
-  if(e.target.closest('#btnGuide')){const g=document.getElementById('guide');
+  const tips=document.getElementById('tips');
+  if(e.target.closest('#btnTips')){tips.classList.add('show')}
+  else if(e.target.closest('#btnTipsClose')||e.target===tips){tips.classList.remove('show')}
+  else if(e.target.closest('#btnGuide')){tips.classList.remove('show');const g=document.getElementById('guide');
     if(matchMedia('(min-width:1024px) and (min-height:560px)').matches){if(g)g.scrollIntoView({behavior:'smooth'});return}
     document.documentElement.classList.add('guide-open');if(g)g.scrollTop=0}
   else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
@@ -477,7 +497,7 @@ const G={
   path:null,nostrils:[],cells:[],cellsHit:0,nose:NOSES[0],zoneW:.28,doneT:0,
   firstPop:false,expr:'happy',levelScore:0,hintT:0,vibT:0,tipT:0,fw:[],fwOn:false,fwT:0,Z:1,panX:0,panY:0,
 };
-window.__bh={G};
+window.__bh={G,audio:()=>(typeof AC!=='undefined'&&AC?AC.state:'none')};
 
 /* ---------- 画布尺寸（竖屏手机优先，电脑限制最大宽度避免鼻子过大） ---------- */
 function resize(){
@@ -607,7 +627,7 @@ function startLevel(lv){
   foamX.clearRect(0,0,foamC.width,foamC.height);maskX.clearRect(0,0,maskC.width,maskC.height);
   ptrs.clear();
   selectTool('squeeze',true);
-  $('result').classList.remove('show');$('start').classList.remove('show');
+  $('result').classList.remove('show');
   $('tools').classList.remove('hidden');
   $('pwrap').style.display='';
   renderLvl();
@@ -980,7 +1000,6 @@ function selectTool(t,silent){
 document.querySelectorAll('.tool').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();initAudio();selectTool(b.dataset.tool)}));
 $('btnSnd').addEventListener('click',()=>{initAudio();sndOn=!sndOn;$('btnSnd').classList.toggle('off',!sndOn);$('btnSnd').textContent=sndOn?'🔊':'🔇'});
 $('btnVib').addEventListener('click',()=>{vibOn=!vibOn;$('btnVib').classList.toggle('off',!vibOn);if(vibOn)vib(30)});
-$('btnStart').addEventListener('click',()=>{initAudio();tone(700,.15,'triangle',.2,1000);startLevel(1);G.score=0;});
 $('btnNext').addEventListener('click',()=>{initAudio();startLevel(G.level+1)});
 $('btnAgain').addEventListener('click',()=>{initAudio();G.score-=G.lastLS||0;G.lastLS=0;startLevel(G.level)});
 
@@ -1136,7 +1155,7 @@ function drawFireworks(){
 function renderLvl(){if(!G.nose)return;$('lvl').textContent=tr('lvl',{n:G.level||1,name:tr('nose.'+G.nose.id)})+(G.level>4?tr('lvl.hard'):'')}
 function renderResult(){const r=G.lastRes;if(!r)return;$('resT').textContent=tr('res.title',{n:r.level});
   $('resTxt').innerHTML=tr('res.body',{tot:r.tot,ls:r.ls,bonus:r.bonus,score:r.score})+(r.nb?tr('res.record'):'')}
-window.PPN_I18N.onChange(()=>{renderLvl();renderResult();updateHud();const b=$('best');if(b.dataset.v)b.textContent=tr('best',{b:b.dataset.v})});
+window.PPN_I18N.onChange(()=>{renderLvl();renderResult();updateHud()});
 function showResult(){
   G.phase='clear';
   const bonus=500;
@@ -1577,12 +1596,14 @@ async function boot(){
   catch(e){console.error('nose image load failed',e)}
   try{setFingerImg(await loadImg('assets/finger.png'))}catch(e){console.warn('finger sprite load failed, using fallback drawing',e)}
   buildNose(NOSES[0]);G.spots=genSpots(2).slice(0,10);G.nose=NOSES[0];
-  const btn=$('btnStart');if(btn){btn.disabled=false;btn.textContent=tr('start');btn.dataset.t='start'}
-  try{const b=+localStorage.getItem('pbp_best')||0;if(b){$('best').dataset.v=b;$('best').textContent=tr('best',{b})}}catch(e){}
+  startLevel(1);G.score=0;   // 打开就直接进第一关，没有开始页
+  window.__bh.ready=true;
   requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
 ['gesturestart','dblclick'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
+// 音频要用户手势才能解锁：第一次触摸 / 点击 / 按键就解锁（initAudio 可重复调用）
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,initAudio,{capture:true,passive:true}));
 boot();
 })();
 </script>

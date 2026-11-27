@@ -300,7 +300,7 @@
 
   /* ---------------- 输入：触屏拖动 / 鼠标移动 / 键盘 ---------------- */
   // 竖屏：球场的「横向」= 屏幕左右；宽屏：「横向」= 屏幕上下。键盘：一组键滑动摇杆，另一组选杆（跟着球场方向走）。
-  const running = () => !!(G && G.g.ph !== 'over' && $('stage').contains(G.cv));
+  const running = () => !!(G && G.g.ph !== 'over' && screen !== 'menu' && screen !== 'board' && $('stage').contains(G.cv));
   function bindInput(cv, g) {
     const inp = g.input[0], keys = {}, ac_ = new AbortController(), sg = { signal: ac_.signal };
     const toY = e => { const r = cv.getBoundingClientRect(); const y = ((e.clientX - r.left) / r.width) * dimW() - MARGIN; return clamp(y, 0, FH); };
@@ -382,9 +382,9 @@
   function show(name) {
     screen = name;
     ['menu', 'board', 'result'].forEach(id => $(id).classList.toggle('show', id === name));
-    if (name === 'menu') { $('football-name').value = playerName; markLast(); }
+    $('football-name').value = playerName; $('res-name').value = playerName; markLast();
   }
-  function markLast() { document.querySelectorAll('#menu [data-level]').forEach(b => b.classList.toggle('last', b.dataset.level === lastLevel)); }
+  function markLast() { document.querySelectorAll('[data-level]').forEach(b => b.classList.toggle('last', b.dataset.level === lastLevel)); }
   function sizeCanvas() {
     const w = $('fieldWrap'), r = w.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
     const ratio = dimW() / dimH(), cw = Math.floor(Math.min(r.width - 4, (r.height - 4) * ratio)), ch = Math.floor(cw / ratio);
@@ -397,13 +397,24 @@
   addEventListener('resize', sizeCanvas);
 
   function stopLoop() { if (G) { cancelAnimationFrame(raf); G.controls.off(); } G = null; clearTimeout(resultTimer); }
-  function toMenu() { stopLoop(); setPauseBtn(); $('football-time').textContent = '2:00'; $('score-me').textContent = '0'; $('score-ai').textContent = '0'; hudLevel(null); drawIdle(); show('menu'); }
+  // Guide 浮层：打开时暂停比赛，关闭时恢复（如果是我们暂停的）
+  let pausedByTips = false;
+  function openTips() {
+    if (G && G.g.ph !== 'over' && !G.g.paused) { G.g.paused = true; pausedByTips = true; setPauseBtn(); }
+    show('menu');
+  }
+  function closeTips() {
+    show(lastRes && G && G.g.ph === 'over' && $('result').dataset.was === '1' ? 'result' : null);
+    if (pausedByTips && G && G.g.paused) { G.g.paused = false; setPauseBtn(); }
+    pausedByTips = false;
+    try { cv.focus({ preventScroll: true }); } catch (e) {}
+  }
   function hudLevel(l) { $('aiLbl').textContent = tr('hud.ai') + (l ? ' · ' + tr('lv.' + l) : ''); }
   function setPauseBtn() { const p = $('football-pause'); p.textContent = G && G.g.paused ? tr('resume') : tr('pause'); }
   function togglePause() { if (!G || G.g.ph === 'over') return; G.g.paused = !G.g.paused; setPauseBtn(); }
 
   function start(level) {
-    stopLoop(); ac(); lastLevel = level; savePrefs();
+    stopLoop(); ac(); lastLevel = level; savePrefs(); pausedByTips = false; $('result').dataset.was = '';
     const g = newGame({ mode: 'ai', level });
     G = { g, level, cv, controls: bindInput(cv, g), seen: 0 };
     hudLevel(level); view.hint = ''; setPauseBtn();
@@ -444,7 +455,7 @@
     lastRes = { level, me, ai, won, score, name, pos, w: ((localBoard[level] || []).find(r => r.name === name) || {}).w || 0, kind: won ? 'win' : me < ai ? 'lose' : 'draw' };
     if (won) cheer();
     G.controls.off(); const keep = G; clearTimeout(resultTimer);
-    resultTimer = setTimeout(() => { if (G === keep) { renderResult(); show('result'); } }, 1100);
+    resultTimer = setTimeout(() => { if (G === keep) { renderResult(); $('result').dataset.was = '1'; show('result'); } }, 1100);
   }
   function renderResult() {
     const r = lastRes; if (!r) return;
@@ -459,20 +470,29 @@
     $('board-list').innerHTML = rows.length ? rows.map((r, i) => '<li' + (i === meIdx ? ' class="me"' : '') + '><span>' + (i + 1) + '</span><em>' + esc(r.name) + (i === meIdx ? ' ' + tr('rank.me') : '') + '<small>' + tr('rank.rec', { n: r.n, d: r.d, l: r.l, gd: (r.gd > 0 ? '+' : '') + r.gd }) + '</small></em><b>' + r.w + '<i>' + tr('rank.wins') + '</i></b></li>').join('') : '<li class="muted">' + tr('rank.empty') + '</li>';
     $('board-mine').textContent = meIdx >= 0 ? tr('rank.mine', { n: meIdx + 1, name: playerName || defName() }) : tr('rank.none');
   }
-  function openBoard(level) { boardLevel = level || lastLevel; renderBoard(); show('board'); }
+  let boardFrom = 'menu';
+  function openBoard(level, from) { boardLevel = level || lastLevel; boardFrom = from || 'menu'; renderBoard(); show('board'); }
 
-  document.querySelectorAll('#menu [data-level]').forEach(b => b.addEventListener('click', () => { commit(); if (!playerName) { playerName = defName(); savePrefs(); } start(b.dataset.level); }));
-  const nameInp = $('football-name');
-  function commit() { const n = cleanName(nameInp.value); if (n !== playerName) { playerName = n; savePrefs(); } }
-  nameInp.addEventListener('change', commit); nameInp.addEventListener('blur', commit);
-  nameInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameInp.blur(); } });
-  $('football-rank').addEventListener('click', () => { commit(); openBoard(lastLevel); });
+  // 难度：Guide 浮层和结算页里都能选；点一下就用这个难度重新开局
+  document.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
+    commit(); const lv = b.dataset.level;
+    if (screen === 'menu' && G && G.level === lv && G.g.ph !== 'over') { closeTips(); return; }
+    start(lv);
+  }));
+  const nameInp = $('football-name'), nameInp2 = $('res-name');
+  function commit(src) { const n = cleanName((src || (screen === 'result' ? nameInp2 : nameInp)).value); if (n !== playerName) { playerName = n; savePrefs(); } nameInp.value = nameInp2.value = playerName; }
+  [nameInp, nameInp2].forEach(inp => {
+    inp.addEventListener('change', () => commit(inp)); inp.addEventListener('blur', () => commit(inp));
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+  });
+  document.querySelectorAll('.js-tips').forEach(b => b.addEventListener('click', openTips));
+  $('btnTipsClose').addEventListener('click', () => { commit(); closeTips(); });
+  $('menu').addEventListener('click', e => { if (e.target === $('menu')) { commit(); closeTips(); } });
+  $('football-rank').addEventListener('click', () => { commit(); openBoard(lastLevel, 'menu'); });
   document.querySelectorAll('#board [data-lv]').forEach(b => b.addEventListener('click', () => { boardLevel = b.dataset.lv; renderBoard(); }));
-  $('board-back').addEventListener('click', () => { if (lastRes && G) show('result'); else toMenu(); });
-  $('football-again').addEventListener('click', () => start(lastRes ? lastRes.level : lastLevel));
-  $('football-board').addEventListener('click', () => openBoard(lastRes ? lastRes.level : lastLevel));
-  $('football-back').addEventListener('click', toMenu);
-  $('football-menu').addEventListener('click', toMenu);
+  $('board-back').addEventListener('click', () => { if (boardFrom === 'result') show('result'); else show('menu'); });
+  $('football-again').addEventListener('click', () => { commit(); start(lastRes ? lastRes.level : lastLevel); });
+  $('football-board').addEventListener('click', () => { commit(); openBoard(lastRes ? lastRes.level : lastLevel, 'result'); });
   $('football-pause').addEventListener('click', togglePause);
   $('kick').addEventListener('click', kick);
   $('rod-back').addEventListener('click', () => selectRod(false));
@@ -482,7 +502,6 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.g.ph !== 'over' && !G.g.paused) { G.g.paused = true; setPauseBtn(); } });
   window.LF_I18N.onChange(() => {
     hudLevel(G ? G.level : null); setPauseBtn(); if (screen === 'board') renderBoard(); if (screen === 'result') renderResult();
-    if (screen === 'menu') $('football-name').placeholder = tr('menu.ph');
     if (!G) drawIdle();
   });
 
@@ -496,9 +515,19 @@
     },
   }) : { ok: false, start() {}, stop() {}, get: () => ({}) };
   if (rec.ok && $('recBar')) $('sbtns').insertBefore($('recBar'), $('sbtns').firstChild);   // 录像按钮放进右上角那一排，不挡球场
-  window.__lf = { start, rec, get G() { return G; }, get lastRes() { return lastRes; }, calcScore, board: () => localBoard, finishNow: (me, ai, t) => { if (!G) return; G.g.score = [me, ai]; G.g.time = t == null ? 30 : t; G.g.ph = 'over'; } };
+  window.__lf = { start, rec, audio: () => (AC ? AC.state : 'none'), get G() { return G; }, get lastRes() { return lastRes; }, calcScore, board: () => localBoard, finishNow: (me, ai, t) => { if (!G) return; G.g.score = [me, ai]; G.g.time = t == null ? 30 : t; G.g.ph = 'over'; } };
 
   load(); syncSnd(); if (!sound && master) master.gain.value = 0;
-  show('menu'); sizeCanvas(); requestAnimationFrame(sizeCanvas);
+  show(null); sizeCanvas(); requestAnimationFrame(sizeCanvas);
   window.LF_I18N.apply();
+  // 键帽 / 鼠标图标：按下时亮起
+  const capOf = k => document.querySelector('.kc[data-k="' + (k.length === 1 ? k.toLowerCase() : k === 'ArrowLeft' ? 'a' : k === 'ArrowRight' ? 'd' : k === 'ArrowUp' ? 'w' : k === 'ArrowDown' ? 's' : k) + '"]');
+  addEventListener('keydown', e => { const c = capOf(e.key); if (c) c.classList.add('on'); });
+  addEventListener('keyup', e => { const c = capOf(e.key); if (c) c.classList.remove('on'); });
+  addEventListener('blur', () => document.querySelectorAll('.kc.on,.mouse.on').forEach(x => x.classList.remove('on')));
+  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') document.querySelector('.mouse').classList.add('on'); });
+  addEventListener('pointerup', () => document.querySelector('.mouse').classList.remove('on'));
+  // 音频要用户手势才能解锁：第一次触摸 / 点击 / 按键就解锁
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, () => ac(), { capture: true, passive: true }));
+  start(lastLevel);   // 打开就直接开局（默认普通难度），没有开始页
 })();

@@ -29,6 +29,7 @@ body{background:radial-gradient(ellipse at 50% 40%,#3b5143,#17211b)}
 #fieldWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px}
 #football-canvas{display:block;border-radius:12px;touch-action:none;outline:none;background:#9c6a3f}
 #bottom{flex:none;padding:6px 10px max(10px,env(safe-area-inset-bottom))}
+#bottom .js-tips{background:#fffdf8}
 .ctl{display:flex;gap:6px;margin-top:6px}
 .ctl:first-child{margin-top:0}
 .ctl button{flex:1;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1px solid #e5dfd2;background:#fffdf8;color:#52654d;border-radius:12px;padding:10px 6px;touch-action:manipulation;min-width:0}
@@ -47,7 +48,34 @@ h1{margin:0;font-size:40px;letter-spacing:2px;color:#3d5340;line-height:1.15;tex
 .football-levels button{flex:1;font:inherit;font-weight:900;font-size:17px;padding:14px 4px;background:#617c61;color:#fff;border:0;border-radius:14px;cursor:pointer;box-shadow:0 4px 0 #46604a}
 .football-levels button.last{box-shadow:0 0 0 3px #cfe0bf,0 4px 0 #46604a}
 .football-levels button:active{transform:translateY(3px);box-shadow:0 1px 0 #46604a}
-.football-levels small{display:block;margin-top:5px;font-size:12px;font-weight:600;color:#fff}
+.football-levels.small{margin:4px 0}
+.football-levels.small button{font-size:15px;padding:9px 4px;box-shadow:0 3px 0 #46604a;opacity:.72}
+.football-levels.small button.last{opacity:1;box-shadow:0 0 0 3px #cfe0bf,0 3px 0 #46604a}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#menu{background:#26352daa;backdrop-filter:blur(2px);z-index:20}
+.tipbox{width:min(92%,360px);background:#fffdf8;border-radius:20px;padding:18px 18px 12px;box-shadow:0 10px 30px #0006;text-align:left}
+.tipbox h2{margin:0 0 8px;font-size:18px;color:#3d5340}
+.tipbox p{margin:6px 0;font-size:14.5px;line-height:1.55;font-weight:600}
+.tipbox p b{color:#3d5340}
+.tiplbl{font-size:12px;font-weight:800;color:#6a7a64;margin-top:10px}
+.tipbox .football-levels,.tipbox .football-name{width:100%;margin-left:0;margin-right:0}
+.tiprow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.tiprow .btn{margin:0;font-size:16px;padding:10px 24px}
+.tipbox .glink{display:block;margin:8px auto 2px}
+.resopts{width:min(100%,340px);margin:6px 0 2px}
+.resopts .football-levels,.resopts .football-name{width:100%;margin-left:0;margin-right:0}
+#ctlTips,.ctl .js-tips{flex:1}
+#keys{display:none;flex:none;align-items:flex-end;justify-content:space-between;gap:8px;padding:6px 14px 12px}
+.kg{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ki{display:flex;align-items:center;gap:4px;height:32px}
+.kl{font-size:11.5px;font-weight:800;color:#6a7a64;white-space:nowrap}
+.arr{font-size:11px;color:#8a967c}
+.or{font-size:12px;color:#a4a091;font-weight:800}
+.kc{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:8px;background:#fffdf8;border:2px solid #cfd6c2;border-bottom-width:4px;font-weight:900;font-size:14px;color:#3d5340;line-height:1;transition:transform .05s}
+.kc.wide{min-width:52px;font-size:12px}
+.kc.on{transform:translateY(2px);border-bottom-width:2px;background:#f5c518;border-color:#d9a900;color:#26352d}
+.mouse.on #mouseL{fill:#e0a800}
+.mouse{flex:none}
 .pbtn{font:inherit;font-size:14px;font-weight:800;color:#52654d;background:#fffdf8;border:2px solid #cfe0bf;border-radius:999px;padding:8px 18px;cursor:pointer}
 .glink{margin-top:10px;font:inherit;font-size:13px;font-weight:800;color:#52654d;background:transparent;border:0;text-decoration:underline;cursor:pointer}
 #resT{font-size:30px;font-weight:900;color:#3d5340;margin-bottom:6px}
@@ -104,11 +132,17 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
   #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
   #guide .card{width:100%}
 }
-#stage:has(#result.show) #bottom{visibility:hidden}
+/* 电脑（鼠标）：去掉底部操作按钮，换成图形按键提示；触屏设备保留按钮 */
+@media (pointer:fine) and (min-width:1024px) and (min-height:560px){
+  #bottom{display:none}
+  #keys{display:flex}
+}
+#stage:has(#result.show) #bottom,#stage:has(#result.show) #keys{visibility:hidden}
 </style>
 </head>
 <body>
 <div id="stage">
+  <h1 class="sr" data-t="name">Lemon Foosball</h1>
   <div id="top">
     <div id="row1">
       <header class="gback" id="gback" hidden><a href="../../" id="btnBack" data-t="back">← Back</a></header>
@@ -120,22 +154,31 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
   <div id="fieldWrap"><canvas id="football-canvas" tabindex="0" data-i18n-attr="aria-label:canvas.label" aria-label="Foosball table"></canvas></div>
   <div id="bottom">
     <div class="ctl"><button id="rod-back" data-t="rod.back">Rear rod</button><button id="kick" data-t="kick">Kick</button><button id="rod-front" data-t="rod.front">Front rod</button></div>
-    <div class="ctl"><button id="football-pause" data-t="pause">Pause</button><button id="football-menu" data-t="menu.change">Change level</button></div>
+    <div class="ctl"><button id="football-pause" data-t="pause">Pause</button><button id="btnTips" class="js-tips" data-t="tips.btn" aria-haspopup="dialog">Guide</button></div>
+  </div>
+  <div id="keys" aria-label="Keyboard and mouse controls">
+    <div class="kg"><div class="ki"><span class="arr" aria-hidden="true">◀</span><span class="kc" data-k="a">A</span><span class="kc" data-k="d">D</span><span class="arr" aria-hidden="true">▶</span></div><span class="kl" data-t="k.move">Move</span></div>
+    <div class="kg"><div class="ki"><svg class="mouse" viewBox="0 0 26 38" width="22" height="32" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="35" rx="11.5" fill="#fffdf8" stroke="#52654d" stroke-width="2.4"/><path id="mouseL" d="M13 2.7V16H2.7V13C2.7 7.3 7.1 2.7 13 2.7Z" fill="#f5c518" stroke="#52654d" stroke-width="2" stroke-linejoin="round"/><path d="M13 3V16M2 16H24" stroke="#52654d" stroke-width="2" fill="none"/></svg><span class="or">/</span><span class="kc wide" data-k=" ">Space</span></div><span class="kl" data-t="k.kick">Kick</span></div>
+    <div class="kg"><div class="ki"><span class="kc" data-k="w">W</span><span class="kc" data-k="s">S</span></div><span class="kl" data-t="k.rod">Rod</span></div>
+    <div class="kg"><div class="ki"><span class="kc" data-k="p">P</span></div><span class="kl" data-t="k.pause">Pause</span></div>
+    <button type="button" class="pbtn js-tips" id="btnTipsD" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
   </div>
 
-  <div class="ov show" id="menu">
-    <h1 data-t="name">Lemon Foosball</h1>
-    <div class="sub" data-t="sub">Table football vs the computer</div>
-    <label class="football-name"><span data-t="menu.name">Your nickname</span><input id="football-name" type="text" maxlength="12" autocomplete="off" placeholder="Enter a name for the board" data-i18n-attr="placeholder:menu.ph"></label>
-    <div class="rules" data-t="menu.rules">Rules</div>
-    <div class="football-levels">
-      <button data-level="easy"><span data-t="lv.easy">Easy</span><small data-t="lv.easy.d">Beginner friendly</small></button>
-      <button data-level="normal"><span data-t="lv.normal">Normal</span><small data-t="lv.normal.d">Back and forth</small></button>
-      <button data-level="hard"><span data-t="lv.hard">Hard</span><small data-t="lv.hard.d">Quick reflexes</small></button>
+  <div class="ov" id="menu" role="dialog" aria-modal="true" aria-labelledby="tipsT">
+    <div class="tipbox">
+      <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
+      <p data-th="tips.1"></p>
+      <p data-th="tips.2"></p>
+      <div class="tiplbl" data-t="tips.lvl">Level · tap to restart</div>
+      <div class="football-levels small">
+        <button data-level="easy" data-t="lv.easy">Easy</button>
+        <button data-level="normal" data-t="lv.normal">Normal</button>
+        <button data-level="hard" data-t="lv.hard">Hard</button>
+      </div>
+      <label class="football-name"><span data-t="menu.name">Nickname</span><input id="football-name" type="text" maxlength="12" autocomplete="off" placeholder="Player" data-i18n-attr="placeholder:menu.ph"></label>
+      <div class="tiprow"><button class="pbtn" id="football-rank" data-t="menu.rank">🏆 Leaderboard</button><button class="btn" id="btnTipsClose" data-t="tips.ok">Resume</button></div>
+      <button type="button" class="glink" id="btnGuide" data-t="tips.more">Full guide &amp; FAQ</button>
     </div>
-    <button class="pbtn" id="football-rank" data-t="menu.rank">🏆 Leaderboard</button>
-    <div class="rules" data-t="menu.help">Help</div>
-    <button type="button" class="glink" id="btnGuide" data-t="g.guide">📖 Guide &amp; FAQ</button>
   </div>
 
   <div class="ov" id="board">
@@ -152,7 +195,10 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
     <div class="res" id="resTxt"></div>
     <button class="btn" id="football-again" data-t="res.again">Play again</button>
     <button class="btn alt" id="football-board" data-t="res.board">Leaderboard</button>
-    <button class="btn alt" id="football-back" data-t="menu.change">Change level</button>
+    <div class="resopts">
+      <div class="football-levels small" aria-label="Level"><button data-level="easy" data-t="lv.easy">Easy</button><button data-level="normal" data-t="lv.normal">Normal</button><button data-level="hard" data-t="lv.hard">Hard</button></div>
+      <label class="football-name"><span data-t="menu.name">Nickname</span><input id="res-name" type="text" maxlength="12" autocomplete="off" placeholder="Player" data-i18n-attr="placeholder:menu.ph"></label>
+    </div>
     <div class="reslinks"><a href="../../" data-home data-t="more">🏠 More games</a><button type="button" id="btnShare" data-t="share">📤 Share</button></div>
   </div>
 </div>
@@ -193,6 +239,10 @@ en:{
   name:'Lemon Foosball',sub:'Solo table football — beat the computer',
   back:'← Back',sound:'Sound',lang:'Language','canvas.label':'Foosball table: drag or move to slide the rods, tap or press space to kick',
   'hud.me':'Yellow','hud.ai':'CPU',ot:'OT',kick:'Kick','rod.back':'Rear rod','rod.front':'Front rod',pause:'Pause',resume:'Resume','menu.change':'Change level',
+  'tips.btn':'Guide','tips.title':'Quick tips','tips.ok':'Resume','tips.more':'Full guide & FAQ','tips.lvl':'Level · tap to restart',
+  'tips.1':'👆 <b>Drag left / right</b> (or move the mouse) to slide the rods; <b>tap, click or press Space</b> to kick.',
+  'tips.2':'🥅 First to <b>5 goals</b>, or the lead after 2 minutes, wins.',
+  'k.move':'Move','k.kick':'Kick','k.rod':'Rod','k.pause':'Pause','res.lvl':'Level',
   'menu.name':'Your nickname','menu.ph':'Enter a name for the board','defname':'Player',
   'menu.rules':'You are the yellow team. First to 5 goals, or the lead after 2 minutes, wins; a tie goes to a 30-second golden-goal overtime. The match score is shown on the result screen only.',
   'menu.help':'Drag or move the mouse to slide the rod · tap / click or press Space to kick',
@@ -223,6 +273,10 @@ zh:{
   name:'柠檬桌上足球',sub:'单人练习 · 打电脑三档',
   back:'← 返回',sound:'音效',lang:'语言','canvas.label':'桌上足球球场：拖动或移动鼠标移动球杆，轻点或按空格射门',
   'hud.me':'黄队','hud.ai':'电脑',ot:'加时',kick:'踢球','rod.back':'后杆','rod.front':'前杆',pause:'暂停',resume:'继续','menu.change':'换难度',
+  'tips.btn':'玩法','tips.title':'小提示','tips.ok':'继续','tips.more':'完整玩法与常见问题','tips.lvl':'难度 · 点一下重新开局',
+  'tips.1':'👆 手指<b>左右拖动</b>（或移动鼠标）移动球杆，<b>轻点、点击或按空格</b>踢球。',
+  'tips.2':'🥅 先进 <b>5 球</b>，或 2 分钟后领先者获胜。',
+  'k.move':'移动','k.kick':'踢球','k.rod':'选杆','k.pause':'暂停','res.lvl':'难度',
   'menu.name':'你的昵称','menu.ph':'输入昵称上榜','defname':'球友',
   'menu.rules':'你是黄队。先进 5 球，或 2 分钟后领先获胜；平局进入 30 秒金球加时。本局得分只在结算页显示。',
   'menu.help':'手指左右拖动（鼠标移动）摇杆 · 轻点 / 点击或按空格射门',
@@ -253,6 +307,10 @@ ja:{
   name:'レモン卓上サッカー',sub:'ひとりで練習 · コンピューターと3レベル対戦',
   back:'← 戻る',sound:'サウンド',lang:'言語','canvas.label':'卓上サッカーのフィールド：ドラッグまたはマウス移動でロッドを動かし、タップかスペースでキック',
   'hud.me':'黄チーム','hud.ai':'CPU',ot:'延長',kick:'キック','rod.back':'後ろのロッド','rod.front':'前のロッド',pause:'一時停止',resume:'再開','menu.change':'レベル変更',
+  'tips.btn':'遊び方','tips.title':'ワンポイント','tips.ok':'再開','tips.more':'くわしい遊び方・FAQ','tips.lvl':'レベル · タップで最初から',
+  'tips.1':'👆 <b>左右にドラッグ</b>（またはマウス移動）でロッドをスライド、<b>タップ・クリック・スペース</b>でキック。',
+  'tips.2':'🥅 先に <b>5ゴール</b>、または2分後にリードしていれば勝ち。',
+  'k.move':'移動','k.kick':'キック','k.rod':'ロッド','k.pause':'一時停止','res.lvl':'レベル',
   'menu.name':'ニックネーム','menu.ph':'ランキング用の名前を入力','defname':'プレイヤー',
   'menu.rules':'あなたは黄チーム。先に5ゴール、または2分後にリードしていれば勝ち。同点なら30秒のゴールデンゴール延長。今回の得点は結果画面でだけ表示されます。',
   'menu.help':'ドラッグ（マウス移動）でロッドをスライド · タップ / クリック or スペースでキック',

@@ -1,10 +1,10 @@
-/* 拔拔鼻毛 Pluck Pluck —— 卡通鼻孔特写，按住鼻毛匀速往外拉：太快/太猛会断，粗毛要蓄力更久。纯 Canvas 矢量绘制，音效 Web Audio 合成。 */
+/* 拔拔鼻毛 Pluck Pluck —— 写实鼻孔特写（照片底图 + Canvas 画鼻毛），按住鼻毛匀速往外拉：太快/太猛会断，粗毛要蓄力更久。纯 Canvas 矢量绘制，音效 Web Audio 合成。 */
 (() => {
 'use strict';
 const tr = window.PK_I18N.t;
 const $ = id => document.getElementById(id);
 const cv = $('c'), ctx = cv.getContext('2d');
-const DW = 360, DH = 640;
+const DW = 480, DH = 853.5;   // 世界坐标 = 底图像素 / 2（底图 960×1707）
 let CW = 0, CH = 0, DPR = 1, S = 1, OX = 0, OY = 0;
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -12,36 +12,43 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const hyp = Math.hypot;
 
 /* ---------- 关卡 ---------- */
+// 每关一张真实皮肤的鼻孔特写照片（nose1..4.webp）；鼻孔椭圆 = 从照片里量出来的（世界坐标）。
+// out = 鼻毛露出鼻孔边缘的长度范围（世界单位 ≈ 手机上的像素）：只刚漏出一小段。
 const NOSES = [
-  { key: 'n.button', skin: '#ffd9c2', skin2: '#f7b99c', blush: '#ff9fb0', n: 6, thick: [0, .35], curly: 0, white: 0, scale: .92 },
-  { key: 'n.big', skin: '#f9caa8', skin2: '#eba882', blush: '#ff94a6', n: 8, thick: [.1, .7], curly: 0, white: 0, scale: 1.05 },
-  { key: 'n.curly', skin: '#f0bf98', skin2: '#dc9c74', blush: '#ff8f9e', n: 9, thick: [.15, .8], curly: .5, white: 0, scale: 1 },
-  { key: 'n.grandpa', skin: '#f6cdb1', skin2: '#e3a98a', blush: '#ffa0ae', n: 10, thick: [.3, .9], curly: .25, white: .5, scale: 1.04, brows: '#d9d4cc' },
+  { key: 'n.button', img: '/games/pluck-pluck/nose1.webp', bg: '#d9a58f', n: 6, thick: [0, .35], curly: 0, white: 0, out: [14, 24],
+    nostrils: [{ x: 126.5, y: 486.5, rx: 59.5, ry: 38, rot: -.67 }, { x: 355, y: 486.5, rx: 58, ry: 39.5, rot: .71 }] },
+  { key: 'n.big', img: '/games/pluck-pluck/nose2.webp', bg: '#b87550', n: 8, thick: [.1, .7], curly: 0, white: 0, out: [15, 26],
+    nostrils: [{ x: 127.5, y: 486, rx: 59.5, ry: 38, rot: .18 }, { x: 354.5, y: 487, rx: 55.5, ry: 40, rot: -.15 }] },
+  { key: 'n.curly', img: '/games/pluck-pluck/nose3.webp', bg: '#c58b68', n: 9, thick: [.15, .8], curly: .5, white: 0, out: [16, 28],
+    nostrils: [{ x: 123, y: 485, rx: 61.5, ry: 44.5, rot: -.2 }, { x: 356, y: 487.5, rx: 60.5, ry: 46, rot: .12 }] },
+  { key: 'n.grandpa', img: '/games/pluck-pluck/nose4.webp', bg: '#c9a08e', n: 10, thick: [.3, .9], curly: .25, white: .5, out: [12, 20],
+    nostrils: [{ x: 127, y: 485.5, rx: 59.5, ry: 54, rot: -.62 }, { x: 349.5, y: 487.5, rx: 57.5, ry: 52.5, rot: .67 }] },
 ];
-const nostrilsFor = sc => [
-  { x: 180 - 54 * sc, y: 418, rx: 40 * sc, ry: 27 * sc, rot: -.28 },
-  { x: 180 + 54 * sc, y: 418, rx: 40 * sc, ry: 27 * sc, rot: .28 },
-];
+const IMGS = {};
+function nosePic(N) {
+  let im = IMGS[N.img];
+  if (!im) { im = IMGS[N.img] = new Image(); im.decoding = 'async'; im.onload = () => { if (G.phase !== 'play') render(); }; im.src = N.img; }
+  return im;
+}
 const LO = .42, HI = .86;   // 拉力绿区
 
 const G = {
-  phase: 'menu', level: 1, score: 0, levelScore: 0, combo: 0, lastPluck: -9, time: 0,
+  phase: 'play', level: 1, score: 0, levelScore: 0, combo: 0, lastPluck: -9, time: 0,
   hairs: [], flyers: [], parts: [], pops: [], tears: [], confetti: [],
-  nose: NOSES[0], nostrils: nostrilsFor(.92), grab: null, ptr: { x: 180, y: 470, on: false, hover: false },
+  nose: NOSES[0], nostrils: NOSES[0].nostrils, grab: null, ptr: { x: 180, y: 470, on: false, hover: false },
   plucked: 0, snaps: 0, perfects: 0, total: 0, shake: 0, twitch: 0, wince: 0, mouthO: 0, ouch: 0, blinkT: 2, blink: 0,
   sneeze: 0, sneezeFired: false, clearT: -1, hintT: 0, T: 0, lastHint: '',
 };
-window.__pk = { G };
+window.__pk = { G, IMGS: () => IMGS, audio: () => (AC ? AC.state : 'none') };
 
 /* ---------- 画布尺寸 ---------- */
 function resize() {
   const r = $('stage').getBoundingClientRect();
   CW = r.width; CH = r.height; DPR = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
-  // 手机：按宽度铺满（上限 1.2）；电脑：按高度放大，鼻子居中
-  S = CW >= 500 ? Math.min(CW / DW, (CH - 40) / 600, 2.2) : Math.min(CW / DW, CH / 600, 1.2);
-  OX = (CW - DW * S) / 2;
-  OY = (CH - DH * S) / 2 + (CW >= 500 ? 10 : 0);
+  // 底图铺满舞台（cover），鼻孔落在舞台中偏下
+  S = Math.max(CW / DW, CH / DH);
+  OX = (CW - DW * S) / 2; OY = (CH - DH * S) / 2;
   if (G.phase !== 'play') render();
 }
 addEventListener('resize', resize);
@@ -60,28 +67,32 @@ function genHairs(level) {
   const hs = [];
   const per = [Math.ceil(count / 2), Math.floor(count / 2)];
   G.nostrils.forEach((n, ni) => {
-    const k = per[ni];
+    const k = per[ni], c = Math.cos(-n.rot), s = Math.sin(-n.rot);
     for (let i = 0; i < k; i++) {
-      const u = -.68 + 1.36 * (i + .5) / k + rand(-.06, .06);
-      const v = rand(.05, .45);
-      const rx = n.x + Math.cos(n.rot) * u * n.rx * .82 - Math.sin(n.rot) * v * n.ry;
-      const ry = n.y + Math.sin(n.rot) * u * n.rx * .82 + Math.cos(n.rot) * v * n.ry;
-      const a = Math.PI / 2 + u * .95 + (ni ? .12 : -.12) + rand(-.18, .18);
-      const dx = Math.cos(a), dy = Math.sin(a);
+      // 毛囊长在鼻孔下沿内侧：在鼻孔下半圈均匀取角度，沿该方向找到边缘，再往里缩一点
+      const phi = (35 + 110 * (i + .5) / k + rand(-6, 6)) * Math.PI / 180;
+      const ddx = Math.cos(phi), ddy = Math.sin(phi);
+      const u = ddx * c - ddy * s, v = ddx * s + ddy * c;
+      const edge = 1 / Math.sqrt((u * u) / (n.rx * n.rx) + (v * v) / (n.ry * n.ry));
+      const f = rand(.72, .9);
+      const rx = n.x + ddx * edge * f, ry = n.y + ddy * edge * f;
+      // 朝外、略朝下生长
+      let dx = ddx * .55 + rand(-.12, .12), dy = ddy * .55 + .5 + rand(-.08, .08);
+      const dl = hyp(dx, dy) || 1; dx /= dl; dy /= dl;
       let dIn = 0; while (dIn < 80 && inNostril(n, rx + dx * dIn, ry + dy * dIn)) dIn += 1;
       let th = clamp(rand(N.thick[0], N.thick[1]) + loop * .08, 0, 1);
       const white = Math.random() < N.white;
       if (white) th = Math.max(th, .7);
-      const out = rand(30, 46) + th * 14;
+      const out = rand(N.out[0], N.out[1]) + th * 3;
       hs.push({
         id: hs.length, ni, rx, ry, dx, dy, dIn, L: dIn + out, th, white,
-        curl: rand(-.32, .32), wav: Math.random() < N.curly ? rand(.6, 1) : 0, ph: rand(0, 6.28),
+        curl: rand(-.42, .42), wav: Math.random() < N.curly ? rand(.5, 1) : 0, ph: rand(0, 6.28),
         p: 0, need: .55 + 1.3 * th, D: 52 + 58 * th, out: false, snapped: 0,
       });
     }
   });
-  // 第 4 关（及以后每轮）来一根「老大」：又粗又长的白毛
-  if (N.white && hs.length) { const b = hs[Math.floor(hs.length / 2)]; b.th = 1; b.white = true; b.L = b.dIn + 52; b.need = 2.1; b.D = 115; b.boss = true; }
+  // 第 4 关（及以后每轮）来一根「老大」：粗一点的白毛（也只是刚漏出一小截）
+  if (N.white && hs.length) { const b = hs[Math.floor(hs.length / 2)]; b.th = 1; b.white = true; b.L = b.dIn + 22; b.need = 2.1; b.D = 115; b.boss = true; }
   return hs;
 }
 // 鼻毛折线（设计坐标）
@@ -92,17 +103,17 @@ function hairPts(h, out) {
   if (g) {
     const P = g.P, k = clamp(h.p / h.need, 0, 1);
     const ux = P.x - h.rx, uy = P.y - h.ry, ul = hyp(ux, uy) || 1;
-    const rootLen = 6 + 12 * h.th;
+    const rootLen = Math.min(h.dIn * .95 + 5, hyp(P.x - h.rx, P.y - h.ry) * .8);
     const R = { x: h.rx + ux / ul * rootLen * k, y: h.ry + uy / ul * rootLen * k };
     const mx = (R.x + P.x) / 2, my = (R.y + P.y) / 2, len = hyp(P.x - R.x, P.y - R.y);
-    const bend = h.curl * len * (1 - clamp(G.T, 0, 1)) * .8;
+    const bend = h.curl * Math.min(len, 60) * (1 - clamp(G.T, 0, 1)) * .5;
     const cx = mx - uy / ul * bend, cy = my + ux / ul * bend;
     for (let i = 0; i <= N; i++) {
       const t = i / N, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
       pts.push({ x: a * R.x + b * cx + c * P.x, y: a * R.y + b * cy + c * P.y });
     }
     const rest = Math.max(0, h.L - g.s0);   // 夹住点之外剩下的一截，顺着拉的方向垂下来
-    for (let i = 1; i <= 5; i++) { const t = i / 5; pts.push({ x: P.x + ux / ul * rest * t, y: P.y + uy / ul * rest * t + rest * t * t * .25 }); }
+    for (let i = 1; i <= 5; i++) { const t = i / 5; pts.push({ x: P.x + ux / ul * rest * t, y: P.y + uy / ul * rest * t + rest * t * t * .15 }); }
     return pts;
   }
   const sway = Math.sin(G.time * 2.2 + h.ph) * .045 + (G.sneeze > 0 ? Math.sin(G.time * 30 + h.ph) * .2 * G.sneeze : 0);
@@ -112,8 +123,8 @@ function hairPts(h, out) {
   for (let i = 0; i <= N; i++) {
     const t = i / N, s = t * h.L;
     const bend = h.curl * h.L * 4 * t * (1 - t) * .5 * t;
-    const w = h.wav ? Math.sin(t * Math.PI * 3.2 + h.ph) * 3.2 * h.wav * t : 0;
-    pts.push({ x: h.rx + dx * s + px * (bend + w), y: h.ry + dy * s + py * (bend + w) + t * t * 3 });
+    const w = h.wav ? Math.sin(t * Math.PI * 3.2 + h.ph) * 1.6 * h.wav * t : 0;
+    pts.push({ x: h.rx + dx * s + px * (bend + w), y: h.ry + dy * s + py * (bend + w) + t * t * 1.6 });
   }
   return pts;
 }
@@ -122,14 +133,15 @@ function hitHair(p) {
   let best = null, bd = 1e9;
   for (const h of G.hairs) {
     if (h.out) continue;
-    const pts = hairPts(h, tmpPts);
-    const from = Math.floor(pts.length * Math.min(.55, h.dIn / h.L * .7));
-    for (let i = from; i < pts.length; i++) {
+    const pts = hairPts(h, tmpPts), nn = G.nostrils[h.ni];
+    for (let i = 1; i < pts.length; i++) {
+      // 只有露在鼻孔外面的那一小段（含毛尖）可以夹
+      if (i < pts.length - 1 && inNostril(nn, pts[i].x, pts[i].y)) continue;
       const d = hyp(pts[i].x - p.x, pts[i].y - p.y) - (i === pts.length - 1 ? 2 : 0);
       if (d < bd) { bd = d; best = { h, s: h.L * i / (pts.length - 1) }; }
     }
   }
-  return best && bd < 20 + 3 * best.h.th ? best : null;
+  return best && bd * S < 26 + 3 * best.h.th ? best : null;
 }
 
 /* ---------- 音效（Web Audio 合成） ---------- */
@@ -186,10 +198,10 @@ function creak(T, on) {
 /* ---------- 反馈 ---------- */
 function popup(text, x, y, col, size) { G.pops.push({ text, x, y, col: col || '#ff5c8a', size: size || 24, t: 0 }); }
 function sparkle(x, y, n, cols) {
-  cols = cols || ['#fff', '#ffd36e', '#ff8fb1', '#8fe3ff'];
+  cols = cols || ['#fff', '#fff3ea'];
   for (let i = 0; i < n; i++) {
-    const a = rand(0, 6.28), sp = rand(60, 220);
-    G.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, t: 0, life: rand(.5, .9), r: rand(2.5, 5.5), col: cols[i % cols.length], kind: Math.random() < .35 ? 'heart' : 'star', rot: rand(0, 6) });
+    const a = rand(0, 6.28), sp = rand(40, 150);
+    G.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, t: 0, life: rand(.35, .7), r: rand(1.1, 2.4), col: cols[i % cols.length], kind: 'dot', rot: 0 });
   }
 }
 let hintTimer = 0;
@@ -235,10 +247,10 @@ function pluck(h) {
   if (G.combo >= 2) { showCombo(G.combo); SFX.combo(G.combo); }
   SFX.pop(G.combo); if (perfect) SFX.perfect();
   vib(h.th > .6 ? [25, 30, 40] : 30);
-  sparkle(h.rx, h.ry + 6, 14 + Math.round(h.th * 10));
+  sparkle(h.rx, h.ry + 6, 7 + Math.round(h.th * 5));
   G.twitch = 1; G.wince = .45 + h.th * .3; G.mouthO = .5; G.shake = 3 + h.th * 5;
   if (h.th > .55 || h.boss) for (let i = 0; i < 2 + (h.boss ? 3 : 0); i++) tearDrop(i * .18);
-  if (G.combo > 0 && G.combo % 5 === 0) { G.sneeze = 1.2; G.sneezeFired = false; popup(tr('p.ah'), 180, 300, '#8a5a68', 22); SFX.ah(); }
+  if (G.combo > 0 && G.combo % 5 === 0) { G.sneeze = 1.2; G.sneezeFired = false; popup(tr('p.ah'), DW / 2, 390, '#6d3b45', 22); SFX.ah(); }
   hud();
   if (!G.hairs.some(x => !x.out)) { G.clearT = 1.1; hint('h.clear', 2); }
 }
@@ -250,17 +262,14 @@ function snap(h, why) {
   const pts = hairPts(h, []).map(p => ({ ...p }));
   const cut = Math.floor(pts.length * .55);
   G.flyers.push({ pts: pts.slice(cut), h, x: 0, y: 0, vx: rand(-80, 80), vy: -160, rot: 0, vr: rand(-8, 8), cx: g.P.x, cy: g.P.y, t: 0, broken: true });
-  h.L = h.dIn + Math.max(9, (h.L - h.dIn) * .45); h.p = 0; h.snapped++; h.curl *= .5; h.wav *= .5;
+  h.L = h.dIn + Math.max(7, (h.L - h.dIn) * .5); h.p = 0; h.snapped++; h.curl *= .5; h.wav *= .5;
   popup(tr('p.snap') + (lost ? ' −' + lost : ''), g.P.x, g.P.y - 20, '#e8384f', 22);
-  popup(tr('p.ouch'), 180, 250, '#b81d55', 20);
+  popup(tr('p.ouch'), DW / 2, 360, '#b81d55', 20);
   SFX.snap(); SFX.ouch(); vib([20, 40, 20]);
   G.wince = .8; G.ouch = .8; G.shake = 7; G.twitch = .7; tearDrop(0);
   hint('h.snap', 2.4); hud();
 }
-function tearDrop(delay) {
-  const side = Math.random() < .5 ? 0 : 1;
-  G.tears.push({ x: side ? 262 : 98, y: 118, vy: 0, t: -(delay || 0), side });
-}
+function tearDrop() {}   // 写实版不再有卡通眼泪
 
 /* ---------- 输入 ---------- */
 function ptrPos(e) { const r = cv.getBoundingClientRect(); return toD(e.clientX - r.left, e.clientY - r.top); }
@@ -292,11 +301,11 @@ cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') G.ptr.
 /* ---------- 流程 ---------- */
 function startLevel(lv) {
   G.level = lv; G.nose = NOSES[(lv - 1) % NOSES.length];
-  G.nostrils = nostrilsFor(G.nose.scale);
+  G.nostrils = G.nose.nostrils; nosePic(G.nose); NOSES[lv % NOSES.length] && nosePic(NOSES[lv % NOSES.length]);
   G.hairs = genHairs(lv); G.flyers = []; G.parts = []; G.pops = []; G.tears = []; G.confetti = [];
   G.plucked = 0; G.snaps = 0; G.perfects = 0; G.levelScore = 0; G.combo = 0; G.grab = null; G.clearT = -1; G.T = 0;
   G.phase = 'play'; G.t0 = G.time;
-  $('start').classList.remove('show'); $('result').classList.remove('show');
+  $('result').classList.remove('show');
   hud(); meter();
   if (lv === 1) hint('h.start', 3.2);
 }
@@ -312,7 +321,7 @@ function finish() {
   renderResult(); hud();
   $('result').classList.add('show');
   SFX.clear(); vib([30, 50, 30, 50, 60]);
-  for (let i = 0; i < 90; i++) G.confetti.push({ x: rand(0, CW), y: rand(-CH * .5, 0), vx: rand(-30, 30), vy: rand(60, 180), r: rand(4, 8), rot: rand(0, 6), vr: rand(-6, 6), col: ['#ff8fb1', '#ffd36e', '#7be0b3', '#8fd3ff', '#c9a3ff'][i % 5] });
+  for (let i = 0; i < 0; i++) G.confetti.push({ x: rand(0, CW), y: rand(-CH * .5, 0), vx: rand(-30, 30), vy: rand(60, 180), r: rand(4, 8), rot: rand(0, 6), vr: rand(-6, 6), col: ['#ff8fb1', '#ffd36e', '#7be0b3', '#8fd3ff', '#c9a3ff'][i % 5] });
 }
 function renderResult() {
   if (!G.res) return;
@@ -321,7 +330,6 @@ function renderResult() {
   $('resRank').innerHTML = '<b>' + G.res.rank + '</b>' + tr('rank.' + G.res.rank);
   $('resTxt').innerHTML = tr('res.body', { n: G.plucked, s: G.snaps, p: G.perfects, ls: G.levelScore, score: G.score }) + (G.res.rec ? tr('res.record') : '');
 }
-$('btnStart').addEventListener('click', () => { initAudio(); G.score = 0; startLevel(1); });
 $('btnNext').addEventListener('click', () => { initAudio(); startLevel(G.level + 1); });
 $('btnAgain').addEventListener('click', () => { initAudio(); G.score = Math.max(0, G.score - G.levelScore); startLevel(G.level); });
 function syncBtns() { $('btnSnd').classList.toggle('off', !sndOn); $('btnSnd').textContent = sndOn ? '🔊' : '🔇'; $('btnVib').classList.toggle('off', !vibOn); }
@@ -330,7 +338,6 @@ $('btnVib').addEventListener('click', () => { vibOn = !vibOn; try { localStorage
 syncBtns();
 window.PK_I18N.onChange(() => {
   hud(); meter(); renderResult();
-  const b = $('best'); if (b.dataset.v) b.textContent = tr('best', { b: b.dataset.v });
   const h = $('hint'); if (h.dataset.k) h.textContent = tr(h.dataset.k);
   if (G.phase !== 'play') render();
 });
@@ -372,7 +379,7 @@ function update(dt) {
   G.blinkT -= dt; if (G.blinkT < 0) { G.blink = .14; G.blinkT = rand(2.2, 4.5); } G.blink = Math.max(0, G.blink - dt);
   if (G.sneeze > 0) {
     G.sneeze -= dt;
-    if (G.sneeze < .25 && !G.sneezeFired) { G.sneezeFired = true; G.shake = 12; popup(tr('p.choo'), 180, 330, '#ff5c8a', 34); SFX.choo(); vib([40, 30, 80]); sparkle(180, 440, 22, ['#fff', '#cfefff', '#a7e3ff']); }
+    if (G.sneeze < .25 && !G.sneezeFired) { G.sneezeFired = true; G.shake = 12; popup(tr('p.choo'), DW / 2, 410, '#c8325f', 34); SFX.choo(); vib([40, 30, 80]); sparkle(DW / 2, 520, 16, ['#fff', '#e8f4ff']); }
   }
   if (G.clearT > 0) { G.clearT -= dt; if (G.clearT <= 0 && G.phase === 'play') finish(); }
   meter();
@@ -386,131 +393,83 @@ function shade(hex, k) {
   r = Math.round(r + (f - r) * a); g = Math.round(g + (f - g) * a); b = Math.round(b + (f - b) * a);
   return 'rgb(' + r + ',' + g + ',' + b + ')';
 }
+function rgba(c, a) { return c.replace('rgb(', 'rgba(').replace(')', ',' + a + ')'); }
 function drawFace() {
-  const N = G.nose, sc = N.scale;
-  // 背景肤色（铺满整个舞台）
+  const N = G.nose;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const bg = ctx.createRadialGradient(CW / 2, CH * .55, 10, CW / 2, CH * .55, Math.max(CW, CH) * .8);
-  bg.addColorStop(0, shade(N.skin, .12)); bg.addColorStop(.6, N.skin); bg.addColorStop(1, N.skin2);
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
+  ctx.fillStyle = N.bg; ctx.fillRect(0, 0, CW, CH);
   const sx = G.shake ? rand(-G.shake, G.shake) : 0, sy = G.shake ? rand(-G.shake, G.shake) : 0;
   ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * (OX + sx), DPR * (OY + sy));
-  // 腮红
-  ctx.fillStyle = N.blush; ctx.globalAlpha = .35 + G.wince * .3;
-  ell(40, 300, 46, 26); ctx.fill(); ell(320, 300, 46, 26); ctx.fill(); ctx.globalAlpha = 1;
-  drawEyes();
-  // 嘴
-  const my = 548;
-  ctx.strokeStyle = '#a3485c'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-  if (G.ouch > 0 || G.mouthO > 0) {
-    ctx.fillStyle = '#a3485c'; ell(180, my + 4, 14 + G.ouch * 6, 10 + G.mouthO * 14 + G.ouch * 4); ctx.fill();
-    ctx.fillStyle = '#ff7b93'; ell(180, my + 10 + G.mouthO * 5, 8, 4); ctx.fill();
-  } else if (G.grab) {
-    ctx.beginPath(); const T = clamp(G.T, 0, 1);
-    for (let i = 0; i <= 12; i++) { const x = 156 + i * 4, y = my + Math.sin(i * 1.3 + G.time * 12) * 2.5 * T + (1 - T) * 3 * Math.sin(i / 12 * Math.PI); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
-    ctx.stroke();
-  } else { ctx.beginPath(); ctx.arc(180, my - 8, 18, .25 * Math.PI, .75 * Math.PI); ctx.stroke(); }
-  // 鼻子（抽动时轻微缩放）
-  const tw = G.twitch ? Math.sin(G.time * 46) * .035 * G.twitch : 0;
-  ctx.save(); ctx.translate(180, 400); ctx.scale(1 + tw, 1 - tw * .6); ctx.translate(-180, -400);
-  const nose = ctx.createLinearGradient(0, 150, 0, 470);
-  const rgba = (c, a) => c.replace('rgb(', 'rgba(').replace(')', ',' + a + ')');
-  nose.addColorStop(0, rgba(shade(N.skin, .1), 0)); nose.addColorStop(.25, rgba(shade(N.skin, .16), .85)); nose.addColorStop(.6, shade(N.skin, .2)); nose.addColorStop(1, shade(N.skin2, .1));
-  ctx.fillStyle = nose;
-  // 鼻梁 + 鼻头 + 鼻翼
-  ctx.beginPath();
-  ctx.moveTo(180 - 26 * sc, 150); ctx.quadraticCurveTo(180 - 34 * sc, 260, 180 - 92 * sc, 330);
-  ctx.quadraticCurveTo(180 - 150 * sc, 380, 180 - 120 * sc, 440); ctx.quadraticCurveTo(180 - 90 * sc, 470, 180, 462);
-  ctx.quadraticCurveTo(180 + 90 * sc, 470, 180 + 120 * sc, 440); ctx.quadraticCurveTo(180 + 150 * sc, 380, 180 + 92 * sc, 330);
-  ctx.quadraticCurveTo(180 + 34 * sc, 260, 180 + 26 * sc, 150); ctx.closePath(); ctx.fill();
-  const edge = ctx.createLinearGradient(0, 200, 0, 330); edge.addColorStop(0, rgba(shade(N.skin2, -.12), 0)); edge.addColorStop(1, rgba(shade(N.skin2, -.12), .5));
-  ctx.strokeStyle = edge; ctx.lineWidth = 2.5; ctx.stroke();
-  const tip = ctx.createRadialGradient(175, 345, 10, 180, 360, 120 * sc); tip.addColorStop(0, 'rgba(255,255,255,.22)'); tip.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = tip; ctx.fill();
-  // 鼻翼弧线
-  ctx.strokeStyle = shade(N.skin2, -.15); ctx.lineWidth = 3; ctx.globalAlpha = .5;
-  ctx.beginPath(); ctx.arc(180 - 104 * sc, 405, 34 * sc, -1.6, .9); ctx.stroke();
-  ctx.beginPath(); ctx.arc(180 + 104 * sc, 405, 34 * sc, 2.24, 4.74); ctx.stroke(); ctx.globalAlpha = 1;
-  // 鼻头高光
-  ctx.fillStyle = '#fff'; ctx.globalAlpha = .55; ell(160, 330, 22 * sc, 13 * sc, -.4); ctx.fill(); ctx.globalAlpha = .8; ell(150, 322, 6, 4, -.4); ctx.fill(); ctx.globalAlpha = 1;
-  // 鼻孔
-  for (const n of G.nostrils) {
-    const strain = G.grab && G.nostrils[G.grab.h.ni] === n ? clamp(G.T, 0, 1.1) : 0;
-    ctx.fillStyle = shade(N.skin2, -.08); ell(n.x, n.y - 3, n.rx + 5, n.ry + 5, n.rot); ctx.fill();
-    const ng = ctx.createRadialGradient(n.x, n.y - 4, 2, n.x, n.y, n.rx);
-    ng.addColorStop(0, '#3a1520'); ng.addColorStop(.65, '#6e3040'); ng.addColorStop(1, '#a5596a');
-    ctx.fillStyle = ng; ell(n.x, n.y, n.rx * (1 - strain * .05), n.ry * (1 + strain * .12), n.rot); ctx.fill();
-    if (strain > 0) { ctx.fillStyle = '#ff5c7a'; ctx.globalAlpha = strain * .18; ell(n.x, n.y + 4, n.rx + 12, n.ry + 12, n.rot); ctx.fill(); ctx.globalAlpha = 1; }
+  // 抽动 / 皱眉：照片以鼻孔中心为轴轻微挤压
+  const tw = G.twitch ? Math.sin(G.time * 46) * .02 * G.twitch : 0, sq = Math.min(1, G.wince) * .012;
+  const cx = DW / 2, cy = 486;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1 + tw - sq, 1 - tw * .6 - sq); ctx.translate(-cx, -cy);
+  const im = nosePic(N);
+  if (im.complete && im.naturalWidth) ctx.drawImage(im, 0, 0, DW, DH);
+  else { ctx.fillStyle = N.bg; ctx.fillRect(-20, -20, DW + 40, DH + 40); }
+  // 被拉的那只鼻孔：周围皮肤微微泛红
+  const g = G.grab;
+  if (g) {
+    const strain = clamp(G.T, 0, 1.1), n = G.nostrils[g.h.ni];
+    const rg = ctx.createRadialGradient(n.x, n.y, n.rx * .6, n.x, n.y, n.rx + 34);
+    rg.addColorStop(0, 'rgba(205,60,60,0)'); rg.addColorStop(.55, 'rgba(205,60,60,' + (strain * .2).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(205,60,60,0)');
+    ctx.fillStyle = rg; ctx.fillRect(n.x - n.rx - 40, n.y - n.rx - 40, n.rx * 2 + 80, n.rx * 2 + 80);
   }
+  if (G.ouch > 0) { ctx.fillStyle = 'rgba(205,40,40,' + (G.ouch * .16).toFixed(3) + ')'; ctx.fillRect(0, 0, DW, DH); }
   ctx.restore();
+  ctx.setTransform(DPR * S, 0, 0, DPR * S, DPR * (OX + sx), DPR * (OY + sy));
 }
-function drawEyes() {
-  const N = G.nose;
-  const T = G.grab ? clamp(G.T, 0, 1.1) : 0;
-  const lookX = clamp((G.ptr.x - 180) / 180, -1, 1) * 6, lookY = clamp((G.ptr.y - 110) / 400, -1, 1) * 5;
-  // 眉毛
-  ctx.strokeStyle = N.brows || '#7a4a3a'; ctx.lineWidth = N.brows ? 7 : 5; ctx.lineCap = 'round';
-  const bw = G.wince > 0 || T > .5 ? 1 : 0;
-  ctx.beginPath(); ctx.moveTo(72, 64 - bw * 4); ctx.quadraticCurveTo(98, 50 + bw * 10, 126, 60 + bw * 6); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(288, 64 - bw * 4); ctx.quadraticCurveTo(262, 50 + bw * 10, 234, 60 + bw * 6); ctx.stroke();
-  for (const [x, side] of [[98, -1], [262, 1]]) {
-    const y = 110;
-    if (G.wince > .05 || G.blink > 0) {
-      // 「> <」闭眼
-      ctx.strokeStyle = '#4a2a30'; ctx.lineWidth = 5;
-      ctx.beginPath();
-      if (G.blink > 0 && G.wince <= .05) { ctx.moveTo(x - 20, y); ctx.quadraticCurveTo(x, y + 10, x + 20, y); }
-      else { ctx.moveTo(x + side * 14, y - 12); ctx.lineTo(x - side * 14, y); ctx.lineTo(x + side * 14, y + 12); }
-      ctx.stroke(); continue;
-    }
-    const ry = 26 * (1 - T * .45);
-    ctx.fillStyle = '#fff'; ell(x, y, 23, ry); ctx.fill();
-    ctx.strokeStyle = '#4a2a30'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.save(); ell(x, y, 23, ry); ctx.clip();
-    ctx.fillStyle = '#3b2230'; ell(x + lookX, y + lookY, 13, 15); ctx.fill();
-    ctx.fillStyle = '#fff'; ell(x + lookX - 5, y + lookY - 6, 5, 5); ctx.fill(); ell(x + lookX + 4, y + lookY + 5, 2, 2); ctx.fill();
-    ctx.restore();
-    if (T > .6) { ctx.fillStyle = '#8fd3ff'; ctx.globalAlpha = (T - .6) * 1.5; ell(x + side * 22, y + 16, 4, 6); ctx.fill(); ctx.globalAlpha = 1; }
-  }
-  // 眼泪
-  for (const t of G.tears) {
-    if (t.t < 0) continue;
-    ctx.fillStyle = '#8fd3ff'; ctx.globalAlpha = .9;
-    ctx.beginPath(); ctx.moveTo(t.x, t.y - 9); ctx.quadraticCurveTo(t.x + 6, t.y, t.x, t.y + 5); ctx.quadraticCurveTo(t.x - 6, t.y, t.x, t.y - 9); ctx.fill();
-    ctx.fillStyle = '#fff'; ell(t.x - 1.5, t.y - 1, 1.5, 2); ctx.fill(); ctx.globalAlpha = 1;
-  }
-}
+const inN = (h, p) => inNostril(G.nostrils[h.ni], p.x, p.y);
+// 一根毛：从毛根到毛尖，越往尖越细；在鼻孔暗处的部分压暗（看起来是伸进鼻孔里）
 function strokeHair(pts, h, alpha, red) {
-  const w = 2 + 3.8 * h.th;
+  const w = 1.25 + 1.5 * h.th;
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
-  if (h.white) { ctx.strokeStyle = 'rgba(90,70,60,' + .55 * alpha + ')'; ctx.lineWidth = w + 1.6; ctx.stroke(); }
-  ctx.strokeStyle = h.white ? 'rgba(246,242,234,' + alpha + ')' : red ? 'rgba(120,30,30,' + alpha + ')' : 'rgba(43,26,20,' + alpha + ')';
-  ctx.lineWidth = w; ctx.stroke();
-  if (h.th > .35) { ctx.strokeStyle = 'rgba(255,255,255,' + .25 * alpha + ')'; ctx.lineWidth = w * .3; ctx.stroke(); }
+  const col = h.white ? [226, 221, 211] : red ? [120, 30, 30] : [36, 23, 17];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], t = i / (pts.length - 1), wi = w * (1 - .4 * t);
+    const dark = h.__inside ? 1 : 1;
+    const ins = h.ni != null && inN(h, a) && inN(h, b);
+    const al = alpha * (ins ? .5 : 1);
+    // 贴在皮肤上的柔和投影
+    ctx.strokeStyle = 'rgba(50,25,15,' + (.16 * al).toFixed(3) + ')'; ctx.lineWidth = wi + 1.6;
+    ctx.beginPath(); ctx.moveTo(a.x + .8, a.y + 1.3); ctx.lineTo(b.x + .8, b.y + 1.3); ctx.stroke();
+    if (h.white) { ctx.strokeStyle = 'rgba(95,75,65,' + (.5 * al).toFixed(3) + ')'; ctx.lineWidth = wi + 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(' + col[0] + ',' + col[1] + ',' + col[2] + ',' + al.toFixed(3) + ')'; ctx.lineWidth = wi;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+  // 细高光
+  if (!h.white && h.th > .3) { ctx.strokeStyle = 'rgba(255,240,225,' + (.22 * alpha).toFixed(3) + ')'; ctx.lineWidth = Math.max(.4, w * .25); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y - .3) : ctx.moveTo(p.x, p.y - .3))); ctx.stroke(); }
+}
+function bulb(r, ux, uy, k, th, a) {
+  // 毛囊：拔出时露出的白色小球（带一点血色）
+  const sz = (.55 + .45 * k);
+  ctx.save(); ctx.translate(r.x, r.y); ctx.rotate(Math.atan2(uy, ux) + Math.PI / 2);
+  ctx.fillStyle = 'rgba(255,244,236,' + a + ')'; ell(0, 0, (1.8 + 1.7 * th) * sz, (3.2 + 3 * th) * sz); ctx.fill();
+  ctx.fillStyle = 'rgba(230,140,140,' + (.5 * a) + ')'; ell(0, -(3 + 2 * th) * sz, (1 + th) * sz, (1.2 + th) * sz); ctx.fill();
+  ctx.restore();
 }
 function drawHairs() {
   const g = G.grab;
   for (const h of G.hairs) {
     if (h.out) continue;
     const pts = hairPts(h, tmpPts);
-    // 被拉的那根：毛根处皮肤被拉起一个小包
     if (g && g.h === h) {
       const T = clamp(G.T, 0, 1.1), a = pts[0];
-      ctx.fillStyle = shade(G.nose.skin, .05); ctx.globalAlpha = .9;
       const ux = g.P.x - h.rx, uy = g.P.y - h.ry, ul = hyp(ux, uy) || 1;
-      ctx.beginPath(); ctx.moveTo(a.x - uy / ul * 5, a.y + ux / ul * 5); ctx.lineTo(a.x + ux / ul * (4 + 9 * T), a.y + uy / ul * (4 + 9 * T)); ctx.lineTo(a.x + uy / ul * 5, a.y - ux / ul * 5); ctx.fill(); ctx.globalAlpha = 1;
+      // 毛根处皮肤被带起：一小团发红的高光
+      const rg = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, 12 + 10 * T);
+      rg.addColorStop(0, 'rgba(255,215,200,' + (.35 + .2 * T) + ')'); rg.addColorStop(1, 'rgba(230,120,110,0)');
+      ctx.fillStyle = rg; ctx.fillRect(a.x - 24, a.y - 24, 48, 48);
       strokeHair(pts, h, 1, T > HI);
-      // 毛囊慢慢露出来（白色小球）
       const k = clamp(h.p / h.need, 0, 1);
-      if (k > .15) { ctx.fillStyle = '#fff6ee'; ell(a.x, a.y, (1.2 + 2 * h.th) * (.6 + k * .6), (2 + 3 * h.th) * k, Math.atan2(uy, ux) + Math.PI / 2); ctx.fill(); }
+      if (k > .15) bulb(a, ux / ul, uy / ul, k, h.th, 1);
     } else strokeHair(pts, h, 1, false);
   }
   for (const f of G.flyers) {
     const a = clamp(1.4 - f.t, 0, 1);
     ctx.save(); ctx.translate(f.cx + f.x, f.cy + f.y); ctx.rotate(f.rot); ctx.translate(-f.cx, -f.cy);
     strokeHair(f.pts, f.h, a, false);
-    if (!f.broken) { const r = f.pts[0]; ctx.fillStyle = 'rgba(255,246,238,' + a + ')'; ell(r.x, r.y, 2 + 2.4 * f.h.th, 3 + 3.6 * f.h.th); ctx.fill(); }
+    if (!f.broken) { const r = f.pts[0], q = f.pts[1]; bulb(r, q.x - r.x, q.y - r.y, 1, f.h.th, a); }
     ctx.restore();
   }
 }
@@ -527,7 +486,7 @@ function heart(x, y, r) {
 function drawFx() {
   for (const p of G.parts) {
     ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col;
-    p.kind === 'heart' ? heart(p.x, p.y, p.r) : star(p.x, p.y, p.r, p.rot);
+    if (p.kind === 'dot') { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); } else p.kind === 'heart' ? heart(p.x, p.y, p.r) : star(p.x, p.y, p.r, p.rot);
   }
   ctx.globalAlpha = 1;
   // 镊子
@@ -540,7 +499,7 @@ function drawFx() {
     for (const s of [-1, 1]) {
       ctx.beginPath(); ctx.moveTo(s * (1 + open), 0); ctx.lineTo(s * (9 + open * .6), -96); ctx.lineTo(s * (3 + open * .6), -98); ctx.lineTo(s * (0 + open), -2); ctx.closePath(); ctx.fill(); ctx.stroke();
     }
-    ctx.fillStyle = '#ff8fb1'; ctx.fillRect(-9, -82, 18, 14); ctx.restore();
+    ctx.fillStyle = '#3a424b'; ctx.fillRect(-9, -82, 18, 14); ctx.restore();
     // 进度圈
     if (g) {
       const k = clamp(g.h.p / g.h.need, 0, 1);
@@ -595,9 +554,10 @@ window.__pk.hairScreen = i => {
   return { x: r.left + a.x, y: r.top + a.y, rx: r.left + b.x, ry: r.top + b.y, S, D: h.D, need: h.need, th: h.th };
 };
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) release(); });
+// 音频要用户手势才能解锁：第一次触摸 / 点击 / 按键时就解锁（initAudio 可重复调用）
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, initAudio, { capture: true, passive: true }));
 resize();
-G.hairs = genHairs(1);
+startLevel(1);   // 打开就直接进第一关，没有开始页
 render();
-try { const b = +localStorage.getItem('pkp_best') || 0; if (b) { $('best').dataset.v = b; $('best').textContent = tr('best', { b }); } } catch (e) {}
 requestAnimationFrame(frame);
 })();

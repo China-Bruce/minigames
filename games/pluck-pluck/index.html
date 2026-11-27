@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffe1d2">
 <title>Pluck Pluck · Satisfying Nose Hair Plucking Game | Turn Off Brain</title>
-<meta name="description" content="Pluck Pluck: a free, cute and satisfying nose-hair plucking game for your browser.">
+<meta name="description" content="Pluck Pluck: a free, satisfying nose-hair plucking game for your browser.">
 <!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量 / 多语言）+ 录像模块 -->
 <script src="../../config.js"></script>
 <script src="../../site.js"></script>
@@ -14,7 +14,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#3a2622;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#5a2d3a;touch-action:none;overscroll-behavior:none}
 body{background:radial-gradient(ellipse at 50% 40%,#5a3a30,#1e1210)}
-#stage{position:relative;height:100vh;height:100dvh;width:min(100vw,430px);margin:0 auto;overflow:hidden;background:#ffd9c2;box-shadow:0 0 50px #0009}
+#stage{position:relative;height:100vh;height:100dvh;width:min(100vw,430px);margin:0 auto;overflow:hidden;background:#c99a85;box-shadow:0 0 50px #0009}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #top{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;background:linear-gradient(#fff3ecdd,#fff3ec00)}
 #top .col{flex:1;min-width:0}
@@ -80,6 +80,15 @@ html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
 .side a{color:#b81d55;font-weight:800}
 .side .coming{color:#6d5560;font-size:13px}
 .gclose{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gbtn{position:absolute;right:8px;bottom:62px;margin:0;z-index:8;font-size:13px;padding:6px 14px;box-shadow:0 2px 6px #0003;pointer-events:auto}
+#tips{background:#2a1a16aa;backdrop-filter:blur(2px);z-index:20}
+.tipbox{width:min(92%,340px);background:#fff8f4;border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px #0006;text-align:left}
+.tipbox h2{margin:0 0 8px;font-size:18px;color:#b81d55}
+.tipbox p{margin:6px 0;font-size:14.5px;line-height:1.55;font-weight:600}
+.tipbox p b{color:#c8325f}
+.tipbox .btn{display:block;margin:14px auto 4px;font-size:17px;padding:10px 28px}
+.tipbox .glink{display:block;margin:6px auto 0;font-size:12.5px;border-color:transparent;background:none;text-decoration:underline;color:#6d5560}
 .glink{margin-top:12px;font:inherit;font-size:14px;font-weight:800;color:#5a2d3a;background:#fffd;border:2px solid #ffb3c6;border-radius:999px;padding:6px 16px;cursor:pointer}
 html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:#fdf0ea;padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain}
 html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid #ff8fb1;border-radius:999px;padding:6px 14px;color:#5a2d3a;cursor:pointer;z-index:1}
@@ -93,19 +102,21 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
 /* 电脑（≥1024px 横屏）：画布居中放大、两侧不放文字；说明 / FAQ 在游戏区下方 */
 @media (min-width:1024px) and (min-height:560px){
   html,body{height:auto;overflow-x:hidden;overflow-y:auto;touch-action:auto}
-  #stage{width:min(100vw,calc(100dvh * 1.15));height:100dvh;margin:0 auto}
+  #stage{width:min(100vw,calc(100dvh * .78));height:100dvh;margin:0 auto}
   #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
   #guide .card{width:100%}
   #top{padding-left:16px;padding-right:16px}
   #pwrap{max-width:560px;margin:0 auto}
   #recBar{left:14px}
+  .gbtn{right:14px}
   #hint{bottom:64px}
 }
-#stage:has(#result.show) #sbtns{visibility:hidden}
+#stage:has(#result.show) #sbtns,#stage:has(#result.show) .gbtn{visibility:hidden}
 </style>
 </head>
 <body>
 <div id="stage">
+  <h1 class="sr" data-t="name">Pluck Pluck</h1>
   <canvas id="c" aria-label="Pluck Pluck game"></canvas>
   <div id="top">
     <div class="col">
@@ -121,17 +132,15 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
     <div id="pwrap"><span data-t="tension">Tension</span><div id="pbar"><div id="pzone"></div><div id="pfill"></div></div><span id="pword">—</span></div>
   </div>
 
-  <div class="ov show" id="start">
-    <h1 data-t="name">Pluck Pluck</h1>
-    <div class="sub" data-t="sub">A cute, satisfying nose-hair plucking game ✨</div>
-    <div class="steps">
-      <div data-th="step1"></div>
-      <div data-th="step2"></div>
-      <div data-th="step3"></div>
+  <button type="button" class="glink gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
+  <div class="ov" id="tips" role="dialog" aria-modal="true" aria-labelledby="tipsT">
+    <div class="tipbox">
+      <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
+      <p data-th="tips.1"></p>
+      <p data-th="tips.2"></p>
+      <button class="btn alt" type="button" id="btnTipsClose" data-t="tips.ok">Got it</button>
+      <button type="button" class="glink" id="btnGuide" data-t="tips.more">Full guide &amp; FAQ</button>
     </div>
-    <button class="btn" id="btnStart" data-t="start">Start</button>
-    <div id="best"></div>
-    <button type="button" class="glink" id="btnGuide" data-t="g.guide">📖 Guide &amp; FAQ</button>
   </div>
 
   <div class="ov" id="result">
@@ -179,8 +188,11 @@ let LANG=detect();
 const TX={
 en:{
   title:'Pluck Pluck · Satisfying Nose Hair Plucking Game | Turn Off Brain',
-  'meta.desc':'Pluck Pluck is a free, cute and satisfying nose-hair plucking game for your browser. Grab a nose hair, pull slowly and steadily, and pop it out root and all — too fast and it snaps! Combos, levels and ranks. Works on phone and desktop, no download.',
-  name:'Pluck Pluck',sub:'A cute, satisfying nose-hair plucking game ✨',
+  'meta.desc':'Pluck Pluck is a free, satisfying nose-hair plucking game for your browser. Grab a nose hair, pull slowly and steadily, and pop it out root and all — too fast and it snaps! Combos, levels and ranks. Works on phone and desktop, no download.',
+  name:'Pluck Pluck',sub:'A satisfying nose-hair plucking game',
+  'tips.btn':'Guide','tips.title':'Quick tips','tips.ok':'Got it','tips.more':'Full guide & FAQ',
+  'tips.1':'👆 <b>Press and hold</b> a nose hair, then <b>pull slowly</b> — keep the bar in the <b>green zone</b> until it pops out.',
+  'tips.2':'💥 Too fast or too hard and it <b>snaps</b>. Thick hairs take longer; chain plucks for combos.',
   step1:'👆 <b>Hold a nose hair</b> with the tweezers (press on it).',
   step2:'⬇ <b>Pull slowly and steadily</b> — keep the tension bar in the <b>green zone</b> until it pops out.',
   step3:'💥 Too fast or too hard and it <b>snaps</b>! <b>Thick hairs</b> need a longer pull. Chain plucks for <b>combos</b>.',
@@ -199,20 +211,23 @@ en:{
   'share.plain':'Pluck Pluck — the weirdly satisfying nose-hair plucking game 👃✨',
   'rec.title':'Your Pluck Pluck clip 🎬','rec.text':'So satisfying! Plucking nose hairs in Pluck Pluck 👃✨ turnoffbrain.com',
   'g.guide':'📖 Guide & FAQ','g.close':'✕ Close','g.about.h':'About Pluck Pluck',
-  'g.about':'<p><b>Pluck Pluck</b> is a free nose-hair plucking game that runs right in your browser. A cute cartoon nose has stray hairs poking out of its nostrils — grab one with the tweezers, pull with steady tension and feel the satisfying “pop” as it comes out root and all.</p><p>Every level brings a new nose: thicker hairs, curly hairs and finally Grandpa’s stubborn white hairs. Pull too fast or too hard and the hair snaps, leaving a stub to try again.</p>',
+  'g.about':'<p><b>Pluck Pluck</b> is a free nose-hair plucking game that runs right in your browser. A close-up of a real-looking nose has a few stray hairs just poking out of the nostrils — grab one with the tweezers, pull with steady tension and feel the satisfying “pop” as it comes out root and all.</p><p>Every level brings a new nose: thicker hairs, curly hairs and finally Grandpa’s stubborn white hairs. Pull too fast or too hard and the hair snaps, leaving a stub to try again.</p>',
   'g.how.h':'How to play','g.ctrl.h':'Controls',
   'g.ctrl':'<ul><li><b>Phone:</b> press a hair with your finger and drag it out of the nostril.</li><li><b>Mouse:</b> click and hold a hair, then drag away from the nostril.</li><li><b>Tension bar:</b> blue = pull more, green = perfect, red = about to snap.</li><li><b>Record:</b> tap ⏺ to record a clip with sound and share it.</li></ul>',
   'g.faq.h':'FAQ',
   'g.q1':'Is Pluck Pluck free?','g.a1':'Yes. It is completely free and runs in the browser — no download, no sign-up.',
   'g.q2':'Why did the hair snap?','g.a2':'You pulled too fast or too far. Pull slowly and keep the tension bar in the green zone until the hair pops out.',
   'g.q3':'Why do some hairs take longer?','g.a3':'Thick hairs (and Grandpa’s white ones) have deeper roots, so you need to hold the green tension longer.',
-  'g.q4':'Is it gross?','g.a4':'Not at all — it’s a cute cartoon nose with sparkles, little tears and sneezes. No realistic images.',
+  'g.q4':'Is it gross?','g.a4':'Not at all. The picture is a clean, close-up nose; the hairs are short and only just peek out, and when you pull one you see the whole hair and its root. No mucus, no mess — just a quick, satisfying pluck.',
   'g.more.h':'More games','g.more':'Browse all games →','g.coming':'More satisfying mini-games are on the way ✨',
 },
 zh:{
   title:'拔拔鼻毛 · 解压拔鼻毛小游戏 | 关脑小游戏',
-  'meta.desc':'拔拔鼻毛：免费的可爱解压拔鼻毛网页小游戏。用镊子夹住鼻毛，匀速用力往外拉，“啵”地连根拔出——拉太快就会断！连击加分、多关卡、结算评级。手机电脑都能玩，免下载。',
-  name:'拔拔鼻毛',sub:'可爱又解压的拔鼻毛小游戏 ✨',
+  'meta.desc':'拔拔鼻毛：免费的解压拔鼻毛网页小游戏，写实鼻孔特写。用镊子夹住鼻毛，匀速用力往外拉，“啵”地连根拔出——拉太快就会断！连击加分、多关卡、结算评级。手机电脑都能玩，免下载。',
+  name:'拔拔鼻毛',sub:'写实又解压的拔鼻毛小游戏',
+  'tips.btn':'玩法','tips.title':'小提示','tips.ok':'知道了','tips.more':'完整玩法与常见问题',
+  'tips.1':'👆 <b>按住</b>鼻毛，然后<b>慢慢往外拉</b>，让拉力条保持在<b>绿区</b>，直到拔出。',
+  'tips.2':'💥 拉太快、太猛会<b>断</b>；粗毛要多拉一会儿，连续拔出有连击加分。',
   step1:'👆 <b>按住一根鼻毛</b>，镊子夹住它。',
   step2:'⬇ <b>匀速用力往外拉</b>，让拉力条保持在<b>绿区</b>，直到“啵”地拔出。',
   step3:'💥 拉太快、太猛会<b>断</b>！<b>粗鼻毛</b>要多拉一会儿。连续拔出有<b>连击</b>加分。',
@@ -231,20 +246,23 @@ zh:{
   'share.plain':'「拔拔鼻毛」——莫名解压的拔鼻毛小游戏 👃✨',
   'rec.title':'你的拔拔鼻毛录像 🎬','rec.text':'太解压了！在「拔拔鼻毛」里拔鼻毛 👃✨ turnoffbrain.com',
   'g.guide':'📖 玩法与常见问题','g.close':'✕ 关闭','g.about.h':'关于拔拔鼻毛',
-  'g.about':'<p><b>拔拔鼻毛</b>是一款在浏览器里直接玩的免费拔鼻毛小游戏。可爱的卡通鼻子里探出几根不听话的鼻毛——用镊子夹住，匀速用力往外拉，感受“啵”地连根拔出的爽快。</p><p>每关都有新鼻子：更粗的鼻毛、卷卷的鼻毛，最后还有爷爷又粗又倔的白鼻毛。拉得太快太猛会拉断，只剩一小截，得重新再拔。</p>',
+  'g.about':'<p><b>拔拔鼻毛</b>是一款在浏览器里直接玩的免费拔鼻毛小游戏。写实的鼻孔特写里，几根鼻毛刚刚探出鼻孔边缘——用镊子夹住，匀速用力往外拉，感受“啵”地连根拔出的爽快。</p><p>每关都有新鼻子：更粗的鼻毛、卷卷的鼻毛，最后还有爷爷又粗又倔的白鼻毛。拉得太快太猛会拉断，只剩一小截，得重新再拔。</p>',
   'g.how.h':'怎么玩','g.ctrl.h':'操作方式',
   'g.ctrl':'<ul><li><b>手机：</b>手指按住鼻毛，往鼻孔外拖。</li><li><b>鼠标：</b>按住鼻毛，往远离鼻孔的方向拖。</li><li><b>拉力条：</b>蓝色＝再用点力，绿色＝刚好，红色＝快断了。</li><li><b>录像：</b>点 ⏺ 录下带音效的片段，可下载或分享。</li></ul>',
   'g.faq.h':'常见问题',
   'g.q1':'拔拔鼻毛要钱吗？','g.a1':'完全免费，在浏览器里直接玩，不用下载也不用注册。',
   'g.q2':'为什么鼻毛断了？','g.a2':'拉得太快或拉得太远。慢慢拉，让拉力条一直在绿区，直到鼻毛“啵”地出来。',
   'g.q3':'为什么有的鼻毛要拉很久？','g.a3':'粗鼻毛（还有爷爷的白鼻毛）根更深，需要在绿区坚持更久。',
-  'g.q4':'会不会很恶心？','g.a4':'不会，是可爱的卡通鼻子，还有闪光、小眼泪和打喷嚏，没有真实图片。',
+  'g.q4':'会不会很恶心？','g.a4':'不会。画面是干净的鼻子特写，鼻毛又短又细，只是刚露出一点点；拔的时候才看到整根毛和毛囊，没有鼻涕之类的东西，就是一下干脆利落的“啵”。',
   'g.more.h':'更多游戏','g.more':'查看全部游戏 →','g.coming':'更多解压小游戏正在制作中 ✨',
 },
 ja:{
   title:'鼻毛ぬきぬき · スッキリ鼻毛抜きゲーム | 脳オフゲーム',
-  'meta.desc':'鼻毛ぬきぬき：かわいくてスッキリする無料の鼻毛抜きブラウザゲーム。ピンセットで鼻毛をつまんで、一定の力でゆっくり引けば「スポッ」と根元まで抜ける。速すぎると切れちゃう！コンボ・ステージ・ランク付き。スマホでもPCでも、ダウンロード不要。',
-  name:'鼻毛ぬきぬき',sub:'かわいくてスッキリする鼻毛抜きゲーム ✨',
+  'meta.desc':'鼻毛ぬきぬき：スッキリする無料の鼻毛抜きブラウザゲーム。ピンセットで鼻毛をつまんで、一定の力でゆっくり引けば「スポッ」と根元まで抜ける。速すぎると切れちゃう！コンボ・ステージ・ランク付き。スマホでもPCでも、ダウンロード不要。',
+  name:'鼻毛ぬきぬき',sub:'スッキリする鼻毛抜きゲーム',
+  'tips.btn':'遊び方','tips.title':'ワンポイント','tips.ok':'OK','tips.more':'くわしい遊び方・FAQ',
+  'tips.1':'👆 鼻毛を<b>長押し</b>して<b>ゆっくり引く</b>。テンションバーを<b>緑ゾーン</b>に保てば抜けます。',
+  'tips.2':'💥 速すぎ・強すぎると<b>切れます</b>。太い毛は長めに、連続で抜くとコンボ。',
   step1:'👆 <b>鼻毛を長押し</b>してピンセットでつまむ。',
   step2:'⬇ <b>ゆっくり一定の力で引く</b>。テンションバーを<b>緑ゾーン</b>に保てば「スポッ」と抜ける。',
   step3:'💥 速すぎ・強すぎると<b>切れる</b>！<b>太い毛</b>は長めに引こう。連続で抜くと<b>コンボ</b>！',
@@ -263,14 +281,14 @@ ja:{
   'share.plain':'なぜかクセになる鼻毛抜きゲーム「鼻毛ぬきぬき」👃✨',
   'rec.title':'鼻毛ぬきぬきの録画 🎬','rec.text':'スッキリ！「鼻毛ぬきぬき」で鼻毛抜き 👃✨ turnoffbrain.com',
   'g.guide':'📖 遊び方とよくある質問','g.close':'✕ 閉じる','g.about.h':'鼻毛ぬきぬきについて',
-  'g.about':'<p><b>鼻毛ぬきぬき</b>は、ブラウザですぐ遊べる無料の鼻毛抜きゲームです。かわいいマンガ風の鼻からはみ出た鼻毛をピンセットでつまみ、一定のテンションで引いて「スポッ」と根元まで抜ける気持ちよさを味わおう。</p><p>ステージごとに新しい鼻が登場。太い毛、くるくるの毛、最後はおじいちゃんの頑固な白い毛も。速すぎ・強すぎると切れて短い毛が残り、やり直しになります。</p>',
+  'g.about':'<p><b>鼻毛ぬきぬき</b>は、ブラウザですぐ遊べる無料の鼻毛抜きゲームです。リアルな鼻のアップで、鼻の穴のふちからちょこんと出た鼻毛をピンセットでつまみ、一定のテンションで引いて「スポッ」と根元まで抜ける気持ちよさを味わおう。</p><p>ステージごとに新しい鼻が登場。太い毛、くるくるの毛、最後はおじいちゃんの頑固な白い毛も。速すぎ・強すぎると切れて短い毛が残り、やり直しになります。</p>',
   'g.how.h':'遊び方','g.ctrl.h':'操作方法',
   'g.ctrl':'<ul><li><b>スマホ：</b>指で鼻毛を押さえて、鼻の穴の外へドラッグ。</li><li><b>マウス：</b>鼻毛をクリックしたまま、鼻の穴から離れる方向へドラッグ。</li><li><b>テンションバー：</b>青＝もっと引く、緑＝ちょうどいい、赤＝切れそう。</li><li><b>録画：</b>⏺ で音つきの動画を録ってシェアできます。</li></ul>',
   'g.faq.h':'よくある質問',
   'g.q1':'鼻毛ぬきぬきは無料ですか？','g.a1':'はい、完全無料です。ブラウザでそのまま遊べて、ダウンロードも登録も不要です。',
   'g.q2':'どうして鼻毛が切れたの？','g.a2':'引くのが速すぎるか、強すぎます。テンションバーを緑ゾーンに保ったまま、ゆっくり引きましょう。',
   'g.q3':'なかなか抜けない毛があるのは？','g.a3':'太い毛（おじいちゃんの白い毛も）は根が深いので、緑ゾーンを長めにキープする必要があります。',
-  'g.q4':'グロくない？','g.a4':'大丈夫。キラキラや小さな涙、くしゃみが出るかわいいマンガ風の鼻で、リアルな画像はありません。',
+  'g.q4':'グロくない？','g.a4':'大丈夫。きれいな鼻のアップで、毛は短くちょこっと出ているだけ。引き抜いたときに毛全体と毛根が見えます。鼻水などはなく、スッと抜ける気持ちよさだけです。',
   'g.more.h':'他のゲーム','g.more':'すべてのゲームを見る →','g.coming':'スッキリ系ミニゲームを制作中 ✨',
 }};
 function t(k,v){let s=TX[LANG][k];if(s===undefined)s=TX.en[k];if(s===undefined)s=k;
@@ -293,7 +311,10 @@ if(window.Site&&Site.onLang)Site.onLang(l=>set(l,true));
 function init(){apply();const sel=document.getElementById('langSel');if(sel)sel.addEventListener('change',()=>set(sel.value))}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 document.addEventListener('click',e=>{
-  if(e.target.closest('#btnGuide')){const g=document.getElementById('guide');
+  const tips=document.getElementById('tips');
+  if(e.target.closest('#btnTips')){tips.classList.add('show')}
+  else if(e.target.closest('#btnTipsClose')||e.target===tips){tips.classList.remove('show')}
+  else if(e.target.closest('#btnGuide')){tips.classList.remove('show');const g=document.getElementById('guide');
     if(matchMedia('(min-width:1024px) and (min-height:560px)').matches){if(g)g.scrollIntoView({behavior:'smooth'});return}
     document.documentElement.classList.add('guide-open');if(g)g.scrollTop=0}
   else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
