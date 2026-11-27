@@ -70,7 +70,8 @@ html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
 .football-board li span{width:30px;color:#a4a091;font-weight:700}
 .football-board li em{flex:1;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .football-board li em small{margin-left:6px;color:#736f60;font-size:11px}
-.football-board li b{color:#c98a1b}
+.football-board li b{color:#c98a1b;font-size:17px}
+.football-board li b i{font-style:normal;font-size:11px;margin-left:2px;color:#a4a091;font-weight:700}
 .football-board li.me{background:#fbf3d9}
 .football-board li.muted{justify-content:center;color:#a4a091}
 .football-mine{font-size:13px;color:#52654d;margin:8px 0}
@@ -96,13 +97,10 @@ html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto
 }
 /* 录像按钮：放在右上角那一排（rec.js 把它移进 #sbtns），样式在共享 rec.js */
 #recBar{position:static}
-/* 电脑（≥1024px 横屏）：画布居中放大、两侧不放文字；说明 / FAQ 在游戏区下方 */
+/* 电脑（≥1024px）：还是竖版球场，居中、高度占满屏幕、两侧不放文字；说明 / FAQ 在游戏区下方 */
 @media (min-width:1024px) and (min-height:560px){
   html,body{height:auto;overflow-x:hidden;overflow-y:auto;touch-action:auto}
-  #stage{width:min(100vw,calc(100dvh * 1.25),1300px);height:100dvh;margin:0 auto}
-  #top{padding-left:16px;padding-right:16px}
-  .football-score{max-width:760px;margin-left:auto;margin-right:auto}
-  #bottom{max-width:760px;margin:0 auto;width:100%}
+  #stage{width:min(100vw,560px);height:100dvh;margin:0 auto}
   #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
   #guide .card{width:100%}
 }
@@ -196,12 +194,12 @@ en:{
   back:'← Back',sound:'Sound',lang:'Language','canvas.label':'Foosball table: drag or move to slide the rods, tap or press space to kick',
   'hud.me':'Yellow','hud.ai':'CPU',ot:'OT',kick:'Kick','rod.back':'Rear rod','rod.front':'Front rod',pause:'Pause',resume:'Resume','menu.change':'Change level',
   'menu.name':'Your nickname','menu.ph':'Enter a name for the board','defname':'Player',
-  'menu.rules':'You are the yellow team. First to 5 goals, or the lead after 2 minutes, wins; a tie goes to a 30-second golden-goal overtime. More goals and a faster win mean a higher match score.',
+  'menu.rules':'You are the yellow team. First to 5 goals, or the lead after 2 minutes, wins; a tie goes to a 30-second golden-goal overtime. The match score is shown on the result screen only.',
   'menu.help':'Drag or move the mouse to slide the rod · tap / click or press Space to kick',
   'lv.easy':'Easy','lv.easy.d':'Beginner friendly','lv.normal':'Normal','lv.normal.d':'Back and forth','lv.hard':'Hard','lv.hard.d':'Quick reflexes',
   'menu.rank':'🏆 Leaderboard','hint.team':'You are the yellow team',go:'Kick off!',goal:'Goal!',nice:'Nice one!',keepgoing:'Keep going',paused:'Paused',win:'You win!',lose:'Keep trying',draw:'Draw',
-  'res.win':'You win!','res.lose':'Good effort','res.draw':'Draw','res.points':'{name} · match score <b>{s}</b>','res.rank':'#{n} on the local {lv} board','res.again':'Play again','res.board':'Leaderboard',
-  'rank.local':'Local leaderboard','rank.note':'Saved in this browser only','rank.empty':'No records yet — play a match','rank.me':'(me)','rank.won':'W','rank.mine':'My rank: #{n} ({name})','rank.none':'My rank: none yet','rank.back':'Back',
+  'res.win':'You win!','res.lose':'Good effort','res.draw':'Draw','res.points':'{name} · match score <b>{s}</b>','res.rank':'#{n} on the local {lv} board · {w} wins','res.rank0':'Local {lv} board: {w} wins','res.again':'Play again','res.board':'Leaderboard',
+  'rank.local':'Local leaderboard','rank.note':'ranked by wins · saved in this browser only','rank.rec':'{n} played · {d} draws · {l} losses · GD {gd}','rank.wins':'W','rank.empty':'No records yet — play a match','rank.me':'(me)','rank.won':'W','rank.mine':'My rank: #{n} ({name})','rank.none':'My rank: none yet','rank.back':'Back',
   more:'🏠 More games',share:'📤 Share',
   'share.score':'I scored {s} in Lemon Foosball — table football vs the computer ⚽',
   'share.plain':'Lemon Foosball — free table football vs the computer in your browser ⚽',
@@ -209,14 +207,14 @@ en:{
   'g.guide':'📖 Guide & FAQ','g.close':'✕ Close','g.about.h':'About Lemon Foosball',
   'g.about':'<p><b>Lemon Foosball</b> is a free table football (foosball) game that runs right in your browser. You control the yellow rods against a computer opponent in blue — slide the rods to block, kick to score.</p><p>Pick Easy, Normal or Hard (the computer reacts faster and shoots harder on higher levels), enter a nickname and chase a spot on the local leaderboard. There is no online play and nothing to sign up for.</p>',
   'g.how.h':'How to play',
-  'g.how':'<p>🥅 First to <b>5 goals</b> wins, or whoever leads after <b>2 minutes</b>. A tie goes to a <b>30-second golden-goal</b> overtime.</p><p>⚽ The nearest rod in front of the ball is picked automatically; use the Rear rod / Front rod buttons or keys to choose another one.</p><p>🏆 Match score = goals × 100, plus a win bonus (200 + seconds left), minus 10 per goal conceded. Each level has its own board.</p>',
+  'g.how':'<p>🥅 First to <b>5 goals</b> wins, or whoever leads after <b>2 minutes</b>. A tie goes to a <b>30-second golden-goal</b> overtime.</p><p>⚽ The nearest rod in front of the ball is picked automatically; use the Rear rod / Front rod buttons or keys to choose another one.</p><p>🏆 The leaderboard ranks players by <b>wins</b> (ties broken by goal difference). Each level has its own board. Your match score — goals × 100, plus a win bonus of 200 + seconds left, minus 10 per goal conceded — is shown on the result screen only and is never saved.</p>',
   'g.ctrl.h':'Controls',
-  'g.ctrl':'<ul><li><b>Phone (portrait):</b> drag left / right to slide the rods, tap the table or press Kick to shoot.</li><li><b>Mouse:</b> move the mouse to slide the rods, click to kick.</li><li><b>Keyboard (wide screen):</b> ↑ / ↓ or W / S slide the rods, ← / → or A / D choose the rod, Space kicks, P pauses.</li><li><b>Keyboard (portrait):</b> ← / → or A / D slide, ↑ / ↓ or W / S choose the rod.</li><li><b>Record:</b> tap ⏺ to record a clip with sound and share it.</li></ul>',
+  'g.ctrl':'<ul><li><b>Phone:</b> drag left / right to slide the rods, tap the table or press Kick to shoot.</li><li><b>Mouse:</b> move the mouse to slide the rods, click to kick.</li><li><b>Keyboard:</b> ← / → or A / D slide the rods, ↑ / ↓ or W / S choose the rod, Space kicks, P pauses.</li><li><b>Record:</b> tap ⏺ to record a clip with sound and share it.</li></ul>',
   'g.faq.h':'FAQ',
   'g.q1':'Is Lemon Foosball free?','g.a1':'Yes. It is completely free and runs in the browser — no download, no sign-up.',
   'g.q2':'Can I play against friends online?','g.a2':'Not at the moment. It is a solo practice game against the computer, with three difficulty levels.',
-  'g.q3':'Where is the leaderboard saved?','g.a3':'Only in this browser (localStorage), separately for Easy, Normal and Hard. Clearing site data resets it, and nothing is uploaded.',
-  'g.q4':'How do I score more?','g.a4':'Score more goals, win quickly (the seconds left count), and avoid conceding. Hard mode is tougher but ranks on its own board.',
+  'g.q3':'Where is the leaderboard saved?','g.a3':'Only in this browser (localStorage), separately for Easy, Normal and Hard, ranked by wins. Clearing site data resets it, and nothing is uploaded.',
+  'g.q4':'How do I win more matches?','g.a4':'Keep a rod in front of your own goal, wait for the ball to come close and kick at the right moment. Hard mode is tougher but ranks on its own board.',
   'g.more.h':'More games','g.more':'Browse all games →','g.coming':'More satisfying mini-games are on the way ✨',
 },
 zh:{
@@ -226,12 +224,12 @@ zh:{
   back:'← 返回',sound:'音效',lang:'语言','canvas.label':'桌上足球球场：拖动或移动鼠标移动球杆，轻点或按空格射门',
   'hud.me':'黄队','hud.ai':'电脑',ot:'加时',kick:'踢球','rod.back':'后杆','rod.front':'前杆',pause:'暂停',resume:'继续','menu.change':'换难度',
   'menu.name':'你的昵称','menu.ph':'输入昵称上榜','defname':'球友',
-  'menu.rules':'你是黄队。先进 5 球，或 2 分钟后领先获胜；平局进入 30 秒金球加时。进球越多、赢得越快，本局得分越高。',
+  'menu.rules':'你是黄队。先进 5 球，或 2 分钟后领先获胜；平局进入 30 秒金球加时。本局得分只在结算页显示。',
   'menu.help':'手指左右拖动（鼠标移动）摇杆 · 轻点 / 点击或按空格射门',
   'lv.easy':'简单','lv.easy.d':'新手友好','lv.normal':'普通','lv.normal.d':'有来有回','lv.hard':'困难','lv.hard.d':'反应很快',
   'menu.rank':'🏆 排行榜','hint.team':'你是黄队',go:'开球！',goal:'进球！',nice:'漂亮！',keepgoing:'再接再厉',paused:'已暂停',win:'你赢了！',lose:'再接再厉',draw:'平局',
-  'res.win':'你赢了！','res.lose':'再接再厉','res.draw':'平局','res.points':'{name} · 本局得分 <b>{s}</b>','res.rank':'本机榜（{lv}）第 {n} 名','res.again':'再来一局','res.board':'看排行榜',
-  'rank.local':'本机榜','rank.note':'只保存在这个浏览器里','rank.empty':'还没有记录，打一局试试','rank.me':'（我）','rank.won':'胜','rank.mine':'我的名次：第 {n} 名（{name}）','rank.none':'我的名次：暂无','rank.back':'返回',
+  'res.win':'你赢了！','res.lose':'再接再厉','res.draw':'平局','res.points':'{name} · 本局得分 <b>{s}</b>','res.rank':'本机榜（{lv}）第 {n} 名 · {w} 胜','res.rank0':'本机榜（{lv}）：{w} 胜','res.again':'再来一局','res.board':'看排行榜',
+  'rank.local':'本机榜','rank.note':'按胜场排 · 只保存在这个浏览器里','rank.rec':'{n} 场 · 平 {d} · 负 {l} · 净胜 {gd}','rank.wins':'胜','rank.empty':'还没有记录，打一局试试','rank.me':'（我）','rank.won':'胜','rank.mine':'我的名次：第 {n} 名（{name}）','rank.none':'我的名次：暂无','rank.back':'返回',
   more:'🏠 更多游戏',share:'📤 分享',
   'share.score':'我在「柠檬桌上足球」打了 {s} 分！单人打电脑的桌上足球 ⚽',
   'share.plain':'「柠檬桌上足球」——浏览器里免费玩的桌上足球，单人打电脑 ⚽',
@@ -239,14 +237,14 @@ zh:{
   'g.guide':'📖 玩法与常见问题','g.close':'✕ 关闭','g.about.h':'关于柠檬桌上足球',
   'g.about':'<p><b>柠檬桌上足球</b>是一款在浏览器里直接玩的免费桌上足球游戏。你操控黄队的球杆，对手是蓝队电脑——滑动球杆防守，踢球进攻。</p><p>可选简单、普通、困难三档（档位越高，电脑反应越快、射门越有力），输入昵称，冲击本机排行榜。没有联网对战，也不用注册。</p>',
   'g.how.h':'怎么玩',
-  'g.how':'<p>🥅 先进 <b>5 球</b>获胜，或 <b>2 分钟</b>后领先的一方获胜；平局进入 <b>30 秒金球加时</b>。</p><p>⚽ 球前面离球最近的那根杆会自动选中；想换杆，用「后杆 / 前杆」按钮或键盘。</p><p>🏆 本局得分 = 进球数 × 100，赢球再加 (200 + 剩余秒数)，每丢一球扣 10。三档难度各有各的榜。</p>',
+  'g.how':'<p>🥅 先进 <b>5 球</b>获胜，或 <b>2 分钟</b>后领先的一方获胜；平局进入 <b>30 秒金球加时</b>。</p><p>⚽ 球前面离球最近的那根杆会自动选中；想换杆，用「后杆 / 前杆」按钮或键盘。</p><p>🏆 排行榜按<b>胜场</b>排名（胜场相同比净胜球），三档难度各有各的榜。本局得分（进球数 × 100，赢球再加 200 + 剩余秒数，每丢一球扣 10）只在结算页显示，不会保存。</p>',
   'g.ctrl.h':'操作方式',
-  'g.ctrl':'<ul><li><b>手机（竖屏）：</b>手指左右拖动移动球杆，轻点球场或点「踢球」射门。</li><li><b>鼠标：</b>移动鼠标移动球杆，点击踢球。</li><li><b>键盘（宽屏）：</b>↑ / ↓ 或 W / S 移动球杆，← / → 或 A / D 选杆，空格踢球，P 暂停。</li><li><b>键盘（竖屏）：</b>← / → 或 A / D 移动，↑ / ↓ 或 W / S 选杆。</li><li><b>录像：</b>点 ⏺ 录下带音效的片段，可下载或分享。</li></ul>',
+  'g.ctrl':'<ul><li><b>手机：</b>手指左右拖动移动球杆，轻点球场或点「踢球」射门。</li><li><b>鼠标：</b>移动鼠标移动球杆，点击踢球。</li><li><b>键盘：</b>← / → 或 A / D 移动球杆，↑ / ↓ 或 W / S 选杆，空格踢球，P 暂停。</li><li><b>录像：</b>点 ⏺ 录下带音效的片段，可下载或分享。</li></ul>',
   'g.faq.h':'常见问题',
   'g.q1':'柠檬桌上足球要钱吗？','g.a1':'完全免费，在浏览器里直接玩，不用下载也不用注册。',
   'g.q2':'能和朋友联网对战吗？','g.a2':'暂时不能。这是单人对战电脑的练习游戏，有三档难度。',
-  'g.q3':'排行榜保存在哪里？','g.a3':'只保存在这个浏览器里（localStorage），简单、普通、困难分开记，清除网站数据后会重置，不会上传。',
-  'g.q4':'怎样拿更高分？','g.a4':'多进球、赢得快（剩余秒数算分）、少丢球。困难档更难，但有自己的榜。',
+  'g.q3':'排行榜保存在哪里？','g.a3':'只保存在这个浏览器里（localStorage），简单、普通、困难分开记，按胜场排名，清除网站数据后会重置，不会上传。',
+  'g.q4':'怎样多赢几局？','g.a4':'守住自己球门前，等球靠近再踢，把握出脚时机。困难档更难，但有自己的榜。',
   'g.more.h':'更多游戏','g.more':'查看全部游戏 →','g.coming':'更多解压小游戏正在制作中 ✨',
 },
 ja:{
@@ -256,12 +254,12 @@ ja:{
   back:'← 戻る',sound:'サウンド',lang:'言語','canvas.label':'卓上サッカーのフィールド：ドラッグまたはマウス移動でロッドを動かし、タップかスペースでキック',
   'hud.me':'黄チーム','hud.ai':'CPU',ot:'延長',kick:'キック','rod.back':'後ろのロッド','rod.front':'前のロッド',pause:'一時停止',resume:'再開','menu.change':'レベル変更',
   'menu.name':'ニックネーム','menu.ph':'ランキング用の名前を入力','defname':'プレイヤー',
-  'menu.rules':'あなたは黄チーム。先に5ゴール、または2分後にリードしていれば勝ち。同点なら30秒のゴールデンゴール延長。ゴールが多く、早く勝つほど得点アップ。',
+  'menu.rules':'あなたは黄チーム。先に5ゴール、または2分後にリードしていれば勝ち。同点なら30秒のゴールデンゴール延長。今回の得点は結果画面でだけ表示されます。',
   'menu.help':'ドラッグ（マウス移動）でロッドをスライド · タップ / クリック or スペースでキック',
   'lv.easy':'かんたん','lv.easy.d':'初心者向け','lv.normal':'ふつう','lv.normal.d':'一進一退','lv.hard':'むずかしい','lv.hard.d':'反応が速い',
   'menu.rank':'🏆 ランキング','hint.team':'あなたは黄チーム',go:'キックオフ！',goal:'ゴール！',nice:'ナイス！',keepgoing:'がんばれ',paused:'一時停止中',win:'勝ち！',lose:'もう少し',draw:'引き分け',
-  'res.win':'勝ち！','res.lose':'もう少し','res.draw':'引き分け','res.points':'{name} · 今回の得点 <b>{s}</b>','res.rank':'この端末の{lv}ランキング {n} 位','res.again':'もう一戦','res.board':'ランキング',
-  'rank.local':'この端末のランキング','rank.note':'このブラウザ内だけに保存','rank.empty':'まだ記録がありません。一戦どうぞ','rank.me':'（自分）','rank.won':'勝','rank.mine':'自分の順位：{n} 位（{name}）','rank.none':'自分の順位：まだなし','rank.back':'戻る',
+  'res.win':'勝ち！','res.lose':'もう少し','res.draw':'引き分け','res.points':'{name} · 今回の得点 <b>{s}</b>','res.rank':'この端末の{lv}ランキング {n} 位 · {w} 勝','res.rank0':'この端末の{lv}ランキング：{w} 勝','res.again':'もう一戦','res.board':'ランキング',
+  'rank.local':'この端末のランキング','rank.note':'勝ち数順 · このブラウザ内だけに保存','rank.rec':'{n} 戦 · 分 {d} · 負 {l} · 得失点 {gd}','rank.wins':'勝','rank.empty':'まだ記録がありません。一戦どうぞ','rank.me':'（自分）','rank.won':'勝','rank.mine':'自分の順位：{n} 位（{name}）','rank.none':'自分の順位：まだなし','rank.back':'戻る',
   more:'🏠 他のゲーム',share:'📤 シェア',
   'share.score':'「レモン卓上サッカー」で {s} 点！コンピューターと卓上サッカー ⚽',
   'share.plain':'ブラウザで遊べる無料の卓上サッカー「レモン卓上サッカー」⚽',
@@ -269,14 +267,14 @@ ja:{
   'g.guide':'📖 遊び方とよくある質問','g.close':'✕ 閉じる','g.about.h':'レモン卓上サッカーについて',
   'g.about':'<p><b>レモン卓上サッカー</b>は、ブラウザですぐ遊べる無料の卓上サッカー（テーブルサッカー）です。黄色いロッドを操作して、青いコンピューターと対戦。ロッドをスライドして守り、キックで攻めます。</p><p>かんたん・ふつう・むずかしいの3レベル（高いほどコンピューターの反応が速く、シュートも強力）。ニックネームを入れて、この端末のランキング入りを目指そう。オンライン対戦はなく、登録も不要です。</p>',
   'g.how.h':'遊び方',
-  'g.how':'<p>🥅 先に <b>5ゴール</b>、または <b>2分後</b>にリードしている方が勝ち。同点なら <b>30秒のゴールデンゴール</b>延長。</p><p>⚽ ボールの手前にある一番近いロッドが自動で選ばれます。切り替えは「前 / 後ろのロッド」ボタンかキーで。</p><p>🏆 得点 = ゴール数 × 100、勝てば (200 + 残り秒数) を加算、失点ごとに −10。レベルごとに別ランキングです。</p>',
+  'g.how':'<p>🥅 先に <b>5ゴール</b>、または <b>2分後</b>にリードしている方が勝ち。同点なら <b>30秒のゴールデンゴール</b>延長。</p><p>⚽ ボールの手前にある一番近いロッドが自動で選ばれます。切り替えは「前 / 後ろのロッド」ボタンかキーで。</p><p>🏆 ランキングは<b>勝ち数</b>順（同じなら得失点差）で、レベルごとに別です。今回の得点（ゴール数 × 100、勝てば 200 + 残り秒数を加算、失点ごとに −10）は結果画面でだけ表示され、保存されません。</p>',
   'g.ctrl.h':'操作方法',
-  'g.ctrl':'<ul><li><b>スマホ（縦）：</b>指を左右にドラッグしてロッドを動かし、フィールドをタップかキックボタンでシュート。</li><li><b>マウス：</b>マウスを動かしてロッドをスライド、クリックでキック。</li><li><b>キーボード（横長画面）：</b>↑ / ↓ または W / S でスライド、← / → または A / D でロッド選択、スペースでキック、P で一時停止。</li><li><b>キーボード（縦）：</b>← / → または A / D でスライド、↑ / ↓ または W / S でロッド選択。</li><li><b>録画：</b>⏺ で音つきの動画を録ってシェアできます。</li></ul>',
+  'g.ctrl':'<ul><li><b>スマホ：</b>指を左右にドラッグしてロッドを動かし、フィールドをタップかキックボタンでシュート。</li><li><b>マウス：</b>マウスを動かしてロッドをスライド、クリックでキック。</li><li><b>キーボード：</b>← / → または A / D でロッドをスライド、↑ / ↓ または W / S でロッド選択、スペースでキック、P で一時停止。</li><li><b>録画：</b>⏺ で音つきの動画を録ってシェアできます。</li></ul>',
   'g.faq.h':'よくある質問',
   'g.q1':'レモン卓上サッカーは無料ですか？','g.a1':'はい、完全無料です。ブラウザでそのまま遊べて、ダウンロードも登録も不要です。',
   'g.q2':'友だちとオンライン対戦できますか？','g.a2':'今のところできません。コンピューター相手にひとりで練習するゲームで、3つのレベルがあります。',
-  'g.q3':'ランキングはどこに保存されますか？','g.a3':'このブラウザ内（localStorage）だけです。レベルごとに別々に記録され、サイトデータを消去するとリセット。サーバーには送信しません。',
-  'g.q4':'高得点のコツは？','g.a4':'ゴールを多く決め、早く勝ち（残り秒数も加点）、失点を減らすこと。むずかしいは手強いですが、専用のランキングがあります。',
+  'g.q3':'ランキングはどこに保存されますか？','g.a3':'このブラウザ内（localStorage）だけです。レベルごとに別々に、勝ち数順で記録され、サイトデータを消去するとリセット。サーバーには送信しません。',
+  'g.q4':'勝つコツは？','g.a4':'自分のゴール前を守り、ボールが近づいたところでキック。タイミングが大事です。むずかしいは手強いですが、専用のランキングがあります。',
   'g.more.h':'他のゲーム','g.more':'すべてのゲームを見る →','g.coming':'スッキリ系ミニゲームを制作中 ✨',
 }};
 function t(k,v){let s=TX[LANG][k];if(s===undefined)s=TX.en[k];if(s===undefined)s=k;

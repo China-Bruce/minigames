@@ -10,9 +10,9 @@
   const FW = 1000, FH = 560, GOAL = 172, BR = 11, PR = 15, MARGIN = 46;
   // 画面是竖的：物理仍用横向坐标（x = 两个球门之间，0 = 黄队 / 主机自己的球门），画的时候转 90°：
   //   自己的球门在下、对方在上；杆在画面里是横的。对手（镜像）再转 180°，看到的也是自己的球门在下
-  let LAND = false; // 宽屏（电脑 / 横屏手机）：球场横着画，不旋转
-  const dimW = () => (LAND ? FW + MARGIN * 2 : FH + MARGIN * 2), dimH = () => (LAND ? FH + MARGIN * 2 : FW + MARGIN * 2);
-  function rot(c, s, mir) { if (LAND) { c.setTransform(s, 0, 0, s, MARGIN * s, MARGIN * s); return; } if (mir) c.setTransform(0, s, -s, 0, (FH + MARGIN) * s, MARGIN * s); else c.setTransform(0, -s, s, 0, MARGIN * s, (FW + MARGIN) * s); }
+  // 只做竖版：球场永远竖着画（电脑和手机一样），横向 = 屏幕左右
+  const dimW = () => FH + MARGIN * 2, dimH = () => FW + MARGIN * 2;
+  function rot(c, s, mir) { if (mir) c.setTransform(0, s, -s, 0, (FH + MARGIN) * s, MARGIN * s); else c.setTransform(0, -s, s, 0, MARGIN * s, (FW + MARGIN) * s); }
   const DEF_RULES = { goals: 5, timeSec: 120, otSec: 30 };
   // 8 根摇杆（从左球门到右球门）：[x 比例, 队, 人数, 间距]；队 0 守左门、往右攻，队 1 反之
   const ROD_DEF = [[0.06, 0, 1, 0], [0.18, 0, 2, 236], [0.30, 1, 3, 172], [0.42, 0, 5, 104], [0.58, 1, 5, 104], [0.70, 0, 3, 172], [0.82, 1, 2, 236], [0.94, 1, 1, 0]];
@@ -190,7 +190,7 @@
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   let pitchCache = null;
   function pitch(scale) {
-    if (pitchCache && pitchCache.s === scale && pitchCache.l === LAND) return pitchCache.cv;
+    if (pitchCache && pitchCache.s === scale) return pitchCache.cv;
     const W = FW + MARGIN * 2, Hh = FH + MARGIN * 2, cv = document.createElement('canvas'); cv.width = Math.round(dimW() * scale); cv.height = Math.round(dimH() * scale);
     // 场地上下 / 左右都对称：镜像视角（转 180°）也用同一张底图
     const c = cv.getContext('2d'); rot(c, scale, false); c.translate(-MARGIN, -MARGIN);
@@ -217,7 +217,7 @@
     c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 4; rr(c, -1, -1, FW + 2, FH + 2, 11); c.stroke();
     c.setTransform(scale, 0, 0, scale, 0, 0);
     c.font = '700 12px system-ui, sans-serif'; c.fillStyle = 'rgba(255,255,255,.5)'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('LEMON · FOOSBALL', MARGIN - 6, MARGIN / 2);
-    pitchCache = { s: scale, l: LAND, cv };
+    pitchCache = { s: scale, cv };
     return cv;
   }
   function draw(cv, g, view) {
@@ -303,9 +303,9 @@
   const running = () => !!(G && G.g.ph !== 'over' && $('stage').contains(G.cv));
   function bindInput(cv, g) {
     const inp = g.input[0], keys = {}, ac_ = new AbortController(), sg = { signal: ac_.signal };
-    const toY = e => { const r = cv.getBoundingClientRect(); const y = LAND ? ((e.clientY - r.top) / r.height) * dimH() - MARGIN : ((e.clientX - r.left) / r.width) * dimW() - MARGIN; return clamp(y, 0, FH); };
+    const toY = e => { const r = cv.getBoundingClientRect(); const y = ((e.clientX - r.left) / r.width) * dimW() - MARGIN; return clamp(y, 0, FH); };
     let downAt = 0, downPos = 0, moved = false, touchBase = null;
-    const pos = e => (LAND ? e.clientY : e.clientX);
+    const pos = e => e.clientX;
     cv.addEventListener('pointerdown', e => {
       ac(); try { cv.focus({ preventScroll: true }); } catch (x) {}
       downAt = performance.now(); downPos = pos(e); moved = false;
@@ -314,7 +314,7 @@
     }, sg);
     cv.addEventListener('pointermove', e => {
       if (Math.abs(pos(e) - downPos) > 8) moved = true;
-      if (e.pointerType === 'touch') { if (touchBase) { const r = cv.getBoundingClientRect(); inp.y = clamp(touchBase.in0 + (pos(e) - touchBase.p0) / (LAND ? r.height : r.width) * (LAND ? dimH() : dimW()) * 1.25, 0, FH); } }
+      if (e.pointerType === 'touch') { if (touchBase) { const r = cv.getBoundingClientRect(); inp.y = clamp(touchBase.in0 + (pos(e) - touchBase.p0) / r.width * dimW() * 1.25, 0, FH); } }
       else inp.y = toY(e);
     }, sg);
     cv.addEventListener('pointercancel', () => { touchBase = null; }, sg);
@@ -326,17 +326,17 @@
       const k = norm(e.key);
       if (k === ' ' || k === 'Enter') { if (tg === 'BUTTON') return; e.preventDefault(); if (!e.repeat) kick(); return; }
       if (k === 'p' || k === 'Escape') { e.preventDefault(); if (!e.repeat) togglePause(); return; }
-      const moveKeys = LAND ? /^(ArrowUp|ArrowDown|w|s)$/ : /^(ArrowLeft|ArrowRight|a|d)$/;
-      const pickKeys = LAND ? /^(ArrowLeft|ArrowRight|a|d)$/ : /^(ArrowUp|ArrowDown|w|s)$/;
+      const moveKeys = /^(ArrowLeft|ArrowRight|a|d)$/;
+      const pickKeys = /^(ArrowUp|ArrowDown|w|s)$/;
       if (moveKeys.test(k)) { e.preventDefault(); keys[k] = true; return; }
-      if (pickKeys.test(k)) { e.preventDefault(); if (!e.repeat) selectRod(LAND ? (k === 'd' || k === 'ArrowRight') : (k === 'w' || k === 'ArrowUp')); }
+      if (pickKeys.test(k)) { e.preventDefault(); if (!e.repeat) selectRod(k === 'w' || k === 'ArrowUp'); }
     };
     const ku = e => { delete keys[norm(e.key)]; };
     const blur = () => { Object.keys(keys).forEach(k => delete keys[k]); touchBase = null; };
     window.addEventListener('blur', blur, sg); window.addEventListener('keydown', kd, sg); window.addEventListener('keyup', ku, sg);
     return {
       tick(dt) {
-        const plus = LAND ? (keys.s || keys.ArrowDown) : (keys.d || keys.ArrowRight), minus = LAND ? (keys.w || keys.ArrowUp) : (keys.a || keys.ArrowLeft);
+        const plus = keys.d || keys.ArrowRight, minus = keys.a || keys.ArrowLeft;
         const lr = (plus ? 1 : 0) - (minus ? 1 : 0); if (lr) inp.y = clamp(inp.y + lr * 700 * dt, 0, FH);
       },
       off() { ac_.abort(); },
@@ -358,15 +358,19 @@
   const defName = () => tr('defname');
   function load() {
     try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (p) { if (typeof p.sound === 'boolean') sound = p.sound; if (LEVELS[p.level]) lastLevel = p.level; if (typeof p.name === 'string') playerName = cleanName(p.name); } } catch (e) {}
-    try { const b = JSON.parse(localStorage.getItem(LB_KEY) || 'null'); if (b && typeof b === 'object') LV.forEach(l => { if (Array.isArray(b[l])) localBoard[l] = b[l].filter(r => r && isFinite(r.score)).slice(0, 20); }); } catch (e) {}
+    try { const b = JSON.parse(localStorage.getItem(LB_KEY) || 'null'); if (b && typeof b === 'object') LV.forEach(l => { if (Array.isArray(b[l])) localBoard[l] = b[l].filter(r => r && typeof r.name === 'string' && isFinite(r.w) && isFinite(r.n)).sort(boardSort).slice(0, 20); }); } catch (e) {}
   }
   const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ level: lastLevel, sound, name: playerName })); } catch (e) {} };
-  function addLocal(level, rec) {
-    const list = (localBoard[level] || []).concat([rec]);
-    list.sort((a, b) => b.score - a.score || a.at - b.at);
-    localBoard[level] = list.slice(0, 20);
-    try { localStorage.setItem(LB_KEY, JSON.stringify(localBoard)); } catch (e) {}
-    const i = localBoard[level].indexOf(rec); return i < 0 ? 0 : i + 1;
+  // 排行榜：按「胜场」排（同胜场比净胜球，再比场次少的在前）。只存胜 / 平 / 负和净胜球，不存任何得分。
+  const boardSort = (x, y) => y.w - x.w || y.gd - x.gd || x.n - y.n || x.at - y.at;
+  function addLocal(level, name, me, ai) {
+    const list = localBoard[level] || (localBoard[level] = []);
+    let e = list.find(r => r.name === name);
+    if (!e) { e = { name, w: 0, d: 0, l: 0, n: 0, gd: 0, at: Date.now() }; list.push(e); }
+    e.n++; e.gd += me - ai; if (me > ai) e.w++; else if (me < ai) e.l++; else e.d++; e.at = Date.now();
+    list.sort(boardSort); localBoard[level] = list.slice(0, 20);
+    try { localStorage.setItem(LB_KEY, JSON.stringify(localBoard)); } catch (x) {}
+    return localBoard[level].indexOf(e) + 1;   // 被挤出前 20 名时为 0
   }
   const calcScore = (me, ai, won, secLeft) => me * 100 + (won ? 200 + Math.floor(Math.max(0, secLeft)) : 0) - ai * 10;
 
@@ -383,7 +387,6 @@
   function markLast() { document.querySelectorAll('#menu [data-level]').forEach(b => b.classList.toggle('last', b.dataset.level === lastLevel)); }
   function sizeCanvas() {
     const w = $('fieldWrap'), r = w.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
-    LAND = r.width / r.height > 1.05;
     const ratio = dimW() / dimH(), cw = Math.floor(Math.min(r.width - 4, (r.height - 4) * ratio)), ch = Math.floor(cw / ratio);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
@@ -437,8 +440,8 @@
     const me = g.score[0], ai = g.score[1], won = me > ai;
     const score = calcScore(me, ai, won, won ? g.time : 0);
     const name = playerName || defName();
-    const pos = addLocal(level, { name, score, goals: me + ':' + ai, won, at: Date.now() });
-    lastRes = { level, me, ai, won, score, name, pos, kind: won ? 'win' : me < ai ? 'lose' : 'draw' };
+    const pos = addLocal(level, name, me, ai);
+    lastRes = { level, me, ai, won, score, name, pos, w: ((localBoard[level] || []).find(r => r.name === name) || {}).w || 0, kind: won ? 'win' : me < ai ? 'lose' : 'draw' };
     if (won) cheer();
     G.controls.off(); const keep = G; clearTimeout(resultTimer);
     resultTimer = setTimeout(() => { if (G === keep) { renderResult(); show('result'); } }, 1100);
@@ -446,14 +449,14 @@
   function renderResult() {
     const r = lastRes; if (!r) return;
     $('resT').textContent = tr('res.' + r.kind) + '  ' + r.me + ' : ' + r.ai;
-    $('resTxt').innerHTML = tr('res.points', { name: esc(r.name), s: r.score }) + '<br>' + tr('res.rank', { n: r.pos, lv: tr('lv.' + r.level) });
+    $('resTxt').innerHTML = tr('res.points', { name: esc(r.name), s: r.score }) + '<br>' + tr(r.pos ? 'res.rank' : 'res.rank0', { n: r.pos, w: r.w, lv: tr('lv.' + r.level) });
     $('resTxt').dataset.done = '1';
   }
   function renderBoard() {
     const level = boardLevel, rows = localBoard[level] || [];
     document.querySelectorAll('#board [data-lv]').forEach(b => b.classList.toggle('on', b.dataset.lv === level));
     const meIdx = rows.findIndex(r => r.name === playerName);
-    $('board-list').innerHTML = rows.length ? rows.map((r, i) => '<li' + (i === meIdx ? ' class="me"' : '') + '><span>' + (i + 1) + '</span><em>' + esc(r.name) + (i === meIdx ? ' ' + tr('rank.me') : '') + '<small>' + esc(r.goals) + (r.won ? ' ' + tr('rank.won') : '') + '</small></em><b>' + r.score + '</b></li>').join('') : '<li class="muted">' + tr('rank.empty') + '</li>';
+    $('board-list').innerHTML = rows.length ? rows.map((r, i) => '<li' + (i === meIdx ? ' class="me"' : '') + '><span>' + (i + 1) + '</span><em>' + esc(r.name) + (i === meIdx ? ' ' + tr('rank.me') : '') + '<small>' + tr('rank.rec', { n: r.n, d: r.d, l: r.l, gd: (r.gd > 0 ? '+' : '') + r.gd }) + '</small></em><b>' + r.w + '<i>' + tr('rank.wins') + '</i></b></li>').join('') : '<li class="muted">' + tr('rank.empty') + '</li>';
     $('board-mine').textContent = meIdx >= 0 ? tr('rank.mine', { n: meIdx + 1, name: playerName || defName() }) : tr('rank.none');
   }
   function openBoard(level) { boardLevel = level || lastLevel; renderBoard(); show('board'); }
@@ -493,7 +496,7 @@
     },
   }) : { ok: false, start() {}, stop() {}, get: () => ({}) };
   if (rec.ok && $('recBar')) $('sbtns').insertBefore($('recBar'), $('sbtns').firstChild);   // 录像按钮放进右上角那一排，不挡球场
-  window.__lf = { start, rec, get G() { return G; }, get lastRes() { return lastRes; }, calcScore, board: () => localBoard, LAND: () => LAND, finishNow: (me, ai, t) => { if (!G) return; G.g.score = [me, ai]; G.g.time = t == null ? 30 : t; G.g.ph = 'over'; } };
+  window.__lf = { start, rec, get G() { return G; }, get lastRes() { return lastRes; }, calcScore, board: () => localBoard, finishNow: (me, ai, t) => { if (!G) return; G.g.score = [me, ai]; G.g.time = t == null ? 30 : t; G.g.ph = 'over'; } };
 
   load(); syncSnd(); if (!sound && master) master.gain.value = 0;
   show('menu'); sizeCanvas(); requestAnimationFrame(sizeCanvas);
