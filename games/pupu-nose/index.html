@@ -573,7 +573,7 @@ function rebuildSoftMask(p){
 
 /* ---------- 开始关卡 ---------- */
 function startLevel(lv){
-  G.level=lv;G.nose=NOSES[(lv-1)%NOSES.length];
+  G.level=lv;G.nose=NOSES[(lv-1)%NOSES.length];ensurePrep(G.nose);
   buildNose(G.nose);
   G.spots=genSpots(lv);G.micro=[];G.patches=[];G.particles=[];G.popups=[];G.sticks=[];G.confetti=[];
   G.combo=0;G.redness=0;G.peakRed=0;G.shine=0;G.shineT=0;G.mask=0;G.maskAlpha=1;G.levelScore=0;G.doneT=0;
@@ -1153,6 +1153,7 @@ function updateHud(){
 function star(x,y,r,c){
   ctx.save();ctx.fillStyle=c;ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.38:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.restore();
 }
+function ensurePrep(n){if(n&&n.img&&!n.prepped){prepNose(n);n.prepped=true}}
 function prepNose(n){
   const im=n.img;if(!im)return;
   const c=document.createElement('canvas');c.width=720;c.height=960;const x=c.getContext('2d');
@@ -1166,7 +1167,14 @@ function prepNose(n){
   // 低分辨率(=模糊)版本：整体铺底 + 上下镜像延伸
   const bc=document.createElement('canvas');bc.width=36;bc.height=48;const bx=bc.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(im,0,0,36,48);
   n.blurC=bc;
+  // 电脑大画布：画布比鼻子图宽，照片左右/上边缘会露出硬边 → 另做一张边缘渐隐的版本，淡入背后的模糊底图
+  const w=document.createElement('canvas');w.width=720;w.height=960;const wx=w.getContext('2d');wx.drawImage(c,0,0);
+  wx.globalCompositeOperation='destination-in';
+  let gr=wx.createLinearGradient(0,0,720,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.16,'#000');gr.addColorStop(.84,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');wx.fillStyle=gr;wx.fillRect(0,0,720,960);
+  gr=wx.createLinearGradient(0,0,0,960);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.1,'#000');gr.addColorStop(1,'#000');wx.fillStyle=gr;wx.fillRect(0,0,720,960);
+  n.fxWide=w;
 }
+const isWide=()=>CW>360*S*1.04;
 function drawStageBg(){
   const n=G.nose;
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
@@ -1175,14 +1183,16 @@ function drawStageBg(){
     const z=Z||1,px=panX||0,py=panY||0;
     const top=OY+py+IMGY*S*z,iw=360*S*z,ih=480*S*z,l=OX+px;
     const sc=Math.max(CW/iw,CH/ih)*1.0;ctx.drawImage(n.blurC,CW/2-iw*sc/2,CH/2-ih*sc/2,iw*sc,ih*sc);
-    ctx.save();ctx.translate(0,top);ctx.scale(1,-1);ctx.drawImage(n.blurC,l-8,0,iw+16,ih);ctx.restore();
-    ctx.save();ctx.translate(0,top+ih);ctx.scale(1,-1);ctx.drawImage(n.blurC,l-8,-ih,iw+16,ih);ctx.restore();
-    ctx.drawImage(n.blurC,l,top,iw,ih);
+    if(!(isWide()&&n.fxWide)){
+      ctx.save();ctx.translate(0,top);ctx.scale(1,-1);ctx.drawImage(n.blurC,l-8,0,iw+16,ih);ctx.restore();
+      ctx.save();ctx.translate(0,top+ih);ctx.scale(1,-1);ctx.drawImage(n.blurC,l-8,-ih,iw+16,ih);ctx.restore();
+      ctx.drawImage(n.blurC,l,top,iw,ih);
+    }
   }
   ctx.restore();
 }
 function drawNose(){
-  const fx=G.nose.fx;
+  const fx=(isWide()&&G.nose.fxWide)||G.nose.fx;
   if(fx)ctx.drawImage(fx,0,IMGY,DW,480);
   ctx.save();ctx.globalCompositeOperation='multiply';
   for(const q of G.patches){
@@ -1525,7 +1535,8 @@ window.__bh.start=lv=>{G.score=0;startLevel(lv)};window.__bh.setZoom=setZoom;win
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error(src));im.src=src})}
 async function boot(){
   resize();
-  try{const imgs=await Promise.all(NOSES.map(n=>loadImg(n.src)));NOSES.forEach((n,i)=>{n.img=imgs[i];prepNose(n)})}
+  // 只预处理第 1 关的鼻子，其余到 startLevel 时再处理（首屏少几百毫秒主线程占用）
+  try{const imgs=await Promise.all(NOSES.map(n=>loadImg(n.src)));NOSES.forEach((n,i)=>{n.img=imgs[i]});ensurePrep(NOSES[0])}
   catch(e){console.error('nose image load failed',e)}
   try{setFingerImg(await loadImg('assets/finger.png'))}catch(e){console.warn('finger sprite load failed, using fallback drawing',e)}
   buildNose(NOSES[0]);G.spots=genSpots(2).slice(0,10);G.nose=NOSES[0];
