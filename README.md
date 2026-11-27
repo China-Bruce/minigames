@@ -18,6 +18,7 @@
   site.js  ad.js  more.js  rank.js  net.js
   games/
     pupu-nose/         # 噗噗鼻（挤黑头）
+    lemon-foosball/    # 柠檬桌上足球（单人打电脑，本机榜；源自 xhs-minitool-foosball，已去掉小红书依赖）
     pluck-pluck/       # 拔拔鼻毛（拔鼻毛；逻辑在 game.js，art 用 scripts/make-pluck-art.js 生成）
   functions/api/       # Pages Functions（只有 /api/* 会触发 Functions，静态文件不计调用次数）
     views.js           # GET 浏览量表 / POST 计一次（同 IP 同游戏每天 1 次，每 IP 每分钟 ≤30 次）

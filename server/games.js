@@ -7,6 +7,7 @@
  */
 export const GAMES = {
   'pupu-nose': { title: '噗噗鼻', rank: true, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'lemon-foosball': { title: '柠檬桌上足球', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'pluck-pluck': { title: '拔拔鼻毛', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
 };
 

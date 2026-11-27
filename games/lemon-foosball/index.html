@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ed">
+<title>Lemon Foosball · Table Football vs the Computer | Turn Off Brain</title>
+<meta name="description" content="Lemon Foosball: free table football in your browser.">
+<!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量 / 多语言）+ 录像模块 -->
+<script src="../../config.js"></script>
+<script src="../../site.js"></script>
+<script src="../../rec.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#26352d;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#343e35;touch-action:manipulation;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 40%,#3b5143,#17211b)}
+#stage{position:relative;height:100vh;height:100dvh;width:min(100vw,520px);margin:0 auto;overflow:hidden;background:#f7f4ed;box-shadow:0 0 50px #0009;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#top{flex:none;padding:max(8px,env(safe-area-inset-top)) 10px 6px}
+#row1{display:flex;align-items:center;gap:6px;position:relative;z-index:6;min-width:0}
+#row1 .sp{flex:1}
+.gback a{display:inline-block;font-size:13px;font-weight:900;color:#3d5340;text-decoration:none;background:#fffdf8;border:2px solid #e5dfd2;border-radius:999px;padding:4px 11px;line-height:1.3;white-space:nowrap}
+#sbtns{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.mini{width:36px;height:36px;border-radius:50%;border:2px solid #e5dfd2;background:#fffdf8;font-size:17px;padding:0;cursor:pointer;line-height:1}
+.mini.off{opacity:.45}
+.langbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:36px;padding:0 10px;border-radius:18px;border:2px solid #aec799;background:#fffdf8;font-size:13px;font-weight:900;color:#3d5340;font-family:inherit;white-space:nowrap;cursor:pointer}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.football-score{display:flex;justify-content:space-between;align-items:center;background:#26352d;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;margin-top:8px}
+.football-score b{font-size:22px}
+#fieldWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px}
+#football-canvas{display:block;border-radius:12px;touch-action:none;outline:none;background:#9c6a3f}
+#bottom{flex:none;padding:6px 10px max(10px,env(safe-area-inset-bottom))}
+.ctl{display:flex;gap:6px;margin-top:6px}
+.ctl:first-child{margin-top:0}
+.ctl button{flex:1;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1px solid #e5dfd2;background:#fffdf8;color:#52654d;border-radius:12px;padding:10px 6px;touch-action:manipulation;min-width:0}
+.ctl button:active{opacity:.75}
+#kick{background:#617c61;color:#fff;border:0;flex:1.4}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#fffdf8ee,#eef0e2f2);z-index:5;overflow-y:auto}
+.ov.show{display:flex}
+#top .football-score{position:relative;z-index:1}
+h1{margin:0;font-size:40px;letter-spacing:2px;color:#3d5340;line-height:1.15;text-shadow:0 3px 0 #fff,0 6px 0 #f5c51855}
+.sub{margin:8px 0 12px;font-weight:700;font-size:15px;color:#6a7a64}
+.football-name{display:flex;align-items:center;gap:8px;margin:6px 4px;font-size:13px;color:#52654d;width:min(100%,360px)}
+.football-name input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border:1px solid #e5dfd2;border-radius:12px;background:#fff;color:#343e35;user-select:text;-webkit-user-select:text}
+.football-name input:focus{outline:2px solid #aec799}
+.rules{max-width:360px;font-size:13px;line-height:1.6;color:#6a6a5f;margin:6px 0}
+.football-levels{display:flex;gap:8px;width:min(100%,360px);margin:8px 0}
+.football-levels button{flex:1;font:inherit;font-weight:900;font-size:17px;padding:14px 4px;background:#617c61;color:#fff;border:0;border-radius:14px;cursor:pointer;box-shadow:0 4px 0 #46604a}
+.football-levels button.last{box-shadow:0 0 0 3px #cfe0bf,0 4px 0 #46604a}
+.football-levels button:active{transform:translateY(3px);box-shadow:0 1px 0 #46604a}
+.football-levels small{display:block;margin-top:5px;font-size:12px;font-weight:600;color:#fff}
+.pbtn{font:inherit;font-size:14px;font-weight:800;color:#52654d;background:#fffdf8;border:2px solid #cfe0bf;border-radius:999px;padding:8px 18px;cursor:pointer}
+.glink{margin-top:10px;font:inherit;font-size:13px;font-weight:800;color:#52654d;background:transparent;border:0;text-decoration:underline;cursor:pointer}
+#resT{font-size:30px;font-weight:900;color:#3d5340;margin-bottom:6px}
+.res{font-size:15px;line-height:1.8;font-weight:700;margin-bottom:14px}
+.btn{border:none;font-family:inherit;font-weight:900;font-size:19px;padding:12px 34px;border-radius:30px;color:#fff;background:#617c61;box-shadow:0 5px 0 #46604a;cursor:pointer;margin:5px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #46604a}
+.btn.alt{background:#e9eddf;color:#52654d;box-shadow:0 5px 0 #c8d1b8;font-size:16px;padding:10px 22px}
+.reslinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.reslinks a,.reslinks button{font:inherit;font-size:13px;font-weight:800;color:#52654d;text-decoration:none;background:#fffdf8;border:2px solid #cfe0bf;border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.3}
+.reslinks .more-next{border-color:#f5c518;background:#fff9dc}
+#adSlot{width:100%;flex:none}
+html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
+@media (max-height:599px){html.ads-on #adSlot{display:none}}
+.football-tabs{display:flex;gap:6px;margin:8px 0;width:min(100%,380px)}
+.football-tabs button{flex:1;font:inherit;font-weight:800;padding:9px 4px;border:1px solid #e5dfd2;background:#fffdf8;color:#52654d;border-radius:12px;cursor:pointer}
+.football-tabs button.on{background:#617c61;color:#fff;border-color:#617c61}
+.football-tag{font-size:12px;color:#8a967c;margin:2px 0}.football-tag b{color:#617c61}
+.football-board{list-style:none;margin:0;padding:0;width:min(100%,380px);max-height:44vh;overflow-y:auto;background:#fffdf8;border-radius:14px;border:1px solid #e8e2d6}
+.football-board li{display:flex;align-items:center;padding:9px 10px;border-bottom:1px solid #f0ebe0;text-align:left}
+.football-board li span{width:30px;color:#a4a091;font-weight:700}
+.football-board li em{flex:1;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.football-board li em small{margin-left:6px;color:#736f60;font-size:11px}
+.football-board li b{color:#c98a1b}
+.football-board li.me{background:#fbf3d9}
+.football-board li.muted{justify-content:center;color:#a4a091}
+.football-mine{font-size:13px;color:#52654d;margin:8px 0}
+/* 玩法说明 / FAQ（电脑：游戏区下方；手机：全屏面板） */
+#guide{display:none}
+.side{color:#343e35;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.side *{user-select:text;-webkit-user-select:text}
+.side .card{background:#fffdf8;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 16px #0003;font-size:14px;line-height:1.6}
+.side h2{margin:0 0 6px;font-size:17px;color:#3d5340}
+.side p{margin:6px 0}.side ul{margin:4px 0;padding-left:18px}.side li{margin:3px 0}
+.side b{color:#3d5340}
+.side details{border-top:1px solid #ece6d8;padding:7px 0}.side details:first-of-type{border-top:0}
+.side summary{cursor:pointer;font-weight:800}
+.side a{color:#3d5340;font-weight:800}
+.side .coming{color:#6d6a5a;font-size:13px}
+.gclose{display:none}
+html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:#f1efe4;padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain;touch-action:pan-y}
+html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid #aec799;border-radius:999px;padding:6px 14px;color:#3d5340;cursor:pointer;z-index:1}
+@media (hover:hover){
+  #football-canvas{cursor:crosshair}
+  .mini:hover,.langbtn:hover,.gback a:hover,.reslinks a:hover,.reslinks button:hover,.ctl button:hover,.pbtn:hover{background:#fff;border-color:#aec799}
+  .football-levels button:hover,.btn:hover{filter:brightness(1.08)}
+}
+/* 录像按钮：放在右上角那一排（rec.js 把它移进 #sbtns），样式在共享 rec.js */
+#recBar{position:static}
+/* 电脑（≥1024px 横屏）：画布居中放大、两侧不放文字；说明 / FAQ 在游戏区下方 */
+@media (min-width:1024px) and (min-height:560px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto;touch-action:auto}
+  #stage{width:min(100vw,calc(100dvh * 1.25),1300px);height:100dvh;margin:0 auto}
+  #top{padding-left:16px;padding-right:16px}
+  .football-score{max-width:760px;margin-left:auto;margin-right:auto}
+  #bottom{max-width:760px;margin:0 auto;width:100%}
+  #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
+  #guide .card{width:100%}
+}
+#stage:has(#result.show) #bottom{visibility:hidden}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top">
+    <div id="row1">
+      <header class="gback" id="gback" hidden><a href="../../" id="btnBack" data-t="back">← Back</a></header>
+      <div class="sp"></div>
+      <div id="sbtns"><label class="langbtn" data-tt="lang" title="Language"><span aria-hidden="true">🌐</span><span id="langLbl">English</span><span aria-hidden="true">▾</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="mini" id="btnSnd" data-tt="sound" title="Sound">🔊</button></div>
+    </div>
+    <div class="football-score"><span><span data-t="hud.me">Yellow</span> <b id="score-me">0</b></span><span id="football-time">2:00</span><span><b id="score-ai">0</b> <span id="aiLbl">CPU</span></span></div>
+  </div>
+  <div id="fieldWrap"><canvas id="football-canvas" tabindex="0" data-i18n-attr="aria-label:canvas.label" aria-label="Foosball table"></canvas></div>
+  <div id="bottom">
+    <div class="ctl"><button id="rod-back" data-t="rod.back">Rear rod</button><button id="kick" data-t="kick">Kick</button><button id="rod-front" data-t="rod.front">Front rod</button></div>
+    <div class="ctl"><button id="football-pause" data-t="pause">Pause</button><button id="football-menu" data-t="menu.change">Change level</button></div>
+  </div>
+
+  <div class="ov show" id="menu">
+    <h1 data-t="name">Lemon Foosball</h1>
+    <div class="sub" data-t="sub">Table football vs the computer</div>
+    <label class="football-name"><span data-t="menu.name">Your nickname</span><input id="football-name" type="text" maxlength="12" autocomplete="off" placeholder="Enter a name for the board" data-i18n-attr="placeholder:menu.ph"></label>
+    <div class="rules" data-t="menu.rules">Rules</div>
+    <div class="football-levels">
+      <button data-level="easy"><span data-t="lv.easy">Easy</span><small data-t="lv.easy.d">Beginner friendly</small></button>
+      <button data-level="normal"><span data-t="lv.normal">Normal</span><small data-t="lv.normal.d">Back and forth</small></button>
+      <button data-level="hard"><span data-t="lv.hard">Hard</span><small data-t="lv.hard.d">Quick reflexes</small></button>
+    </div>
+    <button class="pbtn" id="football-rank" data-t="menu.rank">🏆 Leaderboard</button>
+    <div class="rules" data-t="menu.help">Help</div>
+    <button type="button" class="glink" id="btnGuide" data-t="g.guide">📖 Guide &amp; FAQ</button>
+  </div>
+
+  <div class="ov" id="board">
+    <div class="football-tabs"><button data-lv="easy" data-t="lv.easy">Easy</button><button data-lv="normal" data-t="lv.normal">Normal</button><button data-lv="hard" data-t="lv.hard">Hard</button></div>
+    <p class="football-tag"><b data-t="rank.local">Local leaderboard</b> · <span data-t="rank.note">Saved in this browser only</span></p>
+    <ol class="football-board" id="board-list"></ol>
+    <p class="football-mine" id="board-mine"></p>
+    <button class="btn alt" id="board-back" data-t="rank.back">Back</button>
+  </div>
+
+  <div class="ov" id="result">
+    <div id="adSlot"></div>
+    <div id="resT"></div>
+    <div class="res" id="resTxt"></div>
+    <button class="btn" id="football-again" data-t="res.again">Play again</button>
+    <button class="btn alt" id="football-board" data-t="res.board">Leaderboard</button>
+    <button class="btn alt" id="football-back" data-t="menu.change">Change level</button>
+    <div class="reslinks"><a href="../../" data-home data-t="more">🏠 More games</a><button type="button" id="btnShare" data-t="share">📤 Share</button></div>
+  </div>
+</div>
+
+<!-- 玩法说明 / 常见问题：电脑上在游戏区下方（滚动可见），手机上点开始画面的「📖」全屏打开。静态 HTML，搜索引擎可直接收录。 -->
+<div id="guide" aria-label="Guide">
+  <aside class="side" id="sideL">
+    <button type="button" class="gclose" id="btnGuideClose" data-t="g.close">✕ Close</button>
+    <div class="card"><h2 data-t="g.about.h">About Lemon Foosball</h2><div data-th="g.about"></div></div>
+    <div class="card"><h2 data-t="g.how.h">How to play</h2><div data-th="g.how"></div></div>
+  </aside>
+  <aside class="side" id="sideR">
+    <div class="card"><h2 data-t="g.ctrl.h">Controls</h2><div data-th="g.ctrl"></div></div>
+    <div class="card faq"><h2 data-t="g.faq.h">FAQ</h2>
+      <details open><summary data-t="g.q1"></summary><p data-t="g.a1"></p></details>
+      <details><summary data-t="g.q2"></summary><p data-t="g.a2"></p></details>
+      <details><summary data-t="g.q3"></summary><p data-t="g.a3"></p></details>
+      <details><summary data-t="g.q4"></summary><p data-t="g.a4"></p></details>
+    </div>
+    <div class="card plat-only"><h2 data-t="g.more.h">More games</h2><p><a href="../../" data-t="g.more">Browse all games →</a></p><p class="coming" data-t="g.coming"></p></div>
+  </aside>
+</div>
+
+<script>
+/* ---------- 多语言 en / zh / ja ---------- */
+(()=>{
+const LANGS=['en','zh','ja'],HTML_LANG={en:'en',zh:'zh-Hans',ja:'ja'},LBL={en:'English',zh:'中文',ja:'日本語'},KEY='tob_lang';
+function detect(){const pl=document.documentElement.dataset.langPage;if(LANGS.includes(pl))return pl;
+  let s=null;try{s=localStorage.getItem(KEY)}catch(e){}if(LANGS.includes(s))return s;
+  const list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
+  for(const raw of list){const l=String(raw||'').toLowerCase();if(l.startsWith('zh'))return'zh';if(l.startsWith('ja'))return'ja';if(l.startsWith('en'))return'en'}
+  return'en'}
+let LANG=detect();
+const TX={
+en:{
+  title:'Lemon Foosball · Table Football vs the Computer | Turn Off Brain',
+  'meta.desc':'Lemon Foosball is a free table football game for your browser. Play solo against the computer on Easy, Normal or Hard, score goals with the rods, climb the local leaderboard and record your best goals. Works on phone and desktop — no download.',
+  name:'Lemon Foosball',sub:'Solo table football — beat the computer',
+  back:'← Back',sound:'Sound',lang:'Language','canvas.label':'Foosball table: drag or move to slide the rods, tap or press space to kick',
+  'hud.me':'Yellow','hud.ai':'CPU',ot:'OT',kick:'Kick','rod.back':'Rear rod','rod.front':'Front rod',pause:'Pause',resume:'Resume','menu.change':'Change level',
+  'menu.name':'Your nickname','menu.ph':'Enter a name for the board','defname':'Player',
+  'menu.rules':'You are the yellow team. First to 5 goals, or the lead after 2 minutes, wins; a tie goes to a 30-second golden-goal overtime. More goals and a faster win mean a higher match score.',
+  'menu.help':'Drag or move the mouse to slide the rod · tap / click or press Space to kick',
+  'lv.easy':'Easy','lv.easy.d':'Beginner friendly','lv.normal':'Normal','lv.normal.d':'Back and forth','lv.hard':'Hard','lv.hard.d':'Quick reflexes',
+  'menu.rank':'🏆 Leaderboard','hint.team':'You are the yellow team',go:'Kick off!',goal:'Goal!',nice:'Nice one!',keepgoing:'Keep going',paused:'Paused',win:'You win!',lose:'Keep trying',draw:'Draw',
+  'res.win':'You win!','res.lose':'Good effort','res.draw':'Draw','res.points':'{name} · match score <b>{s}</b>','res.rank':'#{n} on the local {lv} board','res.again':'Play again','res.board':'Leaderboard',
+  'rank.local':'Local leaderboard','rank.note':'Saved in this browser only','rank.empty':'No records yet — play a match','rank.me':'(me)','rank.won':'W','rank.mine':'My rank: #{n} ({name})','rank.none':'My rank: none yet','rank.back':'Back',
+  more:'🏠 More games',share:'📤 Share',
+  'share.score':'I scored {s} in Lemon Foosball — table football vs the computer ⚽',
+  'share.plain':'Lemon Foosball — free table football vs the computer in your browser ⚽',
+  'rec.title':'Your Lemon Foosball clip 🎬','rec.text':'Table football in Lemon Foosball ⚽ turnoffbrain.com',
+  'g.guide':'📖 Guide & FAQ','g.close':'✕ Close','g.about.h':'About Lemon Foosball',
+  'g.about':'<p><b>Lemon Foosball</b> is a free table football (foosball) game that runs right in your browser. You control the yellow rods against a computer opponent in blue — slide the rods to block, kick to score.</p><p>Pick Easy, Normal or Hard (the computer reacts faster and shoots harder on higher levels), enter a nickname and chase a spot on the local leaderboard. There is no online play and nothing to sign up for.</p>',
+  'g.how.h':'How to play',
+  'g.how':'<p>🥅 First to <b>5 goals</b> wins, or whoever leads after <b>2 minutes</b>. A tie goes to a <b>30-second golden-goal</b> overtime.</p><p>⚽ The nearest rod in front of the ball is picked automatically; use the Rear rod / Front rod buttons or keys to choose another one.</p><p>🏆 Match score = goals × 100, plus a win bonus (200 + seconds left), minus 10 per goal conceded. Each level has its own board.</p>',
+  'g.ctrl.h':'Controls',
+  'g.ctrl':'<ul><li><b>Phone (portrait):</b> drag left / right to slide the rods, tap the table or press Kick to shoot.</li><li><b>Mouse:</b> move the mouse to slide the rods, click to kick.</li><li><b>Keyboard (wide screen):</b> ↑ / ↓ or W / S slide the rods, ← / → or A / D choose the rod, Space kicks, P pauses.</li><li><b>Keyboard (portrait):</b> ← / → or A / D slide, ↑ / ↓ or W / S choose the rod.</li><li><b>Record:</b> tap ⏺ to record a clip with sound and share it.</li></ul>',
+  'g.faq.h':'FAQ',
+  'g.q1':'Is Lemon Foosball free?','g.a1':'Yes. It is completely free and runs in the browser — no download, no sign-up.',
+  'g.q2':'Can I play against friends online?','g.a2':'Not at the moment. It is a solo practice game against the computer, with three difficulty levels.',
+  'g.q3':'Where is the leaderboard saved?','g.a3':'Only in this browser (localStorage), separately for Easy, Normal and Hard. Clearing site data resets it, and nothing is uploaded.',
+  'g.q4':'How do I score more?','g.a4':'Score more goals, win quickly (the seconds left count), and avoid conceding. Hard mode is tougher but ranks on its own board.',
+  'g.more.h':'More games','g.more':'Browse all games →','g.coming':'More satisfying mini-games are on the way ✨',
+},
+zh:{
+  title:'柠檬桌上足球 · 打电脑的桌上足球小游戏 | 关脑小游戏',
+  'meta.desc':'柠檬桌上足球：免费的网页桌上足球。单人对战电脑，简单、普通、困难三档，滑动球杆进球，还有本地排行榜。手机电脑都能玩，免下载。',
+  name:'柠檬桌上足球',sub:'单人练习 · 打电脑三档',
+  back:'← 返回',sound:'音效',lang:'语言','canvas.label':'桌上足球球场：拖动或移动鼠标移动球杆，轻点或按空格射门',
+  'hud.me':'黄队','hud.ai':'电脑',ot:'加时',kick:'踢球','rod.back':'后杆','rod.front':'前杆',pause:'暂停',resume:'继续','menu.change':'换难度',
+  'menu.name':'你的昵称','menu.ph':'输入昵称上榜','defname':'球友',
+  'menu.rules':'你是黄队。先进 5 球，或 2 分钟后领先获胜；平局进入 30 秒金球加时。进球越多、赢得越快，本局得分越高。',
+  'menu.help':'手指左右拖动（鼠标移动）摇杆 · 轻点 / 点击或按空格射门',
+  'lv.easy':'简单','lv.easy.d':'新手友好','lv.normal':'普通','lv.normal.d':'有来有回','lv.hard':'困难','lv.hard.d':'反应很快',
+  'menu.rank':'🏆 排行榜','hint.team':'你是黄队',go:'开球！',goal:'进球！',nice:'漂亮！',keepgoing:'再接再厉',paused:'已暂停',win:'你赢了！',lose:'再接再厉',draw:'平局',
+  'res.win':'你赢了！','res.lose':'再接再厉','res.draw':'平局','res.points':'{name} · 本局得分 <b>{s}</b>','res.rank':'本机榜（{lv}）第 {n} 名','res.again':'再来一局','res.board':'看排行榜',
+  'rank.local':'本机榜','rank.note':'只保存在这个浏览器里','rank.empty':'还没有记录，打一局试试','rank.me':'（我）','rank.won':'胜','rank.mine':'我的名次：第 {n} 名（{name}）','rank.none':'我的名次：暂无','rank.back':'返回',
+  more:'🏠 更多游戏',share:'📤 分享',
+  'share.score':'我在「柠檬桌上足球」打了 {s} 分！单人打电脑的桌上足球 ⚽',
+  'share.plain':'「柠檬桌上足球」——浏览器里免费玩的桌上足球，单人打电脑 ⚽',
+  'rec.title':'你的柠檬桌上足球录像 🎬','rec.text':'在「柠檬桌上足球」里踢了一场 ⚽ turnoffbrain.com',
+  'g.guide':'📖 玩法与常见问题','g.close':'✕ 关闭','g.about.h':'关于柠檬桌上足球',
+  'g.about':'<p><b>柠檬桌上足球</b>是一款在浏览器里直接玩的免费桌上足球游戏。你操控黄队的球杆，对手是蓝队电脑——滑动球杆防守，踢球进攻。</p><p>可选简单、普通、困难三档（档位越高，电脑反应越快、射门越有力），输入昵称，冲击本机排行榜。没有联网对战，也不用注册。</p>',
+  'g.how.h':'怎么玩',
+  'g.how':'<p>🥅 先进 <b>5 球</b>获胜，或 <b>2 分钟</b>后领先的一方获胜；平局进入 <b>30 秒金球加时</b>。</p><p>⚽ 球前面离球最近的那根杆会自动选中；想换杆，用「后杆 / 前杆」按钮或键盘。</p><p>🏆 本局得分 = 进球数 × 100，赢球再加 (200 + 剩余秒数)，每丢一球扣 10。三档难度各有各的榜。</p>',
+  'g.ctrl.h':'操作方式',
+  'g.ctrl':'<ul><li><b>手机（竖屏）：</b>手指左右拖动移动球杆，轻点球场或点「踢球」射门。</li><li><b>鼠标：</b>移动鼠标移动球杆，点击踢球。</li><li><b>键盘（宽屏）：</b>↑ / ↓ 或 W / S 移动球杆，← / → 或 A / D 选杆，空格踢球，P 暂停。</li><li><b>键盘（竖屏）：</b>← / → 或 A / D 移动，↑ / ↓ 或 W / S 选杆。</li><li><b>录像：</b>点 ⏺ 录下带音效的片段，可下载或分享。</li></ul>',
+  'g.faq.h':'常见问题',
+  'g.q1':'柠檬桌上足球要钱吗？','g.a1':'完全免费，在浏览器里直接玩，不用下载也不用注册。',
+  'g.q2':'能和朋友联网对战吗？','g.a2':'暂时不能。这是单人对战电脑的练习游戏，有三档难度。',
+  'g.q3':'排行榜保存在哪里？','g.a3':'只保存在这个浏览器里（localStorage），简单、普通、困难分开记，清除网站数据后会重置，不会上传。',
+  'g.q4':'怎样拿更高分？','g.a4':'多进球、赢得快（剩余秒数算分）、少丢球。困难档更难，但有自己的榜。',
+  'g.more.h':'更多游戏','g.more':'查看全部游戏 →','g.coming':'更多解压小游戏正在制作中 ✨',
+},
+ja:{
+  title:'レモン卓上サッカー · コンピューターと対戦する卓上サッカー | 脳オフゲーム',
+  'meta.desc':'レモン卓上サッカー：ブラウザで遊べる無料の卓上サッカー。ひとりでコンピューターと対戦、かんたん・ふつう・むずかしいの3レベル。ロッドをスライドしてゴール、ローカルランキング付き。スマホでもPCでも、ダウンロード不要。',
+  name:'レモン卓上サッカー',sub:'ひとりで練習 · コンピューターと3レベル対戦',
+  back:'← 戻る',sound:'サウンド',lang:'言語','canvas.label':'卓上サッカーのフィールド：ドラッグまたはマウス移動でロッドを動かし、タップかスペースでキック',
+  'hud.me':'黄チーム','hud.ai':'CPU',ot:'延長',kick:'キック','rod.back':'後ろのロッド','rod.front':'前のロッド',pause:'一時停止',resume:'再開','menu.change':'レベル変更',
+  'menu.name':'ニックネーム','menu.ph':'ランキング用の名前を入力','defname':'プレイヤー',
+  'menu.rules':'あなたは黄チーム。先に5ゴール、または2分後にリードしていれば勝ち。同点なら30秒のゴールデンゴール延長。ゴールが多く、早く勝つほど得点アップ。',
+  'menu.help':'ドラッグ（マウス移動）でロッドをスライド · タップ / クリック or スペースでキック',
+  'lv.easy':'かんたん','lv.easy.d':'初心者向け','lv.normal':'ふつう','lv.normal.d':'一進一退','lv.hard':'むずかしい','lv.hard.d':'反応が速い',
+  'menu.rank':'🏆 ランキング','hint.team':'あなたは黄チーム',go:'キックオフ！',goal:'ゴール！',nice:'ナイス！',keepgoing:'がんばれ',paused:'一時停止中',win:'勝ち！',lose:'もう少し',draw:'引き分け',
+  'res.win':'勝ち！','res.lose':'もう少し','res.draw':'引き分け','res.points':'{name} · 今回の得点 <b>{s}</b>','res.rank':'この端末の{lv}ランキング {n} 位','res.again':'もう一戦','res.board':'ランキング',
+  'rank.local':'この端末のランキング','rank.note':'このブラウザ内だけに保存','rank.empty':'まだ記録がありません。一戦どうぞ','rank.me':'（自分）','rank.won':'勝','rank.mine':'自分の順位：{n} 位（{name}）','rank.none':'自分の順位：まだなし','rank.back':'戻る',
+  more:'🏠 他のゲーム',share:'📤 シェア',
+  'share.score':'「レモン卓上サッカー」で {s} 点！コンピューターと卓上サッカー ⚽',
+  'share.plain':'ブラウザで遊べる無料の卓上サッカー「レモン卓上サッカー」⚽',
+  'rec.title':'レモン卓上サッカーの録画 🎬','rec.text':'「レモン卓上サッカー」で一戦 ⚽ turnoffbrain.com',
+  'g.guide':'📖 遊び方とよくある質問','g.close':'✕ 閉じる','g.about.h':'レモン卓上サッカーについて',
+  'g.about':'<p><b>レモン卓上サッカー</b>は、ブラウザですぐ遊べる無料の卓上サッカー（テーブルサッカー）です。黄色いロッドを操作して、青いコンピューターと対戦。ロッドをスライドして守り、キックで攻めます。</p><p>かんたん・ふつう・むずかしいの3レベル（高いほどコンピューターの反応が速く、シュートも強力）。ニックネームを入れて、この端末のランキング入りを目指そう。オンライン対戦はなく、登録も不要です。</p>',
+  'g.how.h':'遊び方',
+  'g.how':'<p>🥅 先に <b>5ゴール</b>、または <b>2分後</b>にリードしている方が勝ち。同点なら <b>30秒のゴールデンゴール</b>延長。</p><p>⚽ ボールの手前にある一番近いロッドが自動で選ばれます。切り替えは「前 / 後ろのロッド」ボタンかキーで。</p><p>🏆 得点 = ゴール数 × 100、勝てば (200 + 残り秒数) を加算、失点ごとに −10。レベルごとに別ランキングです。</p>',
+  'g.ctrl.h':'操作方法',
+  'g.ctrl':'<ul><li><b>スマホ（縦）：</b>指を左右にドラッグしてロッドを動かし、フィールドをタップかキックボタンでシュート。</li><li><b>マウス：</b>マウスを動かしてロッドをスライド、クリックでキック。</li><li><b>キーボード（横長画面）：</b>↑ / ↓ または W / S でスライド、← / → または A / D でロッド選択、スペースでキック、P で一時停止。</li><li><b>キーボード（縦）：</b>← / → または A / D でスライド、↑ / ↓ または W / S でロッド選択。</li><li><b>録画：</b>⏺ で音つきの動画を録ってシェアできます。</li></ul>',
+  'g.faq.h':'よくある質問',
+  'g.q1':'レモン卓上サッカーは無料ですか？','g.a1':'はい、完全無料です。ブラウザでそのまま遊べて、ダウンロードも登録も不要です。',
+  'g.q2':'友だちとオンライン対戦できますか？','g.a2':'今のところできません。コンピューター相手にひとりで練習するゲームで、3つのレベルがあります。',
+  'g.q3':'ランキングはどこに保存されますか？','g.a3':'このブラウザ内（localStorage）だけです。レベルごとに別々に記録され、サイトデータを消去するとリセット。サーバーには送信しません。',
+  'g.q4':'高得点のコツは？','g.a4':'ゴールを多く決め、早く勝ち（残り秒数も加点）、失点を減らすこと。むずかしいは手強いですが、専用のランキングがあります。',
+  'g.more.h':'他のゲーム','g.more':'すべてのゲームを見る →','g.coming':'スッキリ系ミニゲームを制作中 ✨',
+}};
+function t(k,v){let s=TX[LANG][k];if(s===undefined)s=TX.en[k];if(s===undefined)s=k;
+  return v?String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m):s}
+const subs=[];
+function apply(){
+  const h=document.documentElement;h.lang=HTML_LANG[LANG];h.dataset.uiLang=LANG;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('[data-th]').forEach(el=>{el.innerHTML=t(el.dataset.th)});
+  document.querySelectorAll('[data-tt]').forEach(el=>{el.title=t(el.dataset.tt)});
+  document.querySelectorAll('[data-i18n-attr]').forEach(el=>el.dataset.i18nAttr.split(';').forEach(p=>{const [a,k]=p.split(':').map(x=>x.trim());if(a&&k)el.setAttribute(a,t(k))}));
+  const cvs=document.getElementById('football-canvas');if(cvs)cvs.setAttribute('aria-label',t('canvas.label'));
+  const lb=document.getElementById('langLbl');if(lb)lb.textContent=LBL[LANG];
+  const sel=document.getElementById('langSel');if(sel)sel.value=LANG;
+}
+function set(l,fromSite){if(!LANGS.includes(l)||l===LANG&&fromSite)return;
+  if(!fromSite&&window.Site&&Site.setLang&&Site.setLang(l))return;
+  LANG=l;if(!fromSite){try{localStorage.setItem(KEY,l)}catch(e){}}
+  apply();subs.forEach(f=>{try{f(l)}catch(e){}})}
+window.LF_I18N={t,lang:()=>LANG,set,onChange:f=>subs.push(f),apply};
+if(window.Site&&Site.onLang)Site.onLang(l=>set(l,true));
+function init(){apply();const sel=document.getElementById('langSel');if(sel)sel.addEventListener('change',()=>set(sel.value))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener('click',e=>{
+  if(e.target.closest('#btnGuide')){const g=document.getElementById('guide');
+    if(matchMedia('(min-width:1024px) and (min-height:560px)').matches){if(g)g.scrollIntoView({behavior:'smooth'});return}
+    document.documentElement.classList.add('guide-open');if(g)g.scrollTop=0}
+  else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
+})();
+</script>
+<script src="game.js"></script>
+<script>
+// 平台接入：分享 + 左上角「返回」
+(() => {
+  const tr = window.LF_I18N.t;
+  const b = document.getElementById('btnShare');
+  if (b && window.Site) {
+    b.addEventListener('click', () => {
+      const r = window.__lf && window.__lf.lastRes;
+      Site.share({ title: tr('name'), text: r ? tr('share.score', { s: r.score }) : tr('share.plain'), url: Site.shareUrlFor('games/lemon-foosball/') });
+    });
+  } else if (b) b.remove();
+  const back = document.getElementById('gback');
+  const a = document.getElementById('btnBack');
+  if (back && a && window.Site) {
+    back.hidden = false;
+    a.addEventListener('click', e => {
+      let fromHome = false;
+      try { const r = new URL(document.referrer); fromHome = r.origin === location.origin && r.pathname === new URL(a.href).pathname; } catch (err) {}
+      if (fromHome && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  }
+})();
+</script>
+<!-- 结算页广告 + 自动引入 more.js（最近游玩、下一个游戏、浏览量计数） -->
+<script src="../../ad.js" data-result="#result" data-inline="#adSlot"></script>
+</body>
+</html>

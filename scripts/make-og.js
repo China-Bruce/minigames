@@ -19,6 +19,9 @@ const GAMES = {
     zh: { name: '拔拔鼻毛', tag: '夹住鼻毛匀速往外拉，“啵”地连根拔出——太快会断！', site: '关脑小游戏' },
     ja: { name: '鼻毛ぬきぬき', tag: '鼻毛をつまんでゆっくり引くと「スポッ」。速すぎると切れる！', site: '脳オフゲーム' } },
 };
+GAMES['lemon-foosball'] = { bg: '#f7f4ed', en: { name: 'Lemon Foosball', tag: 'Solo table football vs the computer — 3 levels, local leaderboard', site: 'Turn Off Brain' },
+    zh: { name: '柠檬桌上足球', tag: '单人打电脑的桌上足球：三档难度，本地排行榜', site: '关脑小游戏' },
+    ja: { name: 'レモン卓上サッカー', tag: 'ひとりでコンピューターと対戦、3レベル＋ローカルランキング', site: '脳オフゲーム' } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;

@@ -31,6 +31,8 @@ const PAGES = [
     genre: { en: ['Casual', 'Relaxing', 'Simulation'], zh: ['休闲', '解压', '模拟'], ja: ['カジュアル', '癒し', 'シミュレーション'] } },
   { src: 'games/pluck-pluck/index.html', route: 'games/pluck-pluck/', kind: 'game', slug: 'pluck-pluck', priority: '0.9', lvlName: 'n.button',
     genre: { en: ['Casual', 'Relaxing', 'Simulation'], zh: ['休闲', '解压', '模拟'], ja: ['カジュアル', '癒し', 'シミュレーション'] } },
+  { src: 'games/lemon-foosball/index.html', route: 'games/lemon-foosball/', kind: 'game', slug: 'lemon-foosball', priority: '0.9',
+    genre: { en: ['Sports', 'Casual', 'Simulation'], zh: ['体育', '休闲', '模拟'], ja: ['スポーツ', 'カジュアル', 'シミュレーション'] } },
   { src: 'about.html', route: 'about', kind: 'page', priority: '0.4' },
   { src: 'privacy.html', route: 'privacy', kind: 'page', priority: '0.3' },
   { src: 'terms.html', route: 'terms', kind: 'page', priority: '0.3' },
@@ -251,7 +253,7 @@ function build() {
       if (page.kind === 'home') html = fillCards(html, l);
       if (page.kind === 'game') {
         html = html.replace(/(['"])assets\//g, `$1/games/${page.slug}/assets/`);
-        html = html.replace(/(<div id="lvl">)[^<]*(<\/div>)/, `$1${esc(t('lvl', { n: 1, name: t(page.lvlName || 'nose.round') }))}$2`)
+        if (html.includes('<div id="lvl">')) html = html.replace(/(<div id="lvl">)[^<]*(<\/div>)/, `$1${esc(t('lvl', { n: 1, name: t(page.lvlName || 'nose.round') }))}$2`)
           .replace(/(<div id="score">)[^<]*(<\/div>)/, `$1${esc(t('score', { s: 0 }))}$2`);
         html = html.replace(/(<span id="langLbl">)[^<]*(<\/span>)/, `$1${{ en: 'English', zh: '中文', ja: '日本語' }[l]}$2`);
         html = html.replace(/(<option value="(\w+)")( selected)?>/g, (m, a, v) => a + (v === l ? ' selected' : '') + '>');
