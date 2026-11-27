@@ -1,21 +1,35 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>页面不存在 · 指尖小游戏</title>
+<title>Page not found · Turn Off Brain</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="/icon.png" type="image/png">
+<!-- 404 页会出现在任意路径下，所以这里用以 / 开头的绝对路径 -->
+<script src="/config.js"></script>
+<script src="/site.js"></script>
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff7f2;color:#3b2a33;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;text-align:center;padding:20px}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff7f2;color:#3b2a33;font-family:"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;text-align:center;padding:20px}
 h1{font-size:64px;margin:0;color:#ff5c8a}p{color:#8a7380}
-a{display:inline-block;margin-top:14px;padding:10px 22px;border-radius:999px;background:#ff5c8a;color:#fff;text-decoration:none;font-weight:800}
+a.home{display:inline-block;margin-top:14px;padding:10px 22px;border-radius:999px;background:#ff5c8a;color:#fff;text-decoration:none;font-weight:800}
+.sw{position:fixed;top:12px;right:12px}
+.lang-switch{font:inherit;font-size:13px;font-weight:800;border:2px solid #f1e1e6;background:#fff;border-radius:999px;padding:4px 10px}
 </style>
 </head>
 <body>
+<div class="sw" data-lang-switcher></div>
 <div>
   <h1>404</h1>
-  <p>这个页面不见了，可能游戏改名或下线了。</p>
-  <a id="home" href="/">返回指尖小游戏首页</a>
+  <p data-i18n="msg">This page has gone missing — the game may have been renamed or removed.</p>
+  <a class="home" href="/" data-i18n="home">Back to Turn Off Brain</a>
 </div>
+<script>
+Site.addDict({
+  en: { title: 'Page not found · Turn Off Brain', msg: 'This page has gone missing — the game may have been renamed or removed.', home: 'Back to Turn Off Brain' },
+  zh: { title: '页面不存在 · 关脑小游戏', msg: '这个页面不见了，可能游戏改名或下线了。', home: '返回关脑小游戏首页' },
+  ja: { title: 'ページが見つかりません · 脳オフゲーム', msg: 'このページは見つかりませんでした。ゲームの名前が変わったか、公開が終了した可能性があります。', home: '脳オフゲームのトップへ' },
+});
+</script>
 </body>
 </html>

@@ -68,13 +68,8 @@
   }
 
   function label() {
-    const back = document.querySelector('header a');
-    const t = (back ? back.textContent : '') + document.title;
-    if (/[\u3040-\u30ff]/.test(t)) return '広告';
-    if (/[\uac00-\ud7af]/.test(t)) return '광고';
-    if (/[\u0e00-\u0e7f]/.test(t)) return 'โฆษณา';
-    if (/[\u4e00-\u9fff]/.test(t)) return '广告';
-    return 'Advertisement';
+    const l = window.Site ? Site.lang() : (document.documentElement.lang || 'en').slice(0, 2);
+    return { zh: '广告', ja: '広告' }[l] || 'Advertisement';
   }
 
   function fill() {

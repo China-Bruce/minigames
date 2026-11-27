@@ -8,6 +8,7 @@
  *   const list = await Rank.list('my-game');      // { today:[{name,score}], all:[…] }
  *
  * config.js 的 rankUrl 留空时，所有方法都返回 { ok:false, error:'disabled' }，不发请求。
+ * 错误提示：Rank.message(r.error) 按当前语言返回 en / zh / ja 文案。
  * 后端校验：令牌一次性、分数上限、每秒得分上限、最短耗时、限频（参数在 server/games.js）。
  */
 (() => {
@@ -59,15 +60,44 @@
   }
 
   const MSG = {
-    'rate-limited': '提交太频繁了，稍等一会儿再试',
-    'bad-name': '请填写昵称（最多 12 个字）',
-    'bad-token': '这局成绩已经登记过了，再玩一局吧',
-    'token-expired': '这局太久了，再玩一局再登记吧',
-    'too-fast': '这局太短了，无法登记',
-    'implausible-score': '成绩异常，无法登记',
-    'network': '网络不太好，稍后再试',
-    'disabled': '排行榜暂未开放',
+    en: {
+      'rate-limited': 'Too many submissions — please wait a moment and try again',
+      'bad-name': 'Please enter a nickname (up to 12 characters)',
+      'bad-token': 'This round has already been submitted — play another one!',
+      'token-expired': 'This round took too long — play another one to submit',
+      'too-fast': 'This round was too short to submit',
+      'implausible-score': 'That score looks off and can’t be submitted',
+      'network': 'Connection problem — please try again later',
+      'disabled': 'Leaderboards aren’t open yet',
+      fallback: 'Submission failed — please try again later',
+    },
+    zh: {
+      'rate-limited': '提交太频繁了，稍等一会儿再试',
+      'bad-name': '请填写昵称（最多 12 个字）',
+      'bad-token': '这局成绩已经登记过了，再玩一局吧',
+      'token-expired': '这局太久了，再玩一局再登记吧',
+      'too-fast': '这局太短了，无法登记',
+      'implausible-score': '成绩异常，无法登记',
+      'network': '网络不太好，稍后再试',
+      'disabled': '排行榜暂未开放',
+      fallback: '登记失败，请稍后再试',
+    },
+    ja: {
+      'rate-limited': '送信が多すぎます。少し待ってからもう一度お試しください',
+      'bad-name': 'ニックネームを入力してください（12文字まで）',
+      'bad-token': 'このプレイのスコアは登録済みです。もう一回遊ぼう！',
+      'token-expired': 'プレイ時間が長すぎます。もう一回遊んでから登録してください',
+      'too-fast': 'プレイ時間が短すぎるため登録できません',
+      'implausible-score': 'スコアが不自然なため登録できません',
+      'network': '通信エラーです。しばらくしてからお試しください',
+      'disabled': 'ランキングはまだ公開されていません',
+      fallback: '登録に失敗しました。しばらくしてからお試しください',
+    },
+  };
+  const message = e => {
+    const d = MSG[window.Site ? Site.lang() : 'en'] || MSG.en;
+    return d[e] || d.fallback;
   };
 
-  window.Rank = { start, submit, list, devId, message: e => MSG[e] || '登记失败，请稍后再试' };
+  window.Rank = { start, submit, list, devId, message };
 })();

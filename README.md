@@ -1,11 +1,11 @@
-# 指尖小游戏 FingerPlay · turnoffbrain.com
+# Turn Off Brain · 关脑小游戏 · 脳オフゲーム · turnoffbrain.com
 
 免下载、免注册的原创解压网页小游戏平台，线上地址 **https://turnoffbrain.com**。
 
 - **Cloudflare Pages 托管静态站**：源码就是网站，没有编译；`scripts/build.sh` 只是把网站文件挑出来复制到 `dist/`（`.apps-script/`、`functions/`、`server/`、`migrations/`、`scripts/`、README 等不会发布）。
 - **Pages Functions 做后端**（`functions/api/*`，共享代码在 `server/`）：浏览量 `/api/views`、排行榜 `/api/rank`、自检 `/api/health`，数据在 **Cloudflare D1**。
 - 每个游戏一个目录 `games/<slug>/`，首页列表是静态 HTML 卡片，新游戏放最前面。
-- 共享前端脚本：`config.js`（集中配置）、`site.js`（GA4 / 分享 / 浏览量）、`ad.js`（结算页广告）、`more.js`（最近游玩 / 下一个游戏）、`rank.js`（排行榜客户端）、`net.js`（PeerJS 联机）。
+- 共享前端脚本：`config.js`（集中配置）、`site.js`（多语言 / GA4 / 分享 / 浏览量）、`ad.js`（结算页广告）、`more.js`（最近游玩 / 下一个游戏）、`rank.js`（排行榜客户端）、`net.js`（PeerJS 联机）。
 - 成绩默认存 localStorage；联机走 PeerJS（WebRTC 直连，不经过本站后端）；AdSense / GA4 前端逻辑不变。
 
 ## 目录结构
@@ -45,6 +45,14 @@
 | `peerOptions` | 自建 PeerServer 参数 | 用 PeerJS 公共信令 |
 | `contactEmail` | 联系邮箱 | 只显示 GitHub Issues 链接 |
 | `siteUrl` | 正式地址（分享链接用） | — |
+
+## 多语言（English / 中文 / 日本語）
+
+- 首次访问按 `navigator.languages` 选：zh* → 中文，ja* → 日文，其他 → 英文；右上角下拉可切换，选择存 localStorage `lang`，全站（含游戏页）通用，`<html lang>` 跟着变。
+- 静态 HTML / meta 以英文为主；`site.js` 提供 `Site.t / Site.addDict / Site.setLang / Site.onLang`，元素用 `data-i18n`、`data-i18n-html`、`data-i18n-attr="placeholder:key"`；长文页面用三个 `<div data-lang="en|zh|ja">`。
+- 首页卡片：`<h3>` 写英文，`data-title-zh / data-desc-zh / data-title-ja / data-desc-ja` 写译名。
+- 游戏自带字典（噗噗鼻：`window.PPN_I18N`，同样读写 `lang`），独立运行也能多语言；在平台里会和 `Site.setLang` 双向同步。
+- 游戏页左上角「← 返回」：从本站进来就 `history.back()`（首页滚动位置保留），直接打开则去首页；不拦截浏览器/手机返回键。
 
 ## 加一个新游戏
 

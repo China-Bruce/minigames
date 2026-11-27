@@ -1,4 +1,4 @@
-# Cloudflare Pages 配置（指尖小游戏 · turnoffbrain.com）
+# Cloudflare Pages 配置（关脑小游戏 Turn Off Brain · turnoffbrain.com）
 # 静态站点由 scripts/build.sh 从仓库根目录挑出网站文件复制到 dist/（不含 .apps-script、functions、server、migrations、scripts 等）。
 # 后端 API 在 functions/api/*（Pages Functions），共享代码在 server/。
 # 本地：bash scripts/dev.sh      线上：CLOUDFLARE_API_TOKEN=... bash scripts/cf-deploy.sh

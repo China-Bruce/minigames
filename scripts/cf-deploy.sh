@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 一键部署指尖小游戏到 Cloudflare（Pages + Pages Functions + D1），可重复执行。
+# 一键部署关脑小游戏 Turn Off Brain到 Cloudflare（Pages + Pages Functions + D1），可重复执行。
 #
 #   export CLOUDFLARE_API_TOKEN=...        # 必需；最小权限见 README「部署到 Cloudflare」
 #   bash scripts/cf-deploy.sh

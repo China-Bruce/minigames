@@ -33,7 +33,8 @@
           return [...doc.querySelectorAll('#games > li')].map(li => {
             const a = li.querySelector('a[href]');
             const h = li.querySelector('h3');
-            return a && { path: a.getAttribute('href').replace(/index\.html$/, ''), title: (h ? h.textContent : a.textContent).trim() };
+            const en = (h ? h.textContent : a ? a.textContent : '').trim();
+            return a && { path: a.getAttribute('href').replace(/index\.html$/, ''), title: { en, zh: li.dataset.titleZh || en, ja: li.dataset.titleJa || en } };
           }).filter(Boolean);
         })
         .catch(() => []);
@@ -55,7 +56,14 @@
     const a = document.createElement('a');
     a.className = 'more-next';
     a.href = ROOT + g.path;
-    a.textContent = '下一个：' + g.title + ' →';
+    const lang = window.Site ? Site.lang() : 'en';
+    const label = () => {
+      const l = window.Site ? Site.lang() : lang;
+      const title = g.title[l] || g.title.en;
+      a.textContent = window.Site ? Site.t('moreNext', { title }) : 'Next: ' + title + ' →';
+    };
+    label();
+    if (window.Site) Site.onLang(label);
     if (home) home.after(a);
     else {
       const res = me && me.dataset.result && document.querySelector(me.dataset.result);

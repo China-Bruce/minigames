@@ -1,4 +1,4 @@
--- 指尖小游戏（turnoffbrain.com）D1 初始结构
+-- 关脑小游戏 Turn Off Brain（turnoffbrain.com）D1 初始结构
 -- 本地：wrangler d1 migrations apply turnoffbrain --local
 -- 线上：wrangler d1 migrations apply turnoffbrain --remote
 

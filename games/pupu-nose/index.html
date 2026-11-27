@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffd9e4">
-<title>噗噗鼻 · 给鼻子挤黑头的解压小游戏 | 指尖小游戏</title>
-<meta name="description" content="噗噗鼻：免下载的解压网页小游戏。按住黑头两指一捏，“噗”地挤出来；顽固黑头用镊子慢慢拔出一整条，挤干净后放烟花庆祝。手机电脑都能玩。">
+<title>Pop Pop Nose · Satisfying Blackhead Popping Game | Turn Off Brain</title>
+<meta name="description" content="Pop Pop Nose (噗噗鼻 / プチプチ鼻): a free, satisfying browser game. Hold a blackhead and pinch with two fingers to pop it; pull stubborn ones out in one long piece with tweezers, then enjoy the fireworks. Plays on phone and desktop.">
 <link rel="canonical" href="https://turnoffbrain.com/games/pupu-nose/">
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="指尖小游戏">
-<meta property="og:title" content="噗噗鼻 · 给鼻子挤黑头的解压小游戏">
-<meta property="og:description" content="两指一捏“噗”地挤出黑头，顽固的用镊子慢慢拔，超解压！">
+<meta property="og:site_name" content="Turn Off Brain">
+<meta property="og:title" content="Pop Pop Nose · Satisfying Blackhead Popping Game">
+<meta property="og:description" content="Pinch for a satisfying pop, pull stubborn blackheads out with tweezers. So satisfying!">
 <meta property="og:url" content="https://turnoffbrain.com/games/pupu-nose/">
 <meta property="og:image" content="https://turnoffbrain.com/games/pupu-nose/icon.png">
 <meta name="twitter:card" content="summary">
@@ -20,26 +20,27 @@
 {
   "@context": "https://schema.org",
   "@type": "VideoGame",
-  "name": "噗噗鼻",
-  "description": "给鼻子挤黑头的解压小游戏：两指挤压、镊子拔出，挤干净后放烟花通关。",
+  "name": "Pop Pop Nose",
+  "alternateName": ["噗噗鼻", "プチプチ鼻"],
+  "description": "A satisfying blackhead-popping game: pinch with two fingers, pull with tweezers, clear the nose for fireworks.",
   "url": "https://turnoffbrain.com/games/pupu-nose/",
   "image": "https://turnoffbrain.com/games/pupu-nose/icon.png",
-  "inLanguage": "zh-Hans",
+  "inLanguage": ["en", "zh-Hans", "ja"],
   "gamePlatform": "Web browser",
   "applicationCategory": "Game",
-  "genre": ["休闲", "解压"],
+  "genre": ["Casual", "Relaxing"],
   "operatingSystem": "Any",
   "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": 0, "priceCurrency": "CNY" },
-  "isPartOf": { "@type": "WebSite", "name": "指尖小游戏", "url": "https://turnoffbrain.com/" }
+  "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
+  "isPartOf": { "@type": "WebSite", "name": "Turn Off Brain", "alternateName": ["关脑小游戏", "脳オフゲーム"], "url": "https://turnoffbrain.com/" }
 }
 </script>
-<!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量），配置留空时自动降级 -->
+<!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量 / 多语言），配置留空时自动降级 -->
 <script src="../../config.js"></script>
 <script src="../../site.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#2a1c18;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#5a2d3a;touch-action:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1c18;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#5a2d3a;touch-action:none;overscroll-behavior:none}
 body{background:radial-gradient(ellipse at 50% 40%,#4a3028,#1a100e)}
 #stage{position:relative;height:100dvh;height:100vh;height:100dvh;width:min(100vw,430px);margin:0 auto;overflow:hidden;background:#c99578;box-shadow:0 0 50px #0009}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -100,9 +101,15 @@ h1{margin:0;font-size:58px;letter-spacing:6px;color:#ff5c8a;text-shadow:0 4px 0 
 .res{font-size:15px;line-height:1.8;font-weight:700;margin-bottom:14px}
 #best{margin-top:12px;font-size:12px;opacity:.7}
 @media (max-height:640px){h1{font-size:46px}.steps div{padding:6px 10px;font-size:12.5px}}
-/* ---- 平台接入（指尖小游戏） ---- */
-.sitebar{position:absolute;left:0;top:0;padding:max(10px,env(safe-area-inset-top)) 12px 0;z-index:6}
-.sitebar a{display:inline-block;font-size:13px;font-weight:800;color:#5a2d3a;text-decoration:none;background:#fffc;border:2px solid #fff;border-radius:999px;padding:4px 12px;box-shadow:0 2px 6px #0002}
+/* ---- 语言切换（右上角，和音效/震动按钮同一排；在开始画面之上也能点） ---- */
+#sbtns{position:relative;z-index:6}
+.langbtn{position:relative;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#5a2d3a;font-family:inherit}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+/* ---- 平台接入（关脑小游戏 Turn Off Brain） ---- */
+.row1{display:flex;align-items:center;gap:8px;min-width:0}
+.gback{flex:none;position:relative;z-index:6;pointer-events:auto}
+.gback a{display:inline-block;font-size:13px;font-weight:900;color:#5a2d3a;text-decoration:none;background:#fffd;border:2px solid #fff;border-radius:999px;padding:4px 11px;box-shadow:0 2px 6px #0002;line-height:1.3;white-space:nowrap}
+.gback a:active{transform:translateY(1px)}
 #adSlot{width:100%;flex:none}
 html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
 @media (max-height:599px){html.ads-on #adSlot{display:none}}
@@ -119,58 +126,169 @@ html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
   <canvas id="c"></canvas>
   <div id="top">
     <div class="col">
-      <div id="lvl">第1关</div>
-      <div id="score">得分 0</div>
-      <div id="tally">已挤掉 <b id="doneN">0</b> 个<span class="sep">/</span>剩余 <b id="leftN">0</b> 个</div>
+      <div class="row1"><header class="gback" id="gback" hidden><a href="../../" id="btnBack">← Back</a></header><div id="lvl">Level 1</div></div>
+      <div id="score">Score 0</div>
+      <div id="tally"><span data-t="popped">Popped</span> <b id="doneN">0</b><span data-t="unit"></span><span class="sep">/</span><span data-t="left">Left</span> <b id="leftN">0</b><span data-t="unit"></span></div>
     </div>
-    <div id="sbtns"><button class="mini" id="btnSnd" title="音效">🔊</button><button class="mini" id="btnVib" title="震动">📳</button></div>
+    <div id="sbtns"><label class="mini langbtn" data-tt="lang" title="Language"><span id="langLbl">EN</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="mini" id="btnSnd" data-tt="sound" title="Sound">🔊</button><button class="mini" id="btnVib" data-tt="vib" title="Vibration">📳</button></div>
   </div>
   <div id="zoomBar">
-    <button class="zbtn" id="btnZoomIn" title="放大">+</button>
-    <button class="zbtn" id="btnZoomReset" title="复位缩放">1.0×</button>
-    <button class="zbtn" id="btnZoomOut" title="缩小">−</button>
+    <button class="zbtn" id="btnZoomIn" data-tt="zin" title="Zoom in">+</button>
+    <button class="zbtn" id="btnZoomReset" data-tt="zreset" title="Reset zoom">1.0×</button>
+    <button class="zbtn" id="btnZoomOut" data-tt="zout" title="Zoom out">−</button>
   </div>
   <div id="combo"></div>
   <div id="hint"></div>
   <div id="bottom">
-    <div id="pwrap"><span>压力</span><div id="pbar"><div id="pzone"></div><div id="pfill"></div></div><span id="pword">—</span></div>
+    <div id="pwrap"><span data-t="pressure">Pressure</span><div id="pbar"><div id="pzone"></div><div id="pfill"></div></div><span id="pword">—</span></div>
     <div id="tools">
-      <button class="tool on" data-tool="squeeze"><span class="ic">👆</span><span class="nm">用手挤</span><span class="ds">两指合拢挤</span></button>
-      <button class="tool" data-tool="tweezer"><span class="ic"><svg viewBox="0 0 32 32"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".5" stop-color="#9aa3ad"/><stop offset="1" stop-color="#5d656d"/></linearGradient></defs><path d="M6 4 L18 27 L21 27 L9 3 Z" fill="url(#tg)" stroke="#4a5158" stroke-width=".8"/><path d="M26 4 L16.5 27 L13.8 26 L23 3 Z" fill="url(#tg)" stroke="#4a5158" stroke-width=".8"/><path d="M13.8 26 L16.5 27 L18 29 L14.5 29 Z" fill="#6d747c"/></svg></span><span class="nm">镊子</span><span class="ds">夹住慢慢拉</span></button>
-      <button class="tool" data-tool="vacuum"><span class="ic">🌀</span><span class="nm">吸黑头仪</span><span class="ds">按住拖动吸</span></button>
-      <button class="tool" data-tool="scrub"><span class="ic">🧼</span><span class="nm">洁面</span><span class="ds">来回搓泡泡</span></button>
+      <button class="tool on" data-tool="squeeze"><span class="ic">👆</span><span class="nm" data-t="tool.squeeze">Fingers</span><span class="ds" data-t="tool.squeeze.d">Pinch to pop</span></button>
+      <button class="tool" data-tool="tweezer"><span class="ic"><svg viewBox="0 0 32 32"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".5" stop-color="#9aa3ad"/><stop offset="1" stop-color="#5d656d"/></linearGradient></defs><path d="M6 4 L18 27 L21 27 L9 3 Z" fill="url(#tg)" stroke="#4a5158" stroke-width=".8"/><path d="M26 4 L16.5 27 L13.8 26 L23 3 Z" fill="url(#tg)" stroke="#4a5158" stroke-width=".8"/><path d="M13.8 26 L16.5 27 L18 29 L14.5 29 Z" fill="#6d747c"/></svg></span><span class="nm" data-t="tool.tweezer">Tweezers</span><span class="ds" data-t="tool.tweezer.d">Grab, pull slowly</span></button>
+      <button class="tool" data-tool="vacuum"><span class="ic">🌀</span><span class="nm" data-t="tool.vacuum">Vacuum</span><span class="ds" data-t="tool.vacuum.d">Hold &amp; drag</span></button>
+      <button class="tool" data-tool="scrub"><span class="ic">🧼</span><span class="nm" data-t="tool.scrub">Cleanser</span><span class="ds" data-t="tool.scrub.d">Scrub to soften</span></button>
     </div>
   </div>
 
   <div class="ov show" id="start">
-    <header class="sitebar"><a href="../../">← 指尖小游戏</a></header>
-    <h1>噗噗鼻</h1>
-    <div class="sub">给鼻子挤黑头的解压小游戏 ✨</div>
+    <h1 data-t="name">Pop Pop Nose</h1>
+    <div class="sub" data-t="sub">A satisfying blackhead-popping game ✨</div>
     <div class="steps">
-      <div>👆 <b>用手挤</b>：按住黑头，两根手指从两侧<b>合拢</b>，压力条进<b>绿区</b>时<b>松手</b>，“噗”地挤出来！手机可<b>双指</b>在黑头两侧一起按，更快。</div>
-      <div>🔧 大个<b>顽固黑头</b>挤一下只会<b>冒头</b>，换 <b>镊子</b> 夹住、<b>慢慢拉</b>出一长条（拉太快会断！）。硬邦邦的先 🧼洁面软化。</div>
-      <div>🌀 <b>吸黑头仪</b>按住拖动吸。全部挤干净后会放烟花庆祝！电脑用<b>滚轮放大</b>，空白处拖动或右键/中键/空格拖动查看。</div>
+      <div data-th="step1"></div>
+      <div data-th="step2"></div>
+      <div data-th="step3"></div>
     </div>
-    <button class="btn" id="btnStart" disabled>加载中…</button>
+    <button class="btn" id="btnStart" disabled data-t="loading">Loading…</button>
     <div id="best"></div>
   </div>
 
   <div class="ov" id="result">
     <div id="adSlot"></div>
-    <div style="font-size:26px;font-weight:900;color:#ff5c8a" id="resT">通关啦！</div>
+    <div style="font-size:26px;font-weight:900;color:#ff5c8a" id="resT"></div>
     <div class="stars" id="resStars">⭐⭐⭐</div>
     <div class="res" id="resTxt"></div>
-    <button class="btn" id="btnNext">下一关 →</button>
+    <button class="btn" id="btnNext" data-t="next">Next level →</button>
     <div style="height:12px"></div>
-    <button class="btn alt" id="btnAgain">重玩本关</button>
-    <div class="reslinks"><a href="../../" data-home>🏠 更多游戏</a><button type="button" id="btnShare">📤 分享给朋友</button></div>
+    <button class="btn alt" id="btnAgain" data-t="again">Replay level</button>
+    <div class="reslinks"><a href="../../" data-home data-t="more">🏠 More games</a><button type="button" id="btnShare" data-t="share">📤 Share</button></div>
   </div>
 </div>
 
 <script>
+/* ---------- 多语言 en / zh / ja（自带，独立版也能用；和平台共用 localStorage 的 lang） ---------- */
+(()=>{
+const LANGS=['en','zh','ja'],HTML_LANG={en:'en',zh:'zh-CN',ja:'ja'},LBL={en:'EN',zh:'中',ja:'日'};
+function detect(){let s=null;try{s=localStorage.getItem('lang')}catch(e){}if(LANGS.includes(s))return s;
+  const l=String((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase();
+  return l.startsWith('zh')?'zh':l.startsWith('ja')?'ja':'en'}
+let LANG=detect();
+const TX={
+en:{
+  title:'Pop Pop Nose · Satisfying Blackhead Popping Game | Turn Off Brain',
+  name:'Pop Pop Nose',sub:'A satisfying blackhead-popping game ✨',
+  step1:'👆 <b>Fingers</b>: hold a blackhead and two fingers <b>pinch in</b> from both sides. <b>Let go</b> when the pressure bar hits the <b>green zone</b> — pop! On a phone, press with <b>two fingers</b> on either side for extra speed.',
+  step2:'🔧 Big <b>stubborn blackheads</b> only <b>poke out</b> when squeezed. Switch to <b>Tweezers</b>, grab it and <b>pull slowly</b> to draw out the whole plug (too fast and it snaps!). Rock-hard ones need a 🧼 Cleanser scrub first.',
+  step3:'🌀 <b>Vacuum</b>: hold and drag to suck them up. Clear the whole nose for a fireworks show! On desktop, <b>scroll to zoom</b>; drag empty skin, or use right-click / middle-click / Space to pan.',
+  loading:'Loading…',start:'Start popping!',best:'🏆 Best {b}',
+  lvl:'Level {n} · {name}','lvl.hard':' · Hard',score:'Score {s}',popped:'Popped',left:'Left',unit:'',
+  'nose.round':'Button Nose','nose.garlic':'Bulb Nose','nose.high':'Roman Nose','nose.berry':'Strawberry Nose',
+  pressure:'Pressure',lang:'Language',sound:'Sound',vib:'Vibration',zin:'Zoom in',zreset:'Reset zoom',zout:'Zoom out',
+  'tool.squeeze':'Fingers','tool.squeeze.d':'Pinch to pop','tool.tweezer':'Tweezers','tool.tweezer.d':'Grab, pull slowly',
+  'tool.vacuum':'Vacuum','tool.vacuum.d':'Hold & drag','tool.scrub':'Cleanser','tool.scrub.d':'Scrub to soften',
+  'h.start1':'👆 Hold a blackhead, pinch, and let go in the green!','h.startN':'More and tougher: 🧼 soften first, tweeze the big ones',
+  'h.emerged':'A big one popped up: switch to Tweezers, grab it and pull slowly','h.clear':'✨ All clean!',
+  'h.tool.squeeze':'👆 Fingers: hold, pinch, let go in the green','h.tool.tweezer':'Tweezers: grab a plug that’s poking out and pull slowly (too fast snaps it)',
+  'h.tool.vacuum':'🌀 Vacuum: sweep over blackheads, don’t linger too long','h.tool.scrub':'🧼 Cleanser: scrub back and forth to soften stubborn ones',
+  'p.tooHard':'Too hard!','p.pluck':'Pluck!','p.great':'POP!','p.ok':'pop~','combo':'Combo ×{n}!',
+  'p.emerged':'It’s out! Use tweezers','p.notOut':'Not out yet: squeeze first','p.small':'Small one: squeeze or vacuum',
+  'p.whole':'Pulled it all out!','p.snap':'Snapped! Try again','p.soft':'Softened!','p.wash':'Too hard! 🧼 Wash first',
+  'p.deep':'Rooted deep: squeeze it out first','p.noSuck':'Won’t budge! 🧼 Soften first',
+  'pw.fast':'Too fast!','pw.slow':'Slower','pw.steady':'Steady','pw.hard':'Too hard!','pw.more':'Harder','pw.release':'Let go!','pw.over':'Too much!',
+  'res.title':'Level {n} clear! Squeaky clean ✨',
+  'res.body':'Blackheads popped: <b>{tot}</b><br>Level score: <b>{ls}</b> (incl. {bonus} clear bonus)<br>Total: <b>{score}</b>','res.record':' 🎉 New record!',
+  next:'Next level →',again:'Replay level',more:'🏠 More games',share:'📤 Share',back:'← Back',
+  'share.score':'I scored {s} popping blackheads in Pop Pop Nose — so satisfying! Can you beat it? #PopPopNose',
+  'share.plain':'Pop Pop Nose — the most satisfying blackhead-popping game. Give it a try! #PopPopNose',
+},
+zh:{
+  title:'噗噗鼻 · 给鼻子挤黑头的解压小游戏 | 关脑小游戏',
+  name:'噗噗鼻',sub:'给鼻子挤黑头的解压小游戏 ✨',
+  step1:'👆 <b>用手挤</b>：按住黑头，两根手指从两侧<b>合拢</b>，压力条进<b>绿区</b>时<b>松手</b>，“噗”地挤出来！手机可<b>双指</b>在黑头两侧一起按，更快。',
+  step2:'🔧 大个<b>顽固黑头</b>挤一下只会<b>冒头</b>，换 <b>镊子</b> 夹住、<b>慢慢拉</b>出一长条（拉太快会断！）。硬邦邦的先 🧼洁面软化。',
+  step3:'🌀 <b>吸黑头仪</b>按住拖动吸。全部挤干净后会放烟花庆祝！电脑用<b>滚轮放大</b>，空白处拖动或右键/中键/空格拖动查看。',
+  loading:'加载中…',start:'开始挤！',best:'🏆 最高分 {b}',
+  lvl:'第{n}关 · {name}','lvl.hard':' · 加强版',score:'得分 {s}',popped:'已挤掉',left:'剩余',unit:' 个',
+  'nose.round':'圆圆鼻','nose.garlic':'蒜头鼻','nose.high':'高挺鼻','nose.berry':'草莓鼻',
+  pressure:'压力',lang:'语言',sound:'音效',vib:'震动',zin:'放大',zreset:'复位缩放',zout:'缩小',
+  'tool.squeeze':'用手挤','tool.squeeze.d':'两指合拢挤','tool.tweezer':'镊子','tool.tweezer.d':'夹住慢慢拉',
+  'tool.vacuum':'吸黑头仪','tool.vacuum.d':'按住拖动吸','tool.scrub':'洁面','tool.scrub.d':'来回搓泡泡',
+  'h.start1':'👆 按住黑头，两指合拢，进绿区松手！','h.startN':'黑头更多更顽固：先🧼软化，大的用镊子拔',
+  'h.emerged':'大黑头冒头了：切到「镊子」夹住，慢慢往外拉','h.clear':'✨ 全部挤干净！',
+  'h.tool.squeeze':'👆 用手挤：按住，两指合拢，进绿区松手','h.tool.tweezer':'镊子：夹住冒头的黑头，慢慢拉（太快会断）',
+  'h.tool.vacuum':'🌀 吸黑头仪：拖过黑头，别停太久','h.tool.scrub':'🧼 洁面：来回搓，软化顽固黑头',
+  'p.tooHard':'太用力啦!','p.pluck':'啵!','p.great':'噗!','p.ok':'噗~','combo':'连击 ×{n}!',
+  'p.emerged':'冒头啦！换镊子','p.notOut':'还没冒头：先用手挤','p.small':'小黑头用手挤/吸',
+  'p.whole':'整条拔出！','p.snap':'断了！重来','p.soft':'软化啦！','p.wash':'太硬了！先🧼洗洗',
+  'p.deep':'扎根太深：先用手挤冒头','p.noSuck':'吸不动！先🧼软化',
+  'pw.fast':'太快!','pw.slow':'慢点','pw.steady':'稳住','pw.hard':'太硬!','pw.more':'再用力','pw.release':'松手!','pw.over':'太用力!',
+  'res.title':'第{n}关通关！鼻子闪闪发亮 ✨',
+  'res.body':'本关挤掉 <b>{tot}</b> 个黑头<br>本关得分 <b>{ls}</b>（含通关奖励 {bonus}）<br>总分 <b>{score}</b>','res.record':' 🎉 新纪录',
+  next:'下一关 →',again:'重玩本关',more:'🏠 更多游戏',share:'📤 分享给朋友',back:'← 返回',
+  'share.score':'我在「噗噗鼻」挤黑头拿了 {s} 分，超解压！你也来试试 #噗噗鼻',
+  'share.plain':'超解压的挤黑头小游戏「噗噗鼻」，你也来试试 #噗噗鼻',
+},
+ja:{
+  title:'プチプチ鼻 · 角栓スッキリ癒しゲーム | 脳オフゲーム',
+  name:'プチプチ鼻',sub:'鼻の角栓をスッキリ押し出す癒しゲーム ✨',
+  step1:'👆 <b>指で押す</b>：黒ずみを長押しすると、2本の指が両側から<b>寄っていきます</b>。圧力ゲージが<b>緑ゾーン</b>に入ったら<b>指を離して</b>「プチッ」！スマホなら<b>2本指</b>で両側を押すともっと速い。',
+  step2:'🔧 大きな<b>頑固な角栓</b>は押しても<b>頭が出る</b>だけ。<b>ピンセット</b>に持ち替えてつまみ、<b>ゆっくり引き抜こう</b>（速すぎると切れる！）。カチカチのものは先に🧼洗顔でやわらかく。',
+  step3:'🌀 <b>吸引器</b>は押したまま動かして吸い取る。全部取り切ると花火でお祝い！PCは<b>ホイールでズーム</b>、何もない所をドラッグ（右クリック・中クリック・スペースでも可）で移動。',
+  loading:'読み込み中…',start:'スタート！',best:'🏆 ベスト {b}',
+  lvl:'ステージ{n} · {name}','lvl.hard':' · ハード',score:'スコア {s}',popped:'取った数',left:'残り',unit:'',
+  'nose.round':'まんまる鼻','nose.garlic':'だんご鼻','nose.high':'高い鼻','nose.berry':'いちご鼻',
+  pressure:'圧力',lang:'言語',sound:'サウンド',vib:'バイブ',zin:'ズームイン',zreset:'ズームをリセット',zout:'ズームアウト',
+  'tool.squeeze':'指で押す','tool.squeeze.d':'2本指でつまむ','tool.tweezer':'ピンセット','tool.tweezer.d':'つまんでゆっくり',
+  'tool.vacuum':'吸引器','tool.vacuum.d':'押して動かす','tool.scrub':'洗顔','tool.scrub.d':'泡でこする',
+  'h.start1':'👆 黒ずみを長押し、緑ゾーンで指を離そう！','h.startN':'数も硬さもアップ：🧼でやわらかくして、大きいのはピンセットで',
+  'h.emerged':'大きな角栓が出てきた！「ピンセット」でつまんでゆっくり引こう','h.clear':'✨ 全部取れた！',
+  'h.tool.squeeze':'👆 指：長押しでつまんで、緑ゾーンで離す','h.tool.tweezer':'ピンセット：出てきた角栓をつまんでゆっくり引く（速すぎると切れる）',
+  'h.tool.vacuum':'🌀 吸引器：黒ずみの上をなぞる。止まりすぎに注意','h.tool.scrub':'🧼 洗顔：往復してこすり、頑固な角栓をやわらかく',
+  'p.tooHard':'強すぎ！','p.pluck':'スポッ!','p.great':'プチッ!','p.ok':'プチ~','combo':'コンボ ×{n}!',
+  'p.emerged':'頭が出た！ピンセットへ','p.notOut':'まだ出てない：先に指で押して','p.small':'小さいのは指か吸引器で',
+  'p.whole':'まるごと抜けた！','p.snap':'切れた！やり直し','p.soft':'やわらかくなった！','p.wash':'カチカチ！先に🧼洗顔',
+  'p.deep':'根が深い：先に指で押し出して','p.noSuck':'吸えない！先に🧼でやわらかく',
+  'pw.fast':'速すぎ!','pw.slow':'ゆっくり','pw.steady':'その調子','pw.hard':'硬い!','pw.more':'もっと強く','pw.release':'離して!','pw.over':'強すぎ!',
+  'res.title':'ステージ{n}クリア！鼻がツルツル ✨',
+  'res.body':'取った角栓 <b>{tot}</b> 個<br>ステージスコア <b>{ls}</b>（クリアボーナス {bonus} 含む）<br>合計 <b>{score}</b>','res.record':' 🎉 新記録！',
+  next:'次のステージ →',again:'もう一度',more:'🏠 他のゲーム',share:'📤 シェア',back:'← 戻る',
+  'share.score':'「プチプチ鼻」で角栓取って {s} 点！めっちゃスッキリする〜 #プチプチ鼻',
+  'share.plain':'角栓スッキリ癒しゲーム「プチプチ鼻」、やってみて！ #プチプチ鼻',
+}};
+function t(k,v){let s=TX[LANG][k];if(s===undefined)s=TX.en[k];if(s===undefined)s=k;
+  return v?String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m):s}
+const subs=[];
+function apply(){
+  const h=document.documentElement;h.lang=HTML_LANG[LANG];h.dataset.uiLang=LANG;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('[data-th]').forEach(el=>{el.innerHTML=t(el.dataset.th)});
+  document.querySelectorAll('[data-tt]').forEach(el=>{el.title=t(el.dataset.tt)});
+  const lb=document.getElementById('langLbl');if(lb)lb.textContent=LBL[LANG];
+  const sel=document.getElementById('langSel');if(sel)sel.value=LANG;
+  const bk=document.getElementById('btnBack');if(bk)bk.textContent=t('back');
+}
+function set(l,fromSite){if(!LANGS.includes(l)||l===LANG&&fromSite)return;LANG=l;try{localStorage.setItem('lang',l)}catch(e){}
+  apply();subs.forEach(f=>{try{f(l)}catch(e){}});
+  if(!fromSite&&window.Site&&Site.setLang&&Site.lang()!==l)Site.setLang(l)}
+window.PPN_I18N={t,lang:()=>LANG,set,onChange:f=>subs.push(f),apply};
+if(window.Site&&Site.onLang)Site.onLang(l=>set(l,true));
+function init(){apply();const sel=document.getElementById('langSel');if(sel)sel.addEventListener('change',()=>set(sel.value))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
 (()=>{
 'use strict';
 const DW=360,DH=640;
+const tr=window.PPN_I18N.t;
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 const tcv=document.createElement('canvas');tcv.width=tcv.height=4;const tctx=tcv.getContext('2d');
@@ -182,16 +300,16 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 /* ---------- 关卡 / 鼻子造型 ---------- */
 const IMGY=80; // 底图(3:4,宽360x高480)在设计坐标系里的竖直偏移
 const NOSES=[
- {name:'圆圆鼻',src:'assets/nose-round.jpg',bg:'#c99578',bgTop:'#e2b196',pore:1.00,
+ {id:'round',name:'圆圆鼻',src:'assets/nose-round.jpg',bg:'#c99578',bgTop:'#e2b196',pore:1.00,
   o:{mid:180,t:62,m:80,a:140,ay:350,b:438},
   nostrils:[{x:116,y:381,rx:33,ry:16,rot:-.2},{x:243,y:382,rx:33,ry:16,rot:.2}]},
- {name:'蒜头鼻',src:'assets/nose-garlic.jpg',bg:'#c99376',bgTop:'#e2b196',pore:1.05,
+ {id:'garlic',name:'蒜头鼻',src:'assets/nose-garlic.jpg',bg:'#c99376',bgTop:'#e2b196',pore:1.05,
   o:{mid:182,t:62,m:88,a:160,ay:352,b:440},
   nostrils:[{x:100,y:379,rx:32,ry:16,rot:-.2},{x:262,y:381,rx:32,ry:16,rot:.2}]},
- {name:'高挺鼻',src:'assets/nose-high.jpg',bg:'#c9a085',bgTop:'#e4b89a',pore:.90,
+ {id:'high',name:'高挺鼻',src:'assets/nose-high.jpg',bg:'#c9a085',bgTop:'#e4b89a',pore:.90,
   o:{mid:180,t:46,m:62,a:118,ay:340,b:434},
   nostrils:[{x:127,y:373,rx:26,ry:13,rot:-.2},{x:228,y:373,rx:26,ry:13,rot:.2}]},
- {name:'草莓鼻',src:'assets/nose-berry.jpg',bg:'#c98c80',bgTop:'#e2a898',pore:1.25,
+ {id:'berry',name:'草莓鼻',src:'assets/nose-berry.jpg',bg:'#c98c80',bgTop:'#e2a898',pore:1.25,
   o:{mid:180,t:62,m:82,a:135,ay:350,b:438},
   nostrils:[{x:108,y:379,rx:31,ry:16,rot:-.2},{x:254,y:379,rx:31,ry:16,rot:.2}]},
 ];
@@ -336,9 +454,9 @@ function startLevel(lv){
   $('result').classList.remove('show');$('start').classList.remove('show');
   $('tools').classList.remove('hidden');
   $('pwrap').style.display='';
-  $('lvl').textContent='第'+lv+'关 · '+G.nose.name+(lv>4?' · 加强版':'');
+  renderLvl();
   G.firstPop=false;G.expr='happy';G.exprT=0;G.fgOut=[];G.retr=[];G.emHint=false;resetView();G.fw=[];G.fwOn=false;G.fwT=0;
-  hint(lv===1?'👆 按住黑头，两指合拢，进绿区松手！':'黑头更多更顽固：先🧼软化，大的用镊子拔',lv===1?9:5);
+  hint(lv===1?tr('h.start1'):tr('h.startN'),lv===1?9:5);
   updateHud();
 }
 
@@ -440,7 +558,7 @@ function popSpot(s,q,tool){
   const now=G.time;
   const over=q==='over';
   if(over){G.combo=0;sOver();vib([30,20,20]);addPatch(s.x,s.y,s.r*2.2,.28);G.shake=Math.max(G.shake,5);
-    popup(s.x,s.y-24,'太用力啦!','#ff3b5c',20);G.expr='ouch';G.exprT=.6}
+    popup(s.x,s.y-24,tr('p.tooHard'),'#ff3b5c',20);G.expr='ouch';G.exprT=.6}
   else{
     G.combo=(now-G.lastPop<3)?G.combo+1:1;G.lastPop=now;
     const base=60+s.r*8;
@@ -449,8 +567,8 @@ function popSpot(s,q,tool){
     G.levelScore+=gain;
     if(tool==='tweezer')sPullOut();else sPop(q,G.combo);
     vib(q==='great'?[22,40,16]:[18]);G.shake=Math.max(G.shake,q==='great'?6:4);
-    popup(s.x,s.y-22,(tool==='tweezer'?'啵!':q==='great'?'噗!':'噗~')+(gain>0?' +'+gain:''),q==='great'?'#ff4f86':'#e07aa0',q==='great'?26:22);
-    if(G.combo>=2){sCombo(G.combo);const c=$('combo');c.textContent='连击 ×'+G.combo+'!';c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');vib([14,24,14])}
+    popup(s.x,s.y-22,(tool==='tweezer'?tr('p.pluck'):q==='great'?tr('p.great'):tr('p.ok'))+(gain>0?' +'+gain:''),q==='great'?'#ff4f86':'#e07aa0',q==='great'?26:22);
+    if(G.combo>=2){sCombo(G.combo);const c=$('combo');c.textContent=tr('combo',{n:G.combo});c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');vib([14,24,14])}
     G.expr='happy';
   }
   // 弹出的小条
@@ -469,8 +587,8 @@ function emerge(s){
   G.levelScore+=20;G.shake=Math.max(G.shake,3);
   tone(420,.12,'sine',.3,160);burst(1400,1.2,.06,.3);vib([14,30,10]);
   sparkles(s.x,s.y,5,['#f6e8b8','#fff4d6','#ffffff'],70,true);
-  popup(s.x,s.y-24,'冒头啦！换镊子','#3f8fb7',17);
-  if(!G.emHint){G.emHint=true;hint('大黑头冒头了：切到「镊子」夹住，慢慢往外拉',5)}
+  popup(s.x,s.y-24,tr('p.emerged'),'#3f8fb7',17);
+  if(!G.emHint){G.emHint=true;hint(tr('h.emerged'),5)}
   updateHud();
 }
 
@@ -639,7 +757,7 @@ function grabAt(p){
     tone(900,.04,'square',.06,600);burst(3000,2,.03,.15);vib(8);
   }else{
     tone(200,.05,'sine',.05);
-    if(deepHit&&G.time-(G.twHintT||-9)>2){G.twHintT=G.time;popup(deepHit.x,deepHit.y-20,deepHit.deep?'还没冒头：先用手挤':'小黑头用手挤/吸','#3fb7a0',15)}
+    if(deepHit&&G.time-(G.twHintT||-9)>2){G.twHintT=G.time;popup(deepHit.x,deepHit.y-20,deepHit.deep?tr('p.notOut'):tr('p.small'),'#3fb7a0',15)}
   }
 }
 const TW_LIMIT=430;
@@ -669,7 +787,7 @@ function updateTweezers(dt){
       const k=G.sticks[G.sticks.length-1];
       if(k){k.x=tx;k.y=ty;k.len=L*.95;k.w=Math.max(1.6,s.r*.7);k.rot=ang;k.vx=Math.cos(ang)*140+rand(-40,40);k.vy=Math.sin(ang)*140-220;k.vr=rand(-3,3);k.bend=rand(-.5,.5)*s.r*2;k.blackTip=true;k.max=2.2;k.long=true}
       sparkles(s.x,s.y,12,['#f6e8b8','#fff4d6','#ffffff'],190,true);
-      popup(s.x+16,s.y-44,'整条拔出！','#3f8fb7',18);
+      popup(s.x+16,s.y-44,tr('p.whole'),'#3f8fb7',18);
       tone(300,.2,'sine',.4,90);setTimeout(()=>tone(1300,.1,'sine',.15,1800),50);vib([20,50,14,30,10]);G.shake=Math.max(G.shake,6);
       p.grab=null;p.grip=.2;
     }
@@ -682,7 +800,7 @@ function snapStick(p,s,L){
   G.retr.push({s,tx:s.x+Math.cos(ang)*L*u*.15,ty:s.y+Math.sin(ang)*L*u*.15,t:0,u:u*.15});
   s.pulling=false;s.pull=0;s.brk++;p.grab=null;p.dead=true;p.grip=0;
   G.combo=0;G.levelScore=Math.max(0,G.levelScore-25);G.shake=Math.max(G.shake,5);
-  popup(p.x,p.y-28,'断了！重来','#ff3b5c',20);sSnap();vib([30,20,30]);
+  popup(p.x,p.y-28,tr('p.snap'),'#ff3b5c',20);sSnap();vib([30,20,30]);
 }
 
 function scrubAt(p,dist){
@@ -695,13 +813,13 @@ function scrubAt(p,dist){
   }
   for(const s of G.spots){if(s.cleared)continue;
     if(Math.hypot(s.x-p.x,s.y-p.y)<s.r+34){const before=s.soft;s.soft=Math.min(1,s.soft+.01+dist*.0032);
-      if(before<.6&&s.soft>=.6&&s.tough){popup(s.x,s.y-18,'软化啦！','#3fb7a0',18);tone(880,.12,'sine',.12,1200)}}}
+      if(before<.6&&s.soft>=.6&&s.tough){popup(s.x,s.y-18,tr('p.soft'),'#3fb7a0',18);tone(880,.12,'sine',.12,1200)}}}
   if(dist>3&&Math.random()<.2)G.particles.push({x:p.x+rand(-14,14),y:p.y+rand(-14,14),vx:rand(-20,20),vy:-rand(20,60),life:0,max:rand(.5,.9),r:rand(2,5),color:'#fff',g:-10,shape:'ring'});
 }
 function selectTool(t,silent){
   G.tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
   if(!silent){tone(660,.08,'triangle',.12);
-    hint({squeeze:'👆 用手挤：按住，两指合拢，进绿区松手',tweezer:'镊子：夹住冒头的黑头，慢慢拉（太快会断）',vacuum:'🌀 吸黑头仪：拖过黑头，别停太久',scrub:'🧼 洁面：来回搓，软化顽固黑头'}[t],3.2)}
+    hint(tr('h.tool.'+t),3.2)}
 }
 document.querySelectorAll('.tool').forEach(b=>b.addEventListener('pointerdown',e=>{e.stopPropagation();initAudio();selectTool(b.dataset.tool)}));
 $('btnSnd').addEventListener('click',()=>{initAudio();sndOn=!sndOn;$('btnSnd').classList.toggle('off',!sndOn);$('btnSnd').textContent=sndOn?'🔊':'🔇'});
@@ -726,7 +844,7 @@ function update(dt){
       const need=spotNeed(s),rate=.55*(e.n>=2?1.9:1)*(e.f/e.n);
       if(s.tough&&s.soft<.6){
         if(s.pr<need-.03)s.pr+=rate*dt;
-        else{s.pr=need-.03;s.warnT-=dt;if(s.warnT<=0){s.warnT=1.4;popup(s.x,s.y-24,'太硬了！先🧼洗洗','#3fb7a0',17);sStuck();vib(12)}}
+        else{s.pr=need-.03;s.warnT-=dt;if(s.warnT<=0){s.warnT=1.4;popup(s.x,s.y-24,tr('p.wash'),'#3fb7a0',17);sStuck();vib(12)}}
         s.over=false;
       }else{
         s.pr+=rate*dt;
@@ -752,8 +870,8 @@ function update(dt){
         const d=Math.hypot(s.x-p.x,s.y-p.y);
         if(d<Math.max(s.r+22,26)){
           over=true;
-          if(s.deep&&!s.emerged){s.warnT-=dt;if(s.warnT<=0){s.warnT=1.6;popup(s.x,s.y-22,'扎根太深：先用手挤冒头','#3fb7a0',15);sStuck()}continue}
-          if(s.tough&&s.soft<.6){s.warnT-=dt;if(s.warnT<=0){s.warnT=1.6;popup(s.x,s.y-22,'吸不动！先🧼软化','#3fb7a0',16);sStuck()}continue}
+          if(s.deep&&!s.emerged){s.warnT-=dt;if(s.warnT<=0){s.warnT=1.6;popup(s.x,s.y-22,tr('p.deep'),'#3fb7a0',15);sStuck()}continue}
+          if(s.tough&&s.soft<.6){s.warnT-=dt;if(s.warnT<=0){s.warnT=1.6;popup(s.x,s.y-22,tr('p.noSuck'),'#3fb7a0',16);sStuck()}continue}
           s.prog+=(1.25-spotNeed(s))*.85*dt*(1-.3*Math.min(1,sp/400));
           if(s.prog>=1){popSpot(s,'ok','vac');
             const last=G.sticks[G.sticks.length-1];if(last){last.vx*=.3;last.vy=-80;last.sucked={x:p.x,y:p.y}}}
@@ -773,7 +891,7 @@ function update(dt){
   for(let i=G.patches.length-1;i>=0;i--){const p=G.patches[i];p.a-=dt*.28;if(p.a<=0)G.patches.splice(i,1)}
   // 全部挤完 → 烟花庆祝后直接结算（不再涂面膜）
   if(G.phase==='wait'){
-    if(G.doneT===0){$('tools').classList.add('hidden');$('pwrap').style.display='none';ptrs.clear();hint('✨ 全部挤干净！',3);sClear()}
+    if(G.doneT===0){$('tools').classList.add('hidden');$('pwrap').style.display='none';ptrs.clear();hint(tr('h.clear'),3);sClear()}
     G.doneT+=dt;
     G.shine=clamp(G.doneT/1.4,0,1);
     G.redness=Math.max(0,G.redness-.8*dt);
@@ -859,6 +977,10 @@ function drawFireworks(){
   }
   ctx.restore();
 }
+function renderLvl(){if(!G.nose)return;$('lvl').textContent=tr('lvl',{n:G.level||1,name:tr('nose.'+G.nose.id)})+(G.level>4?tr('lvl.hard'):'')}
+function renderResult(){const r=G.lastRes;if(!r)return;$('resT').textContent=tr('res.title',{n:r.level});
+  $('resTxt').innerHTML=tr('res.body',{tot:r.tot,ls:r.ls,bonus:r.bonus,score:r.score})+(r.nb?tr('res.record'):'')}
+window.PPN_I18N.onChange(()=>{renderLvl();renderResult();updateHud();const b=$('best');if(b.dataset.v)b.textContent=tr('best',{b:b.dataset.v})});
 function showResult(){
   G.phase='clear';
   const bonus=500;
@@ -866,9 +988,9 @@ function showResult(){
   let best=0,bl=0;try{best=+localStorage.getItem('pbp_best')||0;bl=+localStorage.getItem('pbp_lvl')||0}catch(e){}
   const nb=G.score>best;try{if(nb)localStorage.setItem('pbp_best',G.score);localStorage.setItem('pbp_lvl',Math.max(bl,G.level))}catch(e){}
   const tot=(G.spots||[]).length;
-  $('resT').textContent='第'+G.level+'关通关！鼻子闪闪发亮 ✨';
+  G.lastRes={level:G.level,tot,ls:shownLS,bonus,score:G.score,nb};
   $('resStars').textContent='⭐⭐⭐';
-  $('resTxt').innerHTML='本关挤掉 <b>'+tot+'</b> 个黑头<br>本关得分 <b>'+shownLS+'</b>（含通关奖励 '+bonus+'）<br>总分 <b>'+G.score+'</b>'+(nb?' 🎉 新纪录':'');
+  renderResult();
   $('result').classList.add('show');
   for(let i=0;i<140;i++)G.confetti.push({x:rand(0,CW),y:rand(-CH*.6,-10),vx:rand(-60,60),vy:rand(20,160),rot:rand(0,6),vr:rand(-8,8),w:rand(6,11),h:rand(4,8),c:['#ff5c8a','#ffb703','#4cc9f0','#7be0b3','#b388ff','#fff'][i%6],t:rand(0,6)});
   if(!G.fwOn)startFireworks();
@@ -877,7 +999,7 @@ function showResult(){
 function updateHud(){
   const list=G.spots||[],tot=list.length,done=G.phase==='menu'?0:list.filter(s=>s.cleared).length,left=Math.max(0,tot-done);
   const dn=$('doneN'),ln=$('leftN');if(dn)dn.textContent=done;if(ln)ln.textContent=left;
-  $('score').textContent='得分 '+(G.score+G.levelScore);
+  $('score').textContent=tr('score',{s:G.score+G.levelScore});
   // 压力条
   let ms=null;for(const p of ptrs.values())if(p.down&&p.tool==='squeeze'&&p.target&&!p.target.cleared&&(!ms||p.target.pr>ms.pr))ms=p.target;
   const pf=$('pfill'),pz=$('pzone'),pw=$('pword');
@@ -885,12 +1007,12 @@ function updateHud(){
   if(tp&&G.phase==='play'){
     const t=tp.tens||0;pz.style.display='none';pf.style.width=Math.min(100,t/1.25*100)+'%';
     pf.style.background=t>.85?'linear-gradient(90deg,#ff9aa8,#ff3b5c)':t>.6?'linear-gradient(90deg,#ffe08a,#ffb703)':'linear-gradient(90deg,#7be0b3,#37d67a)';
-    pw.textContent=t>.85?'太快!':t>.6?'慢点':'稳住';
+    pw.textContent=t>.85?tr('pw.fast'):t>.6?tr('pw.slow'):tr('pw.steady');
   }else if(ms&&G.phase==='play'){
     const need=spotNeed(ms),sc=1.25;pz.style.display='block';
-    if(ms.tough&&ms.soft<.6){pz.style.display='none';pw.textContent='太硬!'}
+    if(ms.tough&&ms.soft<.6){pz.style.display='none';pw.textContent=tr('pw.hard')}
     else{pz.style.left=(need/sc*100)+'%';pz.style.width=(G.zoneW/sc*100)+'%';
-      pw.textContent=ms.pr<need?'再用力':ms.pr<=need+G.zoneW?'松手!':'太用力!';}
+      pw.textContent=ms.pr<need?tr('pw.more'):ms.pr<=need+G.zoneW?tr('pw.release'):tr('pw.over');}
     pf.style.width=Math.min(100,ms.pr/sc*100)+'%';
     pf.style.background=ms.pr>need+G.zoneW?'linear-gradient(90deg,#ff9aa8,#ff3b5c)':ms.pr>=need?'linear-gradient(90deg,#7be0b3,#37d67a)':'linear-gradient(90deg,#8ecbff,#7bb7ff)';
   }else{pz.style.display='none';pf.style.width='0';pw.textContent='—'}
@@ -1077,7 +1199,7 @@ function drawParticles(){
   }ctx.globalAlpha=1;
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(const p of G.popups){const t=p.life/p.max,a=t<.7?1:1-(t-.7)/.3,sc=t<.15?.6+t/.15*.6:1.2-.2*Math.min(1,(t-.15)*4);
-    ctx.save();ctx.globalAlpha=a;ctx.translate(p.x,p.y-t*40);ctx.scale(sc,sc);ctx.font='900 '+p.size+'px "PingFang SC","Microsoft YaHei",sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(p.text,0,0);ctx.fillStyle=p.color;ctx.fillText(p.text,0,0);ctx.restore()}
+    ctx.save();ctx.globalAlpha=a;ctx.translate(p.x,p.y-t*40);ctx.scale(sc,sc);ctx.font='900 '+p.size+'px "PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(p.text,0,0);ctx.fillStyle=p.color;ctx.fillText(p.text,0,0);ctx.restore()}
 }
 /* ---------- 手指（写实 sprite，光源左上）与镊子 ---------- */
 let fingerImg=null,fingerSh=null;
@@ -1270,11 +1392,11 @@ function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onl
 async function boot(){
   resize();
   try{const imgs=await Promise.all(NOSES.map(n=>loadImg(n.src)));NOSES.forEach((n,i)=>{n.img=imgs[i];prepNose(n)})}
-  catch(e){console.error('鼻子底图加载失败',e)}
-  try{setFingerImg(await loadImg('assets/finger.png'))}catch(e){console.warn('手指贴图加载失败，使用程序绘制',e)}
+  catch(e){console.error('nose image load failed',e)}
+  try{setFingerImg(await loadImg('assets/finger.png'))}catch(e){console.warn('finger sprite load failed, using fallback drawing',e)}
   buildNose(NOSES[0]);G.spots=genSpots(2).slice(0,10);G.nose=NOSES[0];
-  const btn=$('btnStart');if(btn){btn.disabled=false;btn.textContent='开始挤！'}
-  try{const b=+localStorage.getItem('pbp_best')||0;if(b)$('best').textContent='🏆 最高分 '+b}catch(e){}
+  const btn=$('btnStart');if(btn){btn.disabled=false;btn.textContent=tr('start');btn.dataset.t='start'}
+  try{const b=+localStorage.getItem('pbp_best')||0;if(b){$('best').dataset.v=b;$('best').textContent=tr('best',{b})}}catch(e){}
   requestAnimationFrame(frame);
 }
 document.addEventListener('visibilitychange',()=>{last=performance.now()});
@@ -1283,15 +1405,29 @@ boot();
 })();
 </script>
 <script>
-// 平台接入：分享（触屏优先系统分享，否则 X）
+// 平台接入：分享（触屏优先系统分享，否则 X）+ 左上角「返回」
 (() => {
+  const tr = window.PPN_I18N.t;
   const b = document.getElementById('btnShare');
-  if (!b || !window.Site) { if (b) b.remove(); return; }
-  b.addEventListener('click', () => {
-    const m = (document.getElementById('score').textContent || '').match(/\d+/);
-    const text = m ? '我在「噗噗鼻」挤黑头拿了 ' + m[0] + ' 分，超解压！你也来试试 #噗噗鼻' : '超解压的挤黑头小游戏「噗噗鼻」，你也来试试 #噗噗鼻';
-    Site.share({ title: '噗噗鼻 · 挤黑头小游戏', text, url: Site.shareUrlFor('games/pupu-nose/') });
-  });
+  if (b && window.Site) {
+    b.addEventListener('click', () => {
+      const m = (document.getElementById('score').textContent || '').match(/\d+/);
+      const text = m ? tr('share.score', { s: m[0] }) : tr('share.plain');
+      Site.share({ title: tr('name'), text, url: Site.shareUrlFor('games/pupu-nose/') });
+    });
+  } else if (b) b.remove();
+  // 返回：从本站点进来（有同源 referrer 且有历史）就 history.back()，保留首页滚动位置；否则跳到首页。
+  // 游戏里不 pushState、不拦截返回手势，浏览器/手机返回键照常回到上一页。
+  const back = document.getElementById('gback');
+  const a = document.getElementById('btnBack');
+  if (back && a && window.Site) {
+    back.hidden = false;
+    a.addEventListener('click', e => {
+      let sameSite = false;
+      try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (err) {}
+      if (sameSite && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  }
 })();
 </script>
 <!-- 结算页广告（每次访问只填充一次，不盖按钮）+ 自动引入 more.js（最近游玩、下一个游戏） -->

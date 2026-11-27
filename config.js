@@ -4,9 +4,10 @@
  * 本文件必须在每个页面的 <head> 里最先引入，site.js / ad.js / more.js 都从这里读配置。
  */
 window.SITE_CONFIG = {
-  // 站名（页面标题、分享文案、广告标签语言判断会用到）
-  siteName: '指尖小游戏',
-  siteNameEn: 'FingerPlay',
+  // 站名（中文 / 英文 / 日文，页头 logo 和分享文案会用到）
+  siteName: '关脑小游戏',
+  siteNameEn: 'Turn Off Brain',
+  siteNameJa: '脳オフゲーム',
 
   // 站点正式地址，结尾带 /（canonical / og:url / sitemap 里写的也是这个地址）。
   siteUrl: 'https://turnoffbrain.com/',
