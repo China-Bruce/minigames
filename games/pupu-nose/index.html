@@ -123,13 +123,13 @@ html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
 .side{color:#5a2d3a;user-select:text;-webkit-user-select:text;touch-action:pan-y}
 .side *{user-select:text;-webkit-user-select:text}
 .side .card{background:#fff7f9;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 16px #0003;font-size:14px;line-height:1.6}
-.side h2{margin:0 0 6px;font-size:17px;color:#e84a7a}
+.side h2{margin:0 0 6px;font-size:17px;color:#b81d55}
 .side p{margin:6px 0}.side ul{margin:4px 0;padding-left:18px}.side li{margin:3px 0}
-.side b{color:#e84a7a}
+.side b{color:#b81d55}
 .side details{border-top:1px solid #f6d5df;padding:7px 0}.side details:first-of-type{border-top:0}
 .side summary{cursor:pointer;font-weight:800}
-.side a{color:#e84a7a;font-weight:800}
-.side .coming{opacity:.75;font-size:13px}
+.side a{color:#b81d55;font-weight:800}
+.side .coming{color:#6d5560;font-size:13px}
 .gclose{display:none}
 .glink{margin-top:12px;font:inherit;font-size:14px;font-weight:800;color:#5a2d3a;background:#fffd;border:2px solid #ffb3c6;border-radius:999px;padding:6px 16px;cursor:pointer}
 html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:#fdeef2;padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain}
@@ -422,7 +422,7 @@ const tr=window.PPN_I18N.t;
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 const tcv=document.createElement('canvas');tcv.width=tcv.height=4;const tctx=tcv.getContext('2d');
-let CW=0,CH=0,DPR=1,S=1,OX=0,OY=0;
+let CW=0,CH=0,DPR=1,S=1,OX=0,OY=0,menuDrawT=-1e9;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -464,6 +464,7 @@ function resize(){
   const imgTop=CH-botH-6-480*S;
   OY=imgTop-IMGY*S;
   syncView();
+  menuDrawT=-1e9;
 }
 addEventListener('resize',resize);
 
@@ -1513,7 +1514,10 @@ function render(){
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(G.phase==='menu'){G.time+=dt;G.shake=0;if(!G.path){buildNose(NOSES[0]);G.spots=genSpots(1).slice(0,9)}}
+  if(G.phase==='menu'){
+    // 开始画面被半透明遮罩盖住：每 0.5 秒重画一次就够，省电，也避免低端机持续占满主线程
+    if(now-menuDrawT<500){requestAnimationFrame(frame);return}
+    menuDrawT=now;G.time+=dt;G.shake=0;if(!G.path){buildNose(NOSES[0]);G.spots=genSpots(1).slice(0,9)}}
   else update(dt);
   loops();render();requestAnimationFrame(frame);
 }
