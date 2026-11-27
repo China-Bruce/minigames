@@ -22,6 +22,7 @@ export const GAMES = {
   'particle-life': { title: '粒子生命', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'suika': { title: '合成西瓜', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'color-buttons': { title: '彩色按钮', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'milk-cow': { title: '挤牛奶', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
 };
 
 export const isGame = slug => Object.prototype.hasOwnProperty.call(GAMES, slug);

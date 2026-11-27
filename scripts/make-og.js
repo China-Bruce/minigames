@@ -61,6 +61,9 @@ GAMES['suika'] = { bg: '#c68e51', en: { name: "Suika", tag: "Drop fruit, merge m
 GAMES['color-buttons'] = { bg: '#1e3a8a', en: { name: "Color Buttons", tag: "Tap the colourful buttons as they pop up.", site: "Turn Off Brain" },
     zh: { name: "彩色按钮", tag: "冒出来的彩色按钮，一个个点掉。", site: "关脑小游戏" },
     ja: { name: "カラーボタン", tag: "現れるカラフルなボタンを、タップして消す。", site: "脳オフゲーム" } };
+GAMES['milk-cow'] = { bg: '#b8e4ff', en: { name: "Milk the Cow", tag: "Hold a teat, pull down, and fill the bucket — the cow will moo", site: "Turn Off Brain" },
+    zh: { name: "挤牛奶", tag: "按住乳头往下拉，鲜奶滴进木桶，奶牛还会哞哞叫", site: "关脑小游戏" },
+    ja: { name: "牛乳しぼり", tag: "乳頭を引いてしぼる。バケツがいっぱいになるまで、牛がモーと鳴く", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
