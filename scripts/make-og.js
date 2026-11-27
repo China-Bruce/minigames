@@ -22,6 +22,15 @@ const GAMES = {
 GAMES['lemon-foosball'] = { bg: '#f7f4ed', en: { name: 'Lemon Foosball', tag: 'Solo table football vs the computer — 3 levels, local leaderboard', site: 'Turn Off Brain' },
     zh: { name: '柠檬桌上足球', tag: '单人打电脑的桌上足球：三档难度，本地排行榜', site: '关脑小游戏' },
     ja: { name: 'レモン卓上サッカー', tag: 'ひとりでコンピューターと対戦、3レベル＋ローカルランキング', site: '脳オフゲーム' } };
+GAMES['bubble-wrap'] = { bg: '#cfe9fb', en: { name: "Bubble Wrap", tag: "Tap or swipe to pop every bubble — mindless and satisfying", site: "Turn Off Brain" },
+    zh: { name: "捏泡泡纸", tag: "点一点、划一划，“啪啪”捏爆每一个气泡", site: "关脑小游戏" },
+    ja: { name: "プチプチつぶし", tag: "タップ＆なぞって、ぜんぶ「プチッ」とつぶそう", site: "脳オフゲーム" } };
+GAMES['soap-cutting'] = { bg: '#f1dcc0', en: { name: "Soap Cutting", tag: "Slice colourful soap into thin pieces — crunchy and calming", site: "Turn Off Brain" },
+    zh: { name: "切肥皂", tag: "咔嚓咔嚓切开彩色肥皂，治愈又解压", site: "关脑小游戏" },
+    ja: { name: "石鹸カット", tag: "カラフルな石鹸をザクザクスライス。音までスッキリ", site: "脳オフゲーム" } };
+GAMES['mud-pig-wash'] = { bg: '#d7ecfa', en: { name: "Mud Pig Wash", tag: "Hose the mud off a happy piglet — and hear it say thanks", site: "Turn Off Brain" },
+    zh: { name: "洗猪", tag: "用水枪把泥巴小猪冲干净，听它说谢谢", site: "关脑小游戏" },
+    ja: { name: "泥んこブタ洗い", tag: "ホースで子ブタの泥をピカピカに洗い流そう", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;

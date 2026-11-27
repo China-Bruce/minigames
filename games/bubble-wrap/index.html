@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8fc9ee">
+<title>Bubble Wrap · Satisfying Bubble Popping Game | Turn Off Brain</title>
+<meta name="description" content="Bubble Wrap is a free, satisfying bubble-popping game for your browser. Tap or swipe across a sheet of bubble wrap to pop every bubble with a crisp po">
+<!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量 / 多语言）+ 录像模块 -->
+<script src="../../config.js"></script>
+<script src="../../site.js"></script>
+<script src="../../rec.js"></script>
+<style>
+:root{--ink:#243b55;--acc:#2f8fd8;--acc1:#6cc0f5;--acc2:#1f6fae;--line:#a9d3ef;--paper:#eef7fd;--head:#1f5f94;--gbg:#eaf5fc;--alt1:#9ee7d3;--alt2:#4cc9a8;--alt3:#2b9c7e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#16283a;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);touch-action:none;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 40%,#2b4660,#0c1622)}
+#stage{position:relative;height:100vh;height:100dvh;width:min(100vw,430px);margin:0 auto;overflow:hidden;background:#8fc9ee;box-shadow:0 0 50px #0009}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;background:linear-gradient(#e9f5ffdd,#e9f5ff00)}
+#top .col{flex:1;min-width:0}
+.row1{display:flex;align-items:center;gap:8px;min-width:0}
+#lvl{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;opacity:.85}
+#score{margin-top:3px;font-size:22px;font-weight:900;text-shadow:0 1px 0 #fff8;line-height:1.2;white-space:nowrap}
+#score b{color:var(--acc);font-size:26px}
+#sbtns{display:flex;gap:6px;pointer-events:auto;flex-shrink:0;position:relative;z-index:6}
+.mini{width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#fff9;font-size:17px;padding:0;cursor:pointer;line-height:1}
+.mini.off{opacity:.45}
+.langbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:36px;padding:0 10px;border-radius:18px;border:2px solid var(--acc1);background:#fff;font-size:13px;font-weight:900;color:var(--ink);font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #0002}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.gback{flex:none;position:relative;z-index:6;pointer-events:auto}
+.gback a{display:inline-block;font-size:13px;font-weight:900;color:var(--ink);text-decoration:none;background:#fffd;border:2px solid #fff;border-radius:999px;padding:4px 11px;box-shadow:0 2px 6px #0002;line-height:1.3;white-space:nowrap}
+#toast{position:absolute;left:50%;top:26%;transform:translate(-50%,0);max-width:calc(100% - 24px);text-align:center;font-weight:900;font-size:28px;color:var(--acc);text-shadow:0 3px 0 #fff,0 0 12px #fff;pointer-events:none;opacity:0;white-space:nowrap}
+#toast.pop{animation:cpop 1.3s ease-out}
+@keyframes cpop{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}55%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-28px) scale(1)}}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 12px;border-radius:16px;background:#fffd;border:2px solid var(--line);font-size:13px;font-weight:700;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0}
+#hint.show{opacity:1}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#fff8f3cc,#ffd8c8dd);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5}
+.ov.show{display:flex}
+#result{justify-content:flex-end;padding-bottom:max(24px,env(safe-area-inset-bottom));background:linear-gradient(#fff0 30%,#e9f5fff4 58%);backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn{border:none;font-family:inherit;font-weight:900;font-size:22px;padding:13px 38px;border-radius:30px;color:#fff;background:linear-gradient(var(--acc1),var(--acc));box-shadow:0 6px 0 var(--acc2),0 10px 18px #0003;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--acc2)}
+.btn.alt{background:linear-gradient(var(--alt1),var(--alt2));box-shadow:0 6px 0 var(--alt3);font-size:17px;padding:10px 24px}
+.res{font-size:15px;line-height:1.8;font-weight:700;margin-bottom:14px}
+#adSlot{width:100%;flex:none}
+html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
+@media (max-height:599px){html.ads-on #adSlot{display:none}}
+@media (min-height:800px){html.ads-on #adSlot{min-height:132px}}
+.reslinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.reslinks a,.reslinks button{font:inherit;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none;background:#fffd;border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.3}
+.reslinks .more-next{border-color:#7be0b3;background:#effcf6}
+/* 玩法说明 / FAQ（电脑：游戏区下方；手机：全屏面板） */
+#guide{display:none}
+.side{color:var(--ink);user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.side *{user-select:text;-webkit-user-select:text}
+.side .card{background:#f3faff;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 16px #0003;font-size:14px;line-height:1.6}
+.side h2{margin:0 0 6px;font-size:17px;color:var(--head)}
+.side p{margin:6px 0}.side ul{margin:4px 0;padding-left:18px}.side li{margin:3px 0}
+.side b{color:var(--head)}
+.side details{border-top:1px solid var(--line);padding:7px 0}.side details:first-of-type{border-top:0}
+.side summary{cursor:pointer;font-weight:800}
+.side a{color:var(--head);font-weight:800}
+.side .coming{color:#6d5560;font-size:13px}
+.gclose{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.glink{margin-top:12px;font:inherit;font-size:14px;font-weight:800;color:var(--ink);background:#fffd;border:2px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.gbtn{position:absolute;right:8px;bottom:14px;margin:0;z-index:8;font-size:13px;padding:6px 14px;box-shadow:0 2px 6px #0003;pointer-events:auto}
+#tips{background:#1d1d2aaa;backdrop-filter:blur(2px);z-index:20}
+.tipbox{width:min(92%,340px);background:var(--gbg);border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px #0006;text-align:left}
+.tipbox h2{margin:0 0 8px;font-size:18px;color:var(--head)}
+.tipbox p{margin:6px 0;font-size:14.5px;line-height:1.55;font-weight:600}
+.tipbox p b{color:var(--head)}
+.tipbox .btn{display:block;margin:14px auto 4px;font-size:17px;padding:10px 28px}
+.tipbox .glink{display:block;margin:6px auto 0;font-size:12.5px;border-color:transparent;background:none;text-decoration:underline;color:#6d5560}
+.tipbox .reslinks{margin-top:8px}
+html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--gbg);padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain}
+html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid var(--acc1);border-radius:999px;padding:6px 14px;color:var(--ink);cursor:pointer;z-index:1}
+@media (hover:hover){
+  canvas{cursor:pointer}
+  .mini:hover,.langbtn:hover,.gback a:hover,.reslinks a:hover,.reslinks button:hover,.glink:hover{background:#fff;border-color:var(--acc1)}
+  .btn:hover{filter:brightness(1.07)}
+}
+/* 录像按钮位置（样式在共享 rec.js） */
+#recBar{left:8px;bottom:14px}
+/* 电脑（≥1024px 横屏）：画布居中放大、两侧不放文字；说明 / FAQ 在游戏区下方 */
+@media (min-width:1024px) and (min-height:560px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto;touch-action:auto}
+  #stage{width:min(100vw,calc(100dvh * .74));height:100dvh;margin:0 auto}
+  #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
+  #guide .card{width:100%}
+  #top{padding-left:16px;padding-right:16px}
+  #recBar{left:14px;bottom:16px}
+  .gbtn{right:14px;bottom:16px}
+  #hint{bottom:64px}
+}
+#stage:has(#result.show) #sbtns,#stage:has(#result.show) .gbtn{visibility:hidden}
+
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1 class="sr" data-t="name">Bubble Wrap</h1>
+  <canvas id="c" aria-label="Bubble Wrap game"></canvas>
+  <div id="top">
+    <div class="col">
+      <div class="row1"><header class="gback" id="gback" hidden><a href="../../" id="btnBack" data-t="back">← Back</a></header></div>
+      <div id="lvl">Sheet 1</div>
+      <div id="score">Popped 0</div>
+    </div>
+    <div id="sbtns"><label class="langbtn" data-tt="lang" title="Language"><span aria-hidden="true">🌐</span><span id="langLbl">English</span><span aria-hidden="true">▾</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="mini" id="btnSnd" data-tt="sound" title="Sound">🔊</button><button class="mini" id="btnVib" data-tt="vib" title="Vibration">📳</button></div>
+  </div>
+  <div id="toast"></div>
+  <div id="hint"></div>
+
+  <button type="button" class="glink gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
+  <div class="ov" id="tips" role="dialog" aria-modal="true" aria-labelledby="tipsT">
+    <div class="tipbox">
+      <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
+      <p data-th="tips.1"></p>
+      <p data-th="tips.2"></p>
+      <button class="btn alt" type="button" id="btnTipsClose" data-t="tips.ok">Got it</button>
+      <div class="reslinks"><a href="../../" data-home data-t="more">🏠 More games</a><button type="button" id="btnShare" data-t="share">📤 Share</button></div>
+      <button type="button" class="glink" id="btnGuide" data-t="tips.more">Full guide &amp; FAQ</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 玩法说明 / 常见问题：电脑上在游戏区下方（滚动可见），手机上点「Guide」里的链接全屏打开。静态 HTML，搜索引擎可直接收录。 -->
+<div id="guide" aria-label="Guide">
+  <aside class="side" id="sideL">
+    <button type="button" class="gclose" id="btnGuideClose" data-t="g.close">✕ Close</button>
+    <div class="card"><h2 data-t="g.about.h">About</h2><div data-th="g.about"></div></div>
+    <div class="card"><h2 data-t="g.how.h">How to play</h2><div class="gsteps"><p data-th="step1"></p><p data-th="step2"></p><p data-th="step3"></p></div></div>
+  </aside>
+  <aside class="side" id="sideR">
+    <div class="card"><h2 data-t="g.ctrl.h">Controls</h2><div data-th="g.ctrl"></div></div>
+    <div class="card faq"><h2 data-t="g.faq.h">FAQ</h2>
+      <details open><summary data-t="g.q1"></summary><p data-t="g.a1"></p></details>
+      <details><summary data-t="g.q2"></summary><p data-t="g.a2"></p></details>
+      <details><summary data-t="g.q3"></summary><p data-t="g.a3"></p></details>
+      <details><summary data-t="g.q4"></summary><p data-t="g.a4"></p></details>
+    </div>
+    <div class="card plat-only"><h2 data-t="g.more.h">More games</h2><p><a href="../../" data-t="g.more">Browse all games →</a></p><p class="coming" data-t="g.coming"></p></div>
+  </aside>
+</div>
+
+<script>
+/* ---------- 多语言 en / zh / ja ---------- */
+(()=>{
+const LANGS=['en','zh','ja'],HTML_LANG={en:'en',zh:'zh-Hans',ja:'ja'},LBL={en:'English',zh:'中文',ja:'日本語'},KEY='tob_lang';
+function detect(){const pl=document.documentElement.dataset.langPage;if(LANGS.includes(pl))return pl;
+  let s=null;try{s=localStorage.getItem(KEY)}catch(e){}if(LANGS.includes(s))return s;
+  const list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
+  for(const raw of list){const l=String(raw||'').toLowerCase();if(l.startsWith('zh'))return'zh';if(l.startsWith('ja'))return'ja';if(l.startsWith('en'))return'en'}
+  return'en'}
+let LANG=detect();
+const TX={
+ "en": {
+  "title": "Bubble Wrap · Satisfying Bubble Popping Game | Turn Off Brain",
+  "meta.desc": "Bubble Wrap is a free, satisfying bubble-popping game for your browser. Tap or swipe across a sheet of bubble wrap to pop every bubble with a crisp pop sound — when the sheet is done a fresh one rolls in. No download, works on phone and desktop.",
+  "name": "Bubble Wrap",
+  "sub": "Pop every bubble — mindless and satisfying",
+  "tips.btn": "Guide",
+  "tips.title": "Quick tips",
+  "tips.ok": "Got it",
+  "tips.more": "Full guide & FAQ",
+  "tips.1": "👆 <b>Tap</b> a bubble, or <b>swipe</b> across the sheet to pop a whole row.",
+  "tips.2": "✨ Pop them all and a fresh sheet rolls in. No score to chase — just pop.",
+  "step1": "👆 <b>Tap or click</b> a bubble to pop it.",
+  "step2": "👉 <b>Swipe or drag</b> across the sheet to pop a whole row in one go.",
+  "step3": "🎞️ When every bubble is popped, a <b>new sheet</b> in a new colour rolls in. Keep going as long as you like.",
+  "lvl": "Sheet {n} · {name}",
+  "score": "Popped {s}",
+  "sound": "Sound",
+  "vib": "Vibration",
+  "lang": "Language",
+  "back": "← Back",
+  "bw.s1": "Sky blue",
+  "bw.s2": "Rose pink",
+  "bw.s3": "Lemon",
+  "bw.s4": "Mint",
+  "bw.s5": "Lilac",
+  "bw.done": "Sheet cleared!",
+  "bw.hint": "👆 Tap or swipe to pop",
+  "more": "🏠 More games",
+  "share": "📤 Share",
+  "share.score": "I popped {s} bubbles in Bubble Wrap 🫧 so satisfying!",
+  "share.plain": "Bubble Wrap — the mindless, satisfying bubble-popping game 🫧",
+  "rec.title": "Your Bubble Wrap clip 🎬",
+  "rec.text": "So satisfying! Popping bubble wrap online 🫧 turnoffbrain.com",
+  "g.close": "✕ Close",
+  "g.about.h": "About Bubble Wrap",
+  "g.about": "<p><b>Bubble Wrap</b> is a free bubble-popping game that runs right in your browser. A sheet of clear, glossy bubble wrap lies on a coloured surface — tap a bubble or run your finger across the sheet and every bubble goes “pop” with a little squish and a crisp, slightly different sound each time.</p><p>There are no levels, timers or scores to worry about. Pop the whole sheet and a fresh one in a new colour slides in, so you can keep popping for as long as you need to unwind.</p>",
+  "g.how.h": "How to play",
+  "g.ctrl.h": "Controls",
+  "g.ctrl": "<ul><li><b>Phone:</b> tap a bubble, or drag your finger across the sheet to pop many at once.</li><li><b>Mouse:</b> click a bubble, or hold the button and drag over the bubbles.</li><li><b>Sound / vibration:</b> use the 🔊 and 📳 buttons at the top right.</li><li><b>Record:</b> tap ⏺ to record a clip with sound and share it.</li></ul>",
+  "g.faq.h": "FAQ",
+  "g.q1": "Is Bubble Wrap free?",
+  "g.a1": "Yes. It is completely free and runs in the browser — no download, no sign-up.",
+  "g.q2": "Is there a score or a time limit?",
+  "g.a2": "No. The counter at the top just shows how many bubbles you have popped this visit. Pop at your own pace.",
+  "g.q3": "Why does every pop sound a little different?",
+  "g.a3": "The pop sound is synthesised on the fly with random pitch and tone, so a row of bubbles sounds like real bubble wrap rather than the same sample on repeat.",
+  "g.q4": "Can I record or share my popping?",
+  "g.a4": "Yes — tap the ⏺ button to record a short clip with sound, then download or share it.",
+  "g.more.h": "More games",
+  "g.more": "Browse all games →",
+  "g.coming": "More satisfying mini-games are on the way ✨"
+ },
+ "zh": {
+  "title": "捏泡泡纸 · 解压泡泡纸小游戏 | 关脑小游戏",
+  "meta.desc": "捏泡泡纸：免费的解压泡泡纸网页小游戏。手指点一点、划一划，一排排气泡“啪啪”捏爆，每一声都略有不同；整张捏完自动换新的一张。手机电脑都能玩，免下载。",
+  "name": "捏泡泡纸",
+  "sub": "无脑捏爆每一个气泡，超解压",
+  "tips.btn": "玩法",
+  "tips.title": "小提示",
+  "tips.ok": "知道了",
+  "tips.more": "完整玩法与常见问题",
+  "tips.1": "👆 <b>点</b>一下气泡，或者在泡泡纸上<b>划过去</b>，一排一起捏爆。",
+  "tips.2": "✨ 捏完一整张，会自动换新的一张。没有分数压力，就是捏。",
+  "step1": "👆 <b>点一下</b>（或点击）气泡，“啪”地捏爆。",
+  "step2": "👉 在泡泡纸上<b>划过去</b>（或按住拖动），一次捏爆一整排。",
+  "step3": "🎞️ 整张捏完，会换上一张<b>新颜色的泡泡纸</b>，想捏多久都行。",
+  "lvl": "第{n}张 · {name}",
+  "score": "已捏 {s}",
+  "sound": "音效",
+  "vib": "震动",
+  "lang": "语言",
+  "back": "← 返回",
+  "bw.s1": "天空蓝",
+  "bw.s2": "玫瑰粉",
+  "bw.s3": "柠檬黄",
+  "bw.s4": "薄荷绿",
+  "bw.s5": "薰衣草紫",
+  "bw.done": "这一张捏完啦！",
+  "bw.hint": "👆 点一点，或者划一划",
+  "more": "🏠 更多游戏",
+  "share": "📤 分享",
+  "share.score": "我在「捏泡泡纸」捏爆了 {s} 个气泡 🫧 太解压了！",
+  "share.plain": "「捏泡泡纸」——无脑又解压的网页泡泡纸 🫧",
+  "rec.title": "你的捏泡泡纸录像 🎬",
+  "rec.text": "太解压了！在线捏泡泡纸 🫧 turnoffbrain.com",
+  "g.close": "✕ 关闭",
+  "g.about.h": "关于捏泡泡纸",
+  "g.about": "<p><b>捏泡泡纸</b>是一款在浏览器里直接玩的免费解压小游戏。透亮发光的气泡膜铺在彩色纸面上，点一下气泡，或者手指在上面划过，气泡就会“啪”地爆开，带一点点塌陷的手感，每一声的音高都略有不同。</p><p>没有关卡、没有倒计时，也不计分。整张捏完，会换上一张新颜色的泡泡纸，想捏多久就捏多久。</p>",
+  "g.how.h": "怎么玩",
+  "g.ctrl.h": "操作方式",
+  "g.ctrl": "<ul><li><b>手机：</b>点气泡，或者手指在泡泡纸上划过，一次捏爆很多。</li><li><b>鼠标：</b>点击气泡，或按住左键在气泡上拖过去。</li><li><b>音效 / 震动：</b>右上角的 🔊 和 📳 可以开关。</li><li><b>录像：</b>点 ⏺ 录下带声音的片段，可下载或分享。</li></ul>",
+  "g.faq.h": "常见问题",
+  "g.q1": "捏泡泡纸要钱吗？",
+  "g.a1": "完全免费，在浏览器里直接玩，不用下载也不用注册。",
+  "g.q2": "有分数或时间限制吗？",
+  "g.a2": "没有。顶部的数字只是记录这次一共捏了多少个气泡，按自己的节奏来就好。",
+  "g.q3": "为什么每一声“啪”都不太一样？",
+  "g.a3": "爆破声是实时合成的，音高和音色带一点随机，所以一排气泡听起来像真的泡泡纸，而不是同一个音效在重复。",
+  "g.q4": "能录下来分享吗？",
+  "g.a4": "可以。点 ⏺ 录一段带声音的短视频，然后下载或分享。",
+  "g.more.h": "更多游戏",
+  "g.more": "查看全部游戏 →",
+  "g.coming": "更多解压小游戏正在制作中 ✨"
+ },
+ "ja": {
+  "title": "プチプチつぶし · スッキリ気泡緩衝材ゲーム | 脳オフゲーム",
+  "meta.desc": "プチプチつぶし：スッキリする無料のプチプチ（気泡緩衝材）ブラウザゲーム。タップやなぞるだけで「プチッ」と全部つぶせて、音は毎回ちょっとずつ違います。1枚つぶすと新しいシートが登場。スマホでもPCでも、ダウンロード不要。",
+  "name": "プチプチつぶし",
+  "sub": "ひたすらつぶして、スッキリ",
+  "tips.btn": "遊び方",
+  "tips.title": "ワンポイント",
+  "tips.ok": "OK",
+  "tips.more": "くわしい遊び方・FAQ",
+  "tips.1": "👆 気泡を<b>タップ</b>、またはシートを<b>なぞって</b>まとめてつぶそう。",
+  "tips.2": "✨ 1枚つぶすと新しいシートが登場。スコアはなし、ただつぶすだけ。",
+  "step1": "👆 気泡を<b>タップ（クリック）</b>して「プチッ」とつぶす。",
+  "step2": "👉 シートを<b>なぞる（ドラッグ）</b>と、1列まとめてつぶせる。",
+  "step3": "🎞️ 全部つぶすと<b>新しい色のシート</b>が出てくる。好きなだけどうぞ。",
+  "lvl": "{n}枚目 · {name}",
+  "score": "つぶした数 {s}",
+  "sound": "サウンド",
+  "vib": "バイブ",
+  "lang": "言語",
+  "back": "← 戻る",
+  "bw.s1": "スカイブルー",
+  "bw.s2": "ローズピンク",
+  "bw.s3": "レモン",
+  "bw.s4": "ミント",
+  "bw.s5": "ラベンダー",
+  "bw.done": "1枚つぶし終わり！",
+  "bw.hint": "👆 タップ or なぞってつぶす",
+  "more": "🏠 他のゲーム",
+  "share": "📤 シェア",
+  "share.score": "「プチプチつぶし」で {s} 個つぶした 🫧 スッキリ！",
+  "share.plain": "ひたすらつぶすだけのプチプチゲーム「プチプチつぶし」🫧",
+  "rec.title": "プチプチつぶしの録画 🎬",
+  "rec.text": "スッキリ！ブラウザでプチプチつぶし 🫧 turnoffbrain.com",
+  "g.close": "✕ 閉じる",
+  "g.about.h": "プチプチつぶしについて",
+  "g.about": "<p><b>プチプチつぶし</b>は、ブラウザですぐ遊べる無料のプチプチゲームです。ツヤツヤの透明な気泡シートが色つきの台紙に敷かれていて、タップしたり指でなぞると「プチッ」と弾けます。音は毎回少しずつ違うので、本物みたいな気持ちよさです。</p><p>ステージもタイマーもスコア目標もありません。1枚つぶし終わると新しい色のシートが出てくるので、気がすむまでどうぞ。</p>",
+  "g.how.h": "遊び方",
+  "g.ctrl.h": "操作方法",
+  "g.ctrl": "<ul><li><b>スマホ：</b>気泡をタップ、または指でシートをなぞってまとめてつぶす。</li><li><b>マウス：</b>気泡をクリック、またはボタンを押したまま気泡の上をドラッグ。</li><li><b>サウンド／バイブ：</b>右上の 🔊 📳 で切り替え。</li><li><b>録画：</b>⏺ で音つきの動画を録ってシェアできます。</li></ul>",
+  "g.faq.h": "よくある質問",
+  "g.q1": "プチプチつぶしは無料ですか？",
+  "g.a1": "はい、完全無料です。ブラウザでそのまま遊べて、ダウンロードも登録も不要です。",
+  "g.q2": "スコアや時間制限はありますか？",
+  "g.a2": "ありません。上のカウンターは今回つぶした数を表示するだけ。自分のペースでどうぞ。",
+  "g.q3": "どうして音が毎回ちがうの？",
+  "g.a3": "つぶす音はその場で合成していて、音の高さや響きがランダムに変わります。同じ音の繰り返しにならず、本物のプチプチに近い感じになります。",
+  "g.q4": "録画してシェアできますか？",
+  "g.a4": "できます。⏺ ボタンで音つきの短い動画を録って、保存やシェアができます。",
+  "g.more.h": "他のゲーム",
+  "g.more": "すべてのゲームを見る →",
+  "g.coming": "スッキリ系ミニゲームを制作中 ✨"
+ }
+};
+function t(k,v){let s=TX[LANG][k];if(s===undefined)s=TX.en[k];if(s===undefined)s=k;
+  return v?String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m):s}
+const subs=[];
+function apply(){
+  const h=document.documentElement;h.lang=HTML_LANG[LANG];h.dataset.uiLang=LANG;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('[data-th]').forEach(el=>{el.innerHTML=t(el.dataset.th)});
+  document.querySelectorAll('[data-tt]').forEach(el=>{el.title=t(el.dataset.tt)});
+  const lb=document.getElementById('langLbl');if(lb)lb.textContent=LBL[LANG];
+  const sel=document.getElementById('langSel');if(sel)sel.value=LANG;
+}
+function set(l,fromSite){if(!LANGS.includes(l)||l===LANG&&fromSite)return;
+  if(!fromSite&&window.Site&&Site.setLang&&Site.setLang(l))return;
+  LANG=l;if(!fromSite){try{localStorage.setItem(KEY,l)}catch(e){}}
+  apply();subs.forEach(f=>{try{f(l)}catch(e){}})}
+window.PK_I18N={t,lang:()=>LANG,set,onChange:f=>subs.push(f),apply};
+if(window.Site&&Site.onLang)Site.onLang(l=>set(l,true));
+function init(){apply();const sel=document.getElementById('langSel');if(sel)sel.addEventListener('change',()=>set(sel.value))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener('click',e=>{
+  const tips=document.getElementById('tips');
+  if(e.target.closest('#btnTips')){tips.classList.add('show')}
+  else if(e.target.closest('#btnTipsClose')||e.target===tips){tips.classList.remove('show')}
+  else if(e.target.closest('#btnGuide')){tips.classList.remove('show');const g=document.getElementById('guide');
+    if(matchMedia('(min-width:1024px) and (min-height:560px)').matches){if(g)g.scrollIntoView({behavior:'smooth'});return}
+    document.documentElement.classList.add('guide-open');if(g)g.scrollTop=0}
+  else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
+})();
+</script>
+<script src="game.js"></script>
+<script>
+// 平台接入：分享 + 左上角「返回」
+(() => {
+  const tr = window.PK_I18N.t;
+  const b = document.getElementById('btnShare');
+  if (b && window.Site) {
+    b.addEventListener('click', () => {
+      const n = (document.getElementById('score').textContent || '').match(/\d+/);
+      const text = n && +n[0] ? tr('share.score', { s: n[0] }) : tr('share.plain');
+      Site.share({ title: tr('name'), text, url: Site.shareUrlFor('games/bubble-wrap/') });
+    });
+  } else if (b) b.remove();
+  const back = document.getElementById('gback');
+  const a = document.getElementById('btnBack');
+  if (back && a && window.Site) {
+    back.hidden = false;
+    a.addEventListener('click', e => {
+      let fromHome = false;
+      try { const r = new URL(document.referrer); fromHome = r.origin === location.origin && r.pathname === new URL(a.href).pathname; } catch (err) {}
+      if (fromHome && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  }
+})();
+</script>
+<script src="../../ad.js"></script>
+</body>
+</html>

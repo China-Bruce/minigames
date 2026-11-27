@@ -173,6 +173,9 @@ if [ "${SKIP_DOMAIN:-0}" != 1 ]; then
   check "https://$DOMAIN/games/pupu-nose/" 200 || FAIL=1
   check "https://$DOMAIN/zh/games/pluck-pluck/" 200 || FAIL=1
   check "https://$DOMAIN/zh/games/lemon-foosball/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/mud-pig-wash/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/soap-cutting/" 200 || FAIL=1
+  check "https://$DOMAIN/zh/games/bubble-wrap/" 200 || FAIL=1
   check "https://$DOMAIN/api/health" 200 || FAIL=1
   check "https://www.$DOMAIN/games/pupu-nose/" 301 300 || FAIL=1
 fi
