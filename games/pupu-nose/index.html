@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffd9e4">
 <title>噗噗鼻 · 给鼻子挤黑头的解压小游戏 | 指尖小游戏</title>
-<meta name="description" content="噗噗鼻：免下载的解压网页小游戏。按住黑头两指一捏，“噗”地挤出来；顽固黑头用镊子慢慢拔出一整条，挤干净后敷面膜放烟花。手机电脑都能玩。">
+<meta name="description" content="噗噗鼻：免下载的解压网页小游戏。按住黑头两指一捏，“噗”地挤出来；顽固黑头用镊子慢慢拔出一整条，挤干净后放烟花庆祝。手机电脑都能玩。">
 <link rel="canonical" href="https://china-bruce.github.io/minigames/games/pupu-nose/">
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -21,7 +21,7 @@
   "@context": "https://schema.org",
   "@type": "VideoGame",
   "name": "噗噗鼻",
-  "description": "给鼻子挤黑头的解压小游戏：两指挤压、镊子拔出、敷面膜通关。",
+  "description": "给鼻子挤黑头的解压小游戏：两指挤压、镊子拔出，挤干净后放烟花通关。",
   "url": "https://china-bruce.github.io/minigames/games/pupu-nose/",
   "image": "https://china-bruce.github.io/minigames/games/pupu-nose/icon.png",
   "inLanguage": "zh-Hans",
@@ -84,8 +84,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .tool .ds{font-size:10px;opacity:.7}
 .tool.on{background:linear-gradient(#ffd0de,#ffb3c8);border-color:#ff7fa3;transform:translateY(-3px);box-shadow:0 4px 0 #ff7fa3}
 #tools.hidden{display:none}
-#tonerTip{display:none;text-align:center;font-weight:800;font-size:15px;padding:12px;background:#fffc;border-radius:18px;border:3px solid #aef0dc}
-#tonerTip.show{display:block}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#fff6f9cc,#ffd0dfdd);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5}
 .ov.show{display:flex}
 #result{justify-content:flex-end;padding-bottom:max(24px,env(safe-area-inset-bottom));background:linear-gradient(#fff0 50%,#ffe3ecf2 66%);backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -142,7 +140,6 @@ html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
       <button class="tool" data-tool="vacuum"><span class="ic">🌀</span><span class="nm">吸黑头仪</span><span class="ds">按住拖动吸</span></button>
       <button class="tool" data-tool="scrub"><span class="ic">🧼</span><span class="nm">洁面</span><span class="ds">来回搓泡泡</span></button>
     </div>
-    <div id="tonerTip">🧴 用手指涂满整个鼻子：敷上爽肤面膜！</div>
   </div>
 
   <div class="ov show" id="start">
@@ -152,7 +149,7 @@ html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
     <div class="steps">
       <div>👆 <b>用手挤</b>：按住黑头，两根手指从两侧<b>合拢</b>，压力条进<b>绿区</b>时<b>松手</b>，“噗”地挤出来！手机可<b>双指</b>在黑头两侧一起按，更快。</div>
       <div>🔧 大个<b>顽固黑头</b>挤一下只会<b>冒头</b>，换 <b>镊子</b> 夹住、<b>慢慢拉</b>出一长条（拉太快会断！）。硬邦邦的先 🧼洁面软化。</div>
-      <div>🌀 <b>吸黑头仪</b>按住拖动吸。全部干净后会放烟花，再 <b>🧴涂面膜</b>！电脑用<b>滚轮放大</b>，空白处拖动或右键/中键/空格拖动查看。</div>
+      <div>🌀 <b>吸黑头仪</b>按住拖动吸。全部挤干净后会放烟花庆祝！电脑用<b>滚轮放大</b>，空白处拖动或右键/中键/空格拖动查看。</div>
     </div>
     <button class="btn" id="btnStart" disabled>加载中…</button>
     <div id="best"></div>
@@ -337,7 +334,7 @@ function startLevel(lv){
   ptrs.clear();
   selectTool('squeeze',true);
   $('result').classList.remove('show');$('start').classList.remove('show');
-  $('tools').classList.remove('hidden');$('tonerTip').classList.remove('show');
+  $('tools').classList.remove('hidden');
   $('pwrap').style.display='';
   $('lvl').textContent='第'+lv+'关 · '+G.nose.name+(lv>4?' · 加强版':'');
   G.firstPop=false;G.expr='happy';G.exprT=0;G.fgOut=[];G.retr=[];G.emHint=false;resetView();G.fw=[];G.fwOn=false;G.fwT=0;
@@ -527,10 +524,10 @@ cv.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'&&e.pressure>.02&&e.pressure!==.5)p.force=.6+e.pressure*.9;
   ptrs.set(e.pointerId,p);
   if(p.pan){cv.style.cursor='grabbing';return}
-  // 放大后：空白处（不在黑头判定区内）左键/单指拖动 = 平移。挤/镊立即平移；洁面/吸头仪/涂面膜要长按约 300ms 再拖，以免干扰工具拖动。
+  // 放大后：空白处（不在黑头判定区内）左键/单指拖动 = 平移。挤/镊立即平移；洁面/吸头仪要长按约 300ms 再拖，以免干扰工具拖动。
   const onDot=hitSpot(d.x,d.y);
   const leftOrTouch=(e.button===0||e.pointerType==='touch');
-  const dragTool=(G.phase==='toner')||(G.phase==='play'&&(G.tool==='scrub'||G.tool==='vacuum'));
+  const dragTool=(G.phase==='play'&&(G.tool==='scrub'||G.tool==='vacuum'));
   if(Z>1.01&&leftOrTouch&&!onDot){
     if(!dragTool){p.pan=true;cv.style.cursor='grabbing';return}
     p.maybePan=true;
@@ -549,7 +546,7 @@ cv.addEventListener('pointerdown',e=>{
       if(!p.target){tone(200,.05,'sine',.05);}}
     if(p.tool==='tweezer')grabAt(p);
     if(p.tool==='scrub'&&!p.maybePan)scrubAt(p,0);
-  }else if(G.phase==='toner'&&!p.maybePan)tonerAt(p);
+  }
 },{passive:false});
 cv.addEventListener('pointermove',e=>{
   const d=toD(e);
@@ -590,7 +587,7 @@ cv.addEventListener('pointermove',e=>{
     }
   }
   if(G.phase==='play'&&p.tool==='scrub')scrubAt(p,Math.hypot(p.x-p.px,p.y-p.py));
-  else if(G.phase==='toner')tonerAt(p);
+  
 },{passive:false});
 function release(e){
   const p=ptrs.get(e.pointerId);if(!p)return;
@@ -701,18 +698,6 @@ function scrubAt(p,dist){
       if(before<.6&&s.soft>=.6&&s.tough){popup(s.x,s.y-18,'软化啦！','#3fb7a0',18);tone(880,.12,'sine',.12,1200)}}}
   if(dist>3&&Math.random()<.2)G.particles.push({x:p.x+rand(-14,14),y:p.y+rand(-14,14),vx:rand(-20,20),vy:-rand(20,60),life:0,max:rand(.5,.9),r:rand(2,5),color:'#fff',g:-10,shape:'ring'});
 }
-function tonerAt(p){
-  const dist=Math.hypot(p.x-p.px,p.y-p.py),n=Math.max(1,Math.ceil(dist/5));
-  for(let i=0;i<=n;i++){
-    const x=lerp(p.px,p.x,i/n),y=lerp(p.py,p.y,i/n),r=36;
-    const g=maskX.createRadialGradient(x*2,y*2,2,x*2,y*2,r*2);g.addColorStop(0,'rgba(150,236,214,.92)');g.addColorStop(.7,'rgba(160,230,220,.88)');g.addColorStop(1,'rgba(170,230,240,0)');
-    maskX.fillStyle=g;maskX.beginPath();maskX.arc(x*2,y*2,r*2,0,6.28);maskX.fill();
-    for(const c of G.cells){if(!c.hit&&Math.hypot(c.x-x,c.y-y)<r*.85){c.hit=true;G.cellsHit++}}
-  }
-  if(dist>3&&Math.random()<.4){G.particles.push({x:p.x+rand(-18,18),y:p.y+rand(-18,18),vx:rand(-15,15),vy:-rand(10,40),life:0,max:rand(.4,.8),r:rand(2,4),color:'#c9fff0',g:0,shape:'star'});if(Math.random()<.15)sSpark()}
-  if(AC&&dist>3)scrG.gain.setTargetAtTime(.05,AC.currentTime,.02);
-}
-
 function selectTool(t,silent){
   G.tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
   if(!silent){tone(660,.08,'triangle',.12);
@@ -785,22 +770,15 @@ function update(dt){
     if(G.combo>0&&G.time-G.lastPop>3)G.combo=0;
   }
   // 痕迹衰减
-  for(let i=G.patches.length-1;i>=0;i--){const p=G.patches[i];p.a-=dt*(G.phase==='toner'||G.phase==='shine'?.8:.28);if(p.a<=0)G.patches.splice(i,1)}
-  // 完成 → 涂面膜
-  if(G.phase==='wait'){G.doneT+=dt;if(G.doneT>1.1){G.phase='toner';$('tools').classList.add('hidden');$('pwrap').style.display='none';$('tonerTip').classList.add('show');
-    ptrs.clear();hint('✨ 全部挤干净！涂面膜吧',4);sClear()}}
-  if(G.phase==='toner'){
-    const cov=G.cells.length?G.cellsHit/G.cells.length:1;G.mask=cov;
-    G.redness=Math.max(0,G.redness-.35*dt);
-    $('tonerTip').textContent='🧴 涂满整个鼻子：面膜覆盖 '+Math.min(100,Math.round(cov*100))+'%';
-    if(cov>=.90){G.phase='shine';G.shineT=0;$('tonerTip').textContent='🧴 面膜完成！';G.expr='sparkle';sClear();vib([30,40,30,40,60])}
-    if(AC&&![...ptrs.values()].some(p=>G.time-p.moveT/1000>=0))scrG.gain.setTargetAtTime(0,AC.currentTime,.1);
-  }
-  if(G.phase==='shine'){
-    G.shineT+=dt;G.redness=Math.max(0,G.redness-.8*dt);
-    G.maskAlpha=clamp(1-(G.shineT-.5)/1.2,0,1);G.shine=clamp((G.shineT-.5)/1.4,0,1);
-    if(Math.random()<dt*22){const a=Math.random()*6.28,rr=Math.sqrt(Math.random())*110;const x=180+Math.cos(a)*rr*G.nose.wf,y=330+Math.sin(a)*rr*1.1;G.particles.push({x,y,vx:0,vy:-12,life:0,max:rand(.5,1),r:rand(3,7),color:'#fff',g:0,shape:'star'});if(Math.random()<.4)sSpark()}
-    if(G.shineT>3.2){showResult()}
+  for(let i=G.patches.length-1;i>=0;i--){const p=G.patches[i];p.a-=dt*.28;if(p.a<=0)G.patches.splice(i,1)}
+  // 全部挤完 → 烟花庆祝后直接结算（不再涂面膜）
+  if(G.phase==='wait'){
+    if(G.doneT===0){$('tools').classList.add('hidden');$('pwrap').style.display='none';ptrs.clear();hint('✨ 全部挤干净！',3);sClear()}
+    G.doneT+=dt;
+    G.shine=clamp(G.doneT/1.4,0,1);
+    G.redness=Math.max(0,G.redness-.8*dt);
+    if(Math.random()<dt*16){const a=Math.random()*6.28,rr=Math.sqrt(Math.random())*110;const x=180+Math.cos(a)*rr*(G.nose.wf||.7),y=(G.ny||330)+Math.sin(a)*rr*1.1;G.particles.push({x,y,vx:0,vy:-12,life:0,max:rand(.5,1),r:rand(3,7),color:'#fff',g:0,shape:'star'});if(Math.random()<.35)sSpark()}
+    if(G.doneT>3.0)showResult();
   }
   if(G.phase==='clear'){G.shine=1}
   for(let i=G.fgOut.length-1;i>=0;i--){const o=G.fgOut[i];o.t+=dt;if(o.t>.32)G.fgOut.splice(i,1)}
@@ -963,7 +941,7 @@ function drawNose(){
   }
   ctx.restore();
   // 按压凹陷
-  if(G.phase==='play'||G.phase==='toner'){
+  if(G.phase==='play'){
     for(const p of ptrs.values()){
       if(!p.down)continue;
       const t=p.target&&!p.target.cleared?p.target:null;
@@ -1214,7 +1192,6 @@ function drawTools(){
   for(const o of G.fgOut){const q=clamp(o.t/.3,0,1),e=1-(1-q)*(1-q);drawFingerPair(o.x,o.y,lerp(o.gap,o.R*2+70,e),1-q,0,o.R)}
   for(const p of ptrs.values()){
     if(!p.down)continue;
-    if(G.phase==='toner'){ctx.save();ctx.fillStyle='rgba(150,236,214,.7)';ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,18,0,6.28);ctx.fill();ctx.stroke();ctx.restore();continue}
     if(p.tool==='vacuum'){
       ctx.save();ctx.translate(p.x,p.y);
       const g=ctx.createRadialGradient(0,0,4,0,0,26);g.addColorStop(0,'rgba(120,200,255,.15)');g.addColorStop(1,'rgba(120,200,255,.55)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,26,0,6.28);ctx.fill();
