@@ -1,6 +1,7 @@
 /*
  * net.js —— 可复用的 PeerJS 联机模块（浏览器 WebRTC 直连，不自建服务器）。
- * 只有玩家点「联机」时才去加载 PeerJS（地址在 config.js 的 peerJsUrl）。
+ * 只有玩家点「联机」时才去加载 PeerJS（地址在 config.js 的 peerJsUrl；信令服务器参数在 peerOptions，留空用 PeerJS 公共信令）。
+ * 联机不经过本站后端（/api），对局数据在两个浏览器之间直连。
  *
  * 用法（游戏页）：
  *   <script src="../../net.js"></script>
@@ -89,7 +90,7 @@
   async function host(h) {
     h = h || {};
     await loadPeer();
-    const peer = new Peer();
+    const peer = (C.peerOptions ? new Peer(C.peerOptions) : new Peer());
     let conn = null;
     const room = wrap(peer, () => conn);
     await new Promise((ok, ng) => {
@@ -113,7 +114,7 @@
   async function join(roomId, h) {
     h = h || {};
     await loadPeer();
-    const peer = new Peer();
+    const peer = (C.peerOptions ? new Peer(C.peerOptions) : new Peer());
     let conn = null;
     const room = wrap(peer, () => conn);
     await new Promise((ok, ng) => {

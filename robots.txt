@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
-Sitemap: https://china-bruce.github.io/minigames/sitemap.xml
+Sitemap: https://turnoffbrain.com/sitemap.xml

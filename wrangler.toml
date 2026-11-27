@@ -1,0 +1,14 @@
+# Cloudflare Pages 配置（指尖小游戏 · turnoffbrain.com）
+# 静态站点由 scripts/build.sh 从仓库根目录挑出网站文件复制到 dist/（不含 .apps-script、functions、server、migrations、scripts 等）。
+# 后端 API 在 functions/api/*（Pages Functions），共享代码在 server/。
+# 本地：bash scripts/dev.sh      线上：CLOUDFLARE_API_TOKEN=... bash scripts/cf-deploy.sh
+name = "turnoffbrain"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "turnoffbrain"
+# scripts/cf-deploy.sh 会创建 D1 并把真实 ID 写到这里；本地开发用占位 ID 即可
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

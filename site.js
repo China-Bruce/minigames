@@ -2,13 +2,13 @@
  * site.js —— 每个页面在 <head> 里紧跟 config.js 引入。
  *   <script src="config.js"></script>
  *   <script src="site.js"></script>                      （首页、about 加 data-adsense-verify）
- * 负责：GA4、AdSense 验证代码（仅首页/about）、站点根路径、localStorage 封装、分享、浏览量。
+ * 负责：GA4、AdSense 验证代码（仅首页/about）、站点根路径、localStorage 封装、分享、浏览量（/api/views）。
  * 所有功能在配置留空时安全降级。
  */
 (() => {
   const C = window.SITE_CONFIG || {};
   const me = document.currentScript;
-  // 站点根目录：site.js 所在目录，兼容 github.io/<repo>/ 子路径和自定义域名
+  // 站点根目录：site.js 所在目录（turnoffbrain.com 上就是 /）
   const ROOT = me ? new URL('./', me.src).href : new URL('./', location.href).href;
   const ROOT_PATH = new URL(ROOT).pathname; // 例如 /minigames/ 或 /
 
@@ -96,14 +96,19 @@
     catch (e) { return { format: n => String(n) }; }
   })();
 
-  // 游戏页：counter 模式下打开即计一次（每个会话只计一次）
+  // 游戏页：counter 模式下打开即 POST /api/views 计一次（每个浏览器会话只发一次，服务端再按 IP/天去重）
   function pingView() {
     if (!C.viewsUrl || C.viewsMode !== 'counter') return;
     const path = location.pathname.startsWith(ROOT_PATH)
       ? '/' + location.pathname.slice(ROOT_PATH.length) : location.pathname;
     const k = 'site:pinged:' + path;
     try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
-    fetch(C.viewsUrl + (C.viewsUrl.includes('?') ? '&' : '?') + 'path=' + encodeURIComponent(path)).catch(() => {});
+    fetch(C.viewsUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ path }),
+      keepalive: true,
+    }).catch(() => {});
   }
 
   window.Site = {

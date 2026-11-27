@@ -17,14 +17,5 @@ a{display:inline-block;margin-top:14px;padding:10px 22px;border-radius:999px;bac
   <p>这个页面不见了，可能游戏改名或下线了。</p>
   <a id="home" href="/">返回指尖小游戏首页</a>
 </div>
-<script>
-// 404 页会出现在任意深度的路径下，相对链接不可靠：
-// github.io 项目站点的根是 /<仓库名>/，自定义域名的根是 /
-(() => {
-  const seg = location.pathname.split('/').filter(Boolean)[0];
-  const base = /\.github\.io$/.test(location.hostname) && seg ? '/' + seg + '/' : '/';
-  document.getElementById('home').href = base;
-})();
-</script>
 </body>
 </html>

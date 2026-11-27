@@ -6,13 +6,13 @@
 <title>隐私政策 · 指尖小游戏</title>
 <meta name="description" content="指尖小游戏隐私政策：本地存储、Google Analytics、Google AdSense 广告 Cookie、排行榜与联机数据说明。">
 <meta name="theme-color" content="#fff7f2">
-<link rel="canonical" href="https://china-bruce.github.io/minigames/privacy.html">
+<link rel="canonical" href="https://turnoffbrain.com/privacy">
 <link rel="icon" href="icon.png" type="image/png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="指尖小游戏">
 <meta property="og:title" content="隐私政策 · 指尖小游戏">
-<meta property="og:url" content="https://china-bruce.github.io/minigames/privacy.html">
-<meta property="og:image" content="https://china-bruce.github.io/minigames/icon.png">
+<meta property="og:url" content="https://turnoffbrain.com/privacy">
+<meta property="og:image" content="https://turnoffbrain.com/icon.png">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="style.css">
 <script src="config.js"></script>
@@ -22,13 +22,13 @@
 <header class="site-header">
   <div class="in">
     <a class="logo" href="./"><img src="icon.png" alt="" width="34" height="34">指尖小游戏 <small>FingerPlay</small></a>
-    <nav><a href="./">全部游戏</a><a href="about.html">关于 / 联系</a><a href="privacy.html">隐私政策</a></nav>
+    <nav><a href="./">全部游戏</a><a href="about">关于 / 联系</a><a href="privacy">隐私政策</a></nav>
   </div>
 </header>
 <main class="prose">
 <h1>隐私政策</h1>
 <p class="updated">最后更新：2026 年 11 月 27 日</p>
-<p>本隐私政策说明指尖小游戏（以下简称“本站”，网址 https://china-bruce.github.io/minigames/ 及今后启用的自有域名）在你使用网站时会处理哪些信息、为什么处理，以及你可以做什么选择。使用本站即表示你同意本政策。</p>
+<p>本隐私政策说明指尖小游戏（以下简称“本站”，网址 https://turnoffbrain.com/）在你使用网站时会处理哪些信息、为什么处理，以及你可以做什么选择。使用本站即表示你同意本政策。</p>
 
 <h2>1. 保存在你浏览器里的数据</h2>
 <p>本站不需要注册账号。游戏的最高分、关卡进度、音效开关，以及首页的“收藏”“最近玩过”和排序方式，都只通过浏览器的 localStorage 保存在<b>你自己的设备上</b>，不会上传到本站服务器。清除浏览器网站数据即可全部删除。</p>
@@ -44,14 +44,15 @@
 </ul>
 <p>如本站向欧洲经济区、英国和瑞士的访客投放广告，会在加载广告前通过经 Google 认证的同意管理平台征求你的同意，你可以拒绝个性化广告；未获同意前不会加载 Google 广告代码。</p>
 
-<h2>4. 浏览量与排行榜（Google Apps Script / Google 表格）</h2>
-<p>首页显示的浏览量由一个 Google Apps Script 接口提供。部分游戏若提供在线排行榜：只有当你主动点击“登记成绩”时，才会把你填写的昵称、分数和一串用于防止重复提交的随机设备编号发送到我们的 Google 表格；排行榜上的昵称和分数对所有人公开可见。请不要在昵称里填写真实姓名等个人信息。我们有权删除不适当的记录。如需删除你的记录，请通过下方联系方式告知。</p>
+<h2>4. 浏览量与排行榜</h2>
+<p>首页显示的浏览量由本站自己的接口（运行在 Cloudflare 上）统计：打开游戏页时，浏览器会把游戏的路径发送给接口计数一次。为了去重和防止刷量，接口会使用你的 IP 地址的<b>加盐哈希值</b>（不保存原始 IP），去重记录约 3 天后自动删除。</p>
+<p>部分游戏若提供在线排行榜：只有当你主动点击“登记成绩”时，才会把你填写的昵称、分数和一串保存在你浏览器里的随机设备编号发送到本站的数据库（Cloudflare D1），同时记录 IP 的加盐哈希用于防刷。排行榜上的昵称和分数对所有人公开可见。请不要在昵称里填写真实姓名等个人信息。我们有权删除不适当的记录。如需删除你的记录，请通过下方联系方式告知。</p>
 
 <h2>5. 联机对战（PeerJS / WebRTC）</h2>
 <p>部分游戏提供联机对战。联机时，你的浏览器会通过 PeerJS 的公共信令服务器与对手建立点对点（WebRTC）直连，对局数据在双方浏览器之间直接传输，本站不保存对局内容。建立直连时，你和对手可能会看到彼此的 IP 地址。</p>
 
 <h2>6. 第三方服务与托管</h2>
-<p>本站托管于 GitHub Pages，游戏所需的部分脚本库从 jsDelivr 等公共 CDN 加载。这些服务商可能为提供服务和安全目的记录访问日志（例如 IP 地址）。</p>
+<p>本站托管于 Cloudflare（Cloudflare Pages / Workers / D1），游戏所需的部分脚本库从 jsDelivr 等公共 CDN 加载。这些服务商可能为提供服务和安全目的记录访问日志（例如 IP 地址）。</p>
 
 <h2>7. 儿童</h2>
 <p>本站游戏适合大众休闲娱乐，但不针对 13 岁以下儿童收集个人信息。如果你认为儿童向我们提交了个人信息，请联系我们删除。</p>
@@ -65,10 +66,10 @@
 <footer class="site-footer">
   <div class="in">
     <a href="./">全部游戏</a>
-    <a href="about.html">关于我们</a>
-    <a href="about.html#contact">联系方式</a>
-    <a href="privacy.html">隐私政策</a>
-    <a href="terms.html">使用条款</a>
+    <a href="about">关于我们</a>
+    <a href="about#contact">联系方式</a>
+    <a href="privacy">隐私政策</a>
+    <a href="terms">使用条款</a>
     <span class="copy">© 2026 指尖小游戏 FingerPlay</span>
   </div>
 </footer>

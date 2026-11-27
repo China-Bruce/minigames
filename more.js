@@ -26,7 +26,7 @@
   let listPromise = null;
   function loadList() {
     if (!listPromise) {
-      listPromise = fetch(ROOT + 'index.html', { cache: 'force-cache' })
+      listPromise = fetch(ROOT, { cache: 'no-cache' })
         .then(r => r.ok ? r.text() : '')
         .then(html => {
           const doc = new DOMParser().parseFromString(html, 'text/html');
