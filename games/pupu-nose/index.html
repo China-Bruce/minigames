@@ -1525,8 +1525,8 @@ let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(G.phase==='menu'){
-    // 开始画面被半透明遮罩盖住：每 0.5 秒重画一次就够，省电，也避免低端机持续占满主线程
-    if(now-menuDrawT<500){requestAnimationFrame(frame);return}
+    // 开始画面被半透明遮罩盖住、画面静止：只在加载完和窗口尺寸变化后画一次，省电，也不持续占满主线程
+    if(menuDrawT>=0){requestAnimationFrame(frame);return}
     menuDrawT=now;G.time+=dt;G.shake=0;if(!G.path){buildNose(NOSES[0]);G.spots=genSpots(1).slice(0,9)}}
   else update(dt);
   loops();render();requestAnimationFrame(frame);
