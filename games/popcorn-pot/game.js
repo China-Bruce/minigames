@@ -1483,7 +1483,7 @@
 "en": "A shark?",
 "ja": "サメ？"
 },
-"嘱～": {
+"嘎～": {
 "en": "Squeak~",
 "ja": "キュッ～"
 },
@@ -1499,7 +1499,7 @@
 "en": "The tub is full — some ducks fell on the floor",
 "ja": "浴槽がいっぱい。床に落ちたアヒルも"
 },
-"点鸭子，听它「嘱」一声～": {
+"点鸭子，听它「嘎」一声～": {
 "en": "Tap a duck and hear it squeak~",
 "ja": "アヒルをタップして「キュッ」を聞こう～"
 },

@@ -1483,7 +1483,7 @@
 "en": "A shark?",
 "ja": "サメ？"
 },
-"嘱～": {
+"嘎～": {
 "en": "Squeak~",
 "ja": "キュッ～"
 },
@@ -1499,7 +1499,7 @@
 "en": "The tub is full — some ducks fell on the floor",
 "ja": "浴槽がいっぱい。床に落ちたアヒルも"
 },
-"点鸭子，听它「嘱」一声～": {
+"点鸭子，听它「嘎」一声～": {
 "en": "Tap a duck and hear it squeak~",
 "ja": "アヒルをタップして「キュッ」を聞こう～"
 },
@@ -2804,9 +2804,13 @@
             }
             if (b.stuck && G.shakeT <= 0) {
                 // climb and pile on dog
-                var targetY = layout.dogY - 20 - pile * 0.35;
+                var rawY = layout.dogY - 20 - pile * 0.35;
+                var minY = Math.max(170, layout.dogY - 150) + (i % 7) * 6;
+                var over = Math.max(0, minY - rawY);
+                var targetY = Math.max(rawY, minY);
+                var spread = 50 + Math.min(70, over * 0.25);
                 b.y += (targetY - b.y + Math.sin(b.wob) * 2) * 2 * dt;
-                b.x += (layout.dogX + Math.sin(b.wob * 0.7 + i) * 50 - b.x) * 1.2 * dt;
+                b.x += (layout.dogX + Math.sin(b.wob * 0.7 + i) * spread - b.x) * 1.2 * dt;
                 pile += b.r;
             } else {
                 b.x += b.vx * dt + Math.sin(b.wob) * 8 * dt;

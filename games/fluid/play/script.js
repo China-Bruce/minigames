@@ -1,3 +1,4 @@
+window.ga = window.ga || function () {};
 /*
 MIT License
 

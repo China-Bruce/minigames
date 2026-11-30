@@ -59,12 +59,14 @@ function prog(frag, uniforms) {
   })
 }
 
+const LOWPOWER = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches  // 触屏设备（手机/平板）
+
 class Suminagashi {
   constructor(canvas, opts = {}) {
     this.config = {
-      SIM_RES: 256,
-      DYE_RES: 1280,
-      PRESSURE_ITER: 28,
+      SIM_RES: LOWPOWER ? 160 : 256,      // 手机降分辨率，减轻发热和掉帧
+      DYE_RES: LOWPOWER ? 720 : 1280,
+      PRESSURE_ITER: LOWPOWER ? 18 : 28,
       VEL_DISSIPATION: 0.16,
       DYE_DISSIPATION: 0.0,    // 关掉染料消散：墨一旦落下就永久留得住（疗愈场景要“留得住”，不留白漂回纸色）；想擦用白色墨。
       CURL: 14,
@@ -84,7 +86,7 @@ class Suminagashi {
       stencil: false,
       preserveDrawingBuffer: true, // 用于 toDataURL 截图
     })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOWPOWER ? 1.25 : 2))
     this.renderer.autoClear = false
 
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)

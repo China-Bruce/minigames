@@ -143,3 +143,10 @@ body.theme-elev{
   --ov:rgba(20,18,16,.55);--h1:#ffcc66;--h1-edge:#8a5a18;--sub:#fff4d8;
   --btn1:#ffd36a;--btn2:#e8a83a;--btn-edge:#a86a12;--mini-edge:#c4a878;
 }
+
+/* 手机：标题和计数不折行，提示气泡不压标题 */
+@media (max-width:520px){
+  #top .col{min-width:0;flex:1 1 auto}
+  #lvl,#titleStat,#titleHud{font-size:19px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 196px)}
+  #tally{white-space:nowrap;font-size:12px}
+}

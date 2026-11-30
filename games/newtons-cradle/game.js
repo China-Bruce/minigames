@@ -146,11 +146,11 @@ const G = { ready: true, get count() { return count; }, get round() { return rou
 window.__game.G = G;
 
 /* 牛顿摆：拖起一颗球放手，“咔——咔——”一颗接一颗传下去 */
-let cc2 = 0, ccd = 0, B = [], L = 250, R = 28, px0 = 0, py0 = 150, held = -1, bgc = null, NBL = 5;
+let MAXTH = 1.35, cc2 = 0, ccd = 0, B = [], L = 250, R = 28, px0 = 0, py0 = 150, held = -1, bgc = null, NBL = 5;
 const BALLS = [(i) => [[232, 236, 244], [120, 126, 140]], (i) => [[246, 214, 120], [150, 104, 30]], (i) => [[[240, 80, 80], [250, 190, 60], [90, 200, 120], [70, 150, 240], [190, 110, 230]][i], null]];
 function ballCol(i) { const k = (round - 1) % 3; if (k === 2) { const c = [[240, 80, 80], [250, 190, 60], [90, 200, 120], [70, 150, 240], [190, 110, 230]][i]; return [shade(c, .4), shade(c, -.4), c]; } return k === 0 ? [[246, 248, 252], [90, 96, 110], [190, 196, 208]] : [[255, 240, 190], [130, 90, 24], [226, 176, 70]]; }
 function layout() {
-  R = Math.min(32, CW / 13); L = Math.min(300, CH * .36); px0 = CW / 2; py0 = 160; B = []; for (let i = 0; i < NBL; i++) B.push({ ax: px0 + (i - 2) * 2 * R, th: 0, w: 0 }); held = -1; setCount(0);
+  R = Math.min(32, CW / 16); L = Math.min(300, CH * .36, CW * .62); px0 = CW / 2; py0 = Math.max(160, Math.round((CH - (L + R + 40)) / 2 - 40)); MAXTH = Math.min(1.35, Math.asin(Math.min(.976, Math.max(.25, (CW / 2 - 8 - 3 * R) / L)))); B = []; for (let i = 0; i < NBL; i++) B.push({ ax: px0 + (i - 2) * 2 * R, th: 0, w: 0 }); held = -1; setCount(0);
   bgc = mkc(CW, CH); const b = bgc.getContext('2d'); const g = b.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#2a2f3d'); g.addColorStop(1, '#14161e'); b.fillStyle = g; b.fillRect(0, 0, CW, CH);
   const fx0 = px0 - R * 7, fx1 = px0 + R * 7, top = py0 - 10, fl = py0 + L + R + 30;
   b.fillStyle = '#1b1d25'; rr(b, fx0 - 14, fl, fx1 - fx0 + 28, 18, 6); b.fill(); const mg = b.createLinearGradient(0, top - 14, 0, top + 10); mg.addColorStop(0, '#d8dce6'); mg.addColorStop(1, '#6a707e'); b.fillStyle = mg;
@@ -161,12 +161,12 @@ function onResize() { layout(); }
 const bpx = (b) => b.ax + Math.sin(b.th) * L, bpy = (b) => py0 + Math.cos(b.th) * L;
 function clack(v) { if (clock - cc2 < .05) return; cc2 = clock; const a = Math.min(1, v / 400); tone('sine', rand(2200, 2500), 2000, .12, .06 + a * .2); tone('sine', rand(4600, 5200), 4000, .05, .04 + a * .08); noise(.02, .06 + a * .1, 'highpass', 5000, 5000, 1); thump(rand(500, 560), .03 + a * .08, .02); bump(); if (count >= 150) G.finish(); }
 bindInput({ hover: false, down(i) { let best = -1, bd = R * 4; B.forEach((b, k) => { const d = hyp(bpx(b) - i.x, bpy(b) - i.y); if (d < bd) { bd = d; best = k; } }); held = best; if (best >= 0) { B[best].w = 0; setTh(i); } }, move(i) { if (held >= 0) setTh(i); }, up() { if (held >= 0) { B[held].w = clamp(B[held].w, -12, 12); held = -1; } } });
-function setTh(i) { const b = B[held], old = b.th; b.th = clamp(Math.atan2(i.x - b.ax, i.y - py0), -1.35, 1.35); b.w = lerp(b.w, (b.th - old) * 30, .5); }
+function setTh(i) { const b = B[held], old = b.th; b.th = clamp(Math.atan2(i.x - b.ax, i.y - py0), -MAXTH, MAXTH); b.w = lerp(b.w, (b.th - old) * 30, .5); }
 G.finish = () => finishRound(() => layout());
 function update(dt) {
   clock += dt; const sub = 4, h = dt / sub;
   for (let s = 0; s < sub; s++) {
-    B.forEach((b, k) => { if (k === held) return; b.w += -(26) * Math.sin(b.th) * h; b.w *= Math.pow(.82, h); b.th += b.w * h; });
+    B.forEach((b, k) => { if (k === held) return; b.w += -(26) * Math.sin(b.th) * h; b.w *= Math.pow(.82, h); b.th += b.w * h; if (b.th > MAXTH) { b.th = MAXTH; if (b.w > 0) b.w = 0; } else if (b.th < -MAXTH) { b.th = -MAXTH; if (b.w < 0) b.w = 0; } });
     for (let it = 0; it < 4; it++) for (let k = 0; k < NBL - 1; k++) { const a = B[k], c = B[k + 1], gap = bpx(c) - bpx(a) - 2 * R; if (gap < 0) { const va = a.w * L * Math.cos(a.th), vc = c.w * L * Math.cos(c.th); if (k === held || k + 1 === held) { if (k === held) { c.th -= gap / L; } else { a.th += gap / L; } if (clock - ccd > .1) { ccd = clock; clack(160); } continue; } a.th += gap / L / 2; c.th -= gap / L / 2; if (va - vc > 25) { const t0 = a.w; a.w = c.w * .98; c.w = t0 * .98; clack(va - vc); } } }
   }
   updPT(dt); return true;

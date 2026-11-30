@@ -160,6 +160,7 @@ function layout() {
   b.fillStyle = 'rgba(255,255,255,.6)'; rr(b, 14, CH - 150, CW - 28, 100, 20); b.fill();
 }
 function onResize() { layout(); }
+function rackScale(b) { const gap = (CW - 28) / Math.max(1, rack.length); return Math.min(1, (gap - 12) / (b.w * CWd)); }
 function rackPos(i) { const n = rack.length, gap = (CW - 28) / n; return { x: 14 + gap * (i + .5), y: CH - 100 }; }
 function drawBrick(x, y, w, c, a, studsOnly) { // x,y = 左上；w 格数
   const W = w * CWd - 2, H = BH; ctx.save(); ctx.globalAlpha = a == null ? 1 : a;
@@ -175,7 +176,7 @@ function drop(b, col) {
   const tx = LEFT + col * CWd, ty = BASEY - (lv + 1) * BH; falling.push({ b, col, lv, x: tx, y: held ? held.y : ty - 140, vy: 0, tx, ty, w: b.w }); for (let i = col; i < col + b.w; i++) heights[i] = lv + 1; return true;
 }
 bindInput({ hover: false,
-  down(i) { if (clearing || doneAt >= 0) return; for (let k = 0; k < rack.length; k++) { const p = rackPos(k), b = rack[k], hw = b.w * CWd / 2 + 8; if (Math.abs(i.x - p.x) < hw && Math.abs(i.y - p.y) < BH + 20) { held = { k, b, x: i.x, y: i.y }; click(.12, 1500); break; } } },
+  down(i) { if (clearing || doneAt >= 0) return; for (let k = 0; k < rack.length; k++) { const p = rackPos(k), b = rack[k], hw = b.w * CWd * rackScale(b) / 2 + 8; if (Math.abs(i.x - p.x) < hw && Math.abs(i.y - p.y) < BH + 20) { held = { k, b, x: i.x, y: i.y }; click(.12, 1500); break; } } },
   move(i) { if (held) { held.x = i.x; held.y = i.y; } },
   up(i) { if (!held) return; const b = held.b, col = snapCol(held.x, b.w); const h0 = held; if (held.y < CH - 190) { if (drop(b, col)) { rack[h0.k] = newBrick(); } } held = null; } });
 G.finish = () => { if (clearing || doneAt >= 0) return; for (let c = 0; c < NCOL; c++) heights[c] = LEVELS; clearing = { t: 0 }; finishRound(() => { rack = []; layout(); }); };
@@ -191,7 +192,7 @@ function render() {
   for (const t of tower) { const x = LEFT + t.col * CWd, y = BASEY - (t.lv + 1) * BH; ctx.save(); if (t.dx != null) { ctx.translate(x + t.w * CWd / 2 + t.dx, y + BH / 2 + t.dy); ctx.rotate(t.rot); ctx.translate(-(x + t.w * CWd / 2), -(y + BH / 2)); } drawBrick(x, y + t.sq * 3, t.w, t.c); ctx.restore(); }
   for (const f of falling) drawBrick(f.x, f.y, f.w, f.b.c);
   if (held) { const b = held.b, col = snapCol(held.x, b.w), lv = landing(col, b.w); if (lv < LEVELS && held.y < CH - 190) { ctx.strokeStyle = 'rgba(40,90,160,.5)'; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; rr(ctx, LEFT + col * CWd, BASEY - (lv + 1) * BH, b.w * CWd - 2, BH, 5); ctx.stroke(); ctx.setLineDash([]); } }
-  rack.forEach((b, k) => { if (held && held.k === k) return; const p = rackPos(k); drawBrick(p.x - b.w * CWd / 2, p.y - BH / 2, b.w, b.c); });
+  rack.forEach((b, k) => { if (held && held.k === k) return; const p = rackPos(k), sc = rackScale(b); ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, sc); drawBrick(-b.w * CWd / 2, -BH / 2, b.w, b.c); ctx.restore(); });
   if (held) drawBrick(held.x - held.b.w * CWd / 2, held.y - BH / 2 - 30, held.b.w, held.b.c);
   drawPT();
 }

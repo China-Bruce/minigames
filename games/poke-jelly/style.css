@@ -126,3 +126,11 @@ h1{
   .steps div{padding:6px 10px;font-size:12.5px}
   .btn{font-size:18px;padding:10px 28px}
 }
+
+/* 手机：标题和计数不折行，提示气泡不压标题 */
+@media (max-width:520px){
+  #top .col{min-width:0;flex:1 1 auto}
+  #lvl,#titleStat,#titleHud{font-size:19px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 196px)}
+  #tally{white-space:nowrap;font-size:12px}
+}
+#hint{top:auto;bottom:calc(132px + env(safe-area-inset-bottom));white-space:normal;max-width:calc(100% - 32px);text-align:center}

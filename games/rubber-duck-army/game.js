@@ -1483,7 +1483,7 @@
 "en": "A shark?",
 "ja": "サメ？"
 },
-"嘱～": {
+"嘎～": {
 "en": "Squeak~",
 "ja": "キュッ～"
 },
@@ -1499,7 +1499,7 @@
 "en": "The tub is full — some ducks fell on the floor",
 "ja": "浴槽がいっぱい。床に落ちたアヒルも"
 },
-"点鸭子，听它「嘱」一声～": {
+"点鸭子，听它「嘎」一声～": {
 "en": "Tap a duck and hear it squeak~",
 "ja": "アヒルをタップして「キュッ」を聞こう～"
 },
@@ -2662,7 +2662,7 @@
             addFloater(x, y - r, T('宇航员！'), '#4a6a9a');
         } else if (kind === 'cool') addFloater(x, y - r, T('酷鸭～'), '#333');
         else if (kind === 'shark') addFloater(x, y - r, T('鲨鱼？'), '#5a7a8a');
-        else addFloater(x, y - r, T('嘱～'), '#5a3a22');
+        else addFloater(x, y - r, T('嘎～'), '#5a3a22');
         if (ducks.length + floorDucks.length > SAVE.best) SAVE.best = ducks.length + floorDucks.length;
         persist();
         if (ducks.length === 20) showHint(T('军团开始集结啦！'), 2);
@@ -2714,7 +2714,7 @@
         G.mamaT = 0;
         $('start').classList.remove('show');
         resetDucks();
-        showHint(T('点鸭子，听它「嘱」一声～'), 2.6);
+        showHint(T('点鸭子，听它「嘎」一声～'), 2.6);
         ui();
     }
 

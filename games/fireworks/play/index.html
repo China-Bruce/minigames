@@ -1432,5 +1432,19 @@ Copyright (c) 2025-2027 Yuliya Kolesnikova <0009-0000-6151-7415@orcid.org>
         scheduleLaunch(() => launchFirework(viewW * 0.7, viewH * 0.4), 800);
         scheduleLaunch(() => launchFirework(viewW * 0.5, viewH * 0.25), 1100);
     </script>
+<script>
+(function(){
+  var lang=(new URLSearchParams(location.search).get('lang')||'en').slice(0,2);
+  var D={
+    zh:{"🎆 Fireworks Show":"🎆 烟花秀","Click anywhere to launch • Press Space, M, A, F":"点屏幕任意位置放烟花","⚙️ Settings":"⚙️ 设置","Particle Count:":"粒子数量：","Explosion Size:":"爆炸大小：","Trail Length:":"拖尾长度：","Auto Launch Speed:":"自动发射间隔：","Gravity:":"重力：","✨ Glitter Trails":"✨ 闪光拖尾","🌈 Screen Flash":"🌈 屏幕闪光","🔊 Sound FX":"🔊 音效","Colors":"颜色","Explosion Pattern":"爆炸形状","Circle":"圆形","Heart":"爱心","Star":"星星","Ring":"圆环","Double":"双层","Willow":"垂柳","Chrysanth":"菊花","Palm":"棕榈","Spiral":"螺旋","Random":"随机","🚀 Launch":"🚀 发射","🔄 Auto Mode":"🔄 自动","💥 Multi Shot":"💥 连发","🎇 Finale":"🎇 压轴","⚙️ Settings":"⚙️ 设置","🗑️ Clear":"🗑️ 清屏"},
+    ja:{"🎆 Fireworks Show":"🎆 花火ショー","Click anywhere to launch • Press Space, M, A, F":"画面のどこかをタップして打ち上げ","⚙️ Settings":"⚙️ 設定","Particle Count:":"粒子の数：","Explosion Size:":"爆発の大きさ：","Trail Length:":"尾の長さ：","Auto Launch Speed:":"自動発射の間隔：","Gravity:":"重力：","✨ Glitter Trails":"✨ キラキラの尾","🌈 Screen Flash":"🌈 画面フラッシュ","🔊 Sound FX":"🔊 効果音","Colors":"色","Explosion Pattern":"爆発の形","Circle":"丸","Heart":"ハート","Star":"星","Ring":"リング","Double":"二重","Willow":"柳","Chrysanth":"菊","Palm":"ヤシ","Spiral":"らせん","Random":"ランダム","🚀 Launch":"🚀 打ち上げ","🔄 Auto Mode":"🔄 オート","💥 Multi Shot":"💥 連発","🎇 Finale":"🎇 フィナーレ","🗑️ Clear":"🗑️ クリア"}
+  }[lang];
+  if(!D)return;
+  document.documentElement.lang=lang;
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];
+  while(n=w.nextNode()){if(n.parentNode.nodeName!=='SCRIPT'&&n.parentNode.nodeName!=='STYLE')list.push(n)}
+  list.forEach(function(n){var t=n.nodeValue.trim();if(t&&D[t])n.nodeValue=n.nodeValue.replace(t,D[t])});
+})();
+</script>
 </body>
 </html>

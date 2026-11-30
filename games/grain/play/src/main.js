@@ -3,6 +3,24 @@
 import { EMPTY, FIRE, WOOD, TOOLS, LUT, FIRE_LUT, pack, elementCss } from "./elements.js";
 import * as sim from "./engine.js";
 
+// ---------- i18n (turnoffbrain: ?lang=en|zh|ja) ----------
+const LANG = (new URLSearchParams(location.search).get("lang") || "en").slice(0, 2);
+const TX = {
+  zh: { names: ["沙子", "水", "火", "酸", "气体", "油", "木头", "石头", "橡皮擦"],
+        d: ["会堆成小山，在液体里下沉。", "会流动，能灭火，遇热变成蒸汽。", "能点燃木头、油和气体，自己会慢慢熄灭。", "会腐蚀沙子、木头、油，慢慢腐蚀石头；遇水会被稀释。", "到处飘散，靠近火会一下子烧起来。", "浮在水面上，流得慢，烧得快。", "固体，会慢慢着火。", "固体，会被酸慢慢腐蚀。", "清除格子。电脑上右键也能擦。"],
+        hint: "选一种元素，在画面上涂画。试试在木板上放火，或者往沙堆上倒酸。", hintEmpty: "选一种元素，开始涂画。",
+        play: "继续", pause: "暂停", eraseSp: "拖过喷口即可移除。", spawn: n => `点一下放一个${n}喷口，它会一直往外冒，直到你擦掉。`,
+        chunks: "显示区块", stats: ["帧率", "粒子", "活动区块", "喷口"],
+        about: "世界由 16×16 的区块组成，静止的区块会休眠，有东西动了才会醒来。打开「显示区块」就能看到。", keys: "" },
+  ja: { names: ["砂", "水", "火", "酸", "ガス", "油", "木", "石", "消しゴム"],
+        d: ["山になり、液体の中では沈みます。", "流れて火を消し、熱で蒸気になります。", "木・油・ガスを燃やし、やがて消えます。", "砂・木・油を溶かし、石もゆっくり削ります。水で薄まります。", "どこへでも漂い、火の近くで一気に燃えます。", "水に浮き、ゆっくり流れ、すぐ燃えます。", "固体。ゆっくり燃え広がります。", "固体。酸で少しずつ削れます。", "セルを消します。右クリックでも消せます。"],
+        hint: "素材を選んで描いてみよう。板に火をつけたり、砂山に酸をかけたり。", hintEmpty: "素材を選んで描いてみよう。",
+        play: "再開", pause: "一時停止", eraseSp: "スポナーの上をなぞると消せます。", spawn: n => `タップで「${n}」のスポナーを置きます。消すまで出続けます。`,
+        chunks: "チャンク表示", stats: ["フレームレート", "粒子", "動いているチャンク", "スポナー"],
+        about: "世界は 16×16 のチャンクでできていて、動きのないチャンクは眠ります。「チャンク表示」で起きる様子が見られます。", keys: "" },
+}[LANG];
+if (TX) TOOLS.forEach((T, i) => { T.name = TX.names[i] || T.name; T.d = TX.d[i] || T.d; });
+
 // ---------- URL options (handy when embedding) ----------
 // ?theme=dark|light   force the panel theme
 // ?scene=empty        start with an empty world
@@ -51,7 +69,8 @@ function toGrid(e) {
 }
 
 const hint = document.getElementById("hint");
-if (emptyStart) hint.textContent = "Pick an element and draw.";
+if (TX) hint.textContent = TX.hint;
+if (emptyStart) hint.textContent = TX ? TX.hintEmpty : "Pick an element and draw.";
 stage.addEventListener("contextmenu", e => e.preventDefault());
 stage.addEventListener("pointerdown", e => {
   stage.setPointerCapture(e.pointerId);
@@ -103,8 +122,8 @@ const btns = TOOLS.map(T => {
 function updateDesc() {
   if (mode === "draw") descEl.textContent = tool.d;
   else descEl.textContent = tool.id === EMPTY
-    ? "Drag over spawners to remove them."
-    : `Click to place a ${tool.name.toLowerCase()} spawner. It keeps pouring until you erase it.`;
+    ? (TX ? TX.eraseSp : "Drag over spawners to remove them.")
+    : (TX ? TX.spawn(tool.name) : `Click to place a ${tool.name.toLowerCase()} spawner. It keeps pouring until you erase it.`);
 }
 function select(T) {
   tool = T;
@@ -127,7 +146,7 @@ function setBrush(v) { brush = Math.max(1, Math.min(24, v)); size.value = brush;
 size.addEventListener("input", () => setBrush(+size.value));
 
 const playBtn = document.getElementById("play"), stepBtn = document.getElementById("step");
-function setPaused(p) { paused = p; playBtn.textContent = p ? "Play" : "Pause"; stepBtn.disabled = !p; }
+function setPaused(p) { paused = p; playBtn.textContent = p ? (TX ? TX.play : "Play") : (TX ? TX.pause : "Pause"); stepBtn.disabled = !p; }
 playBtn.addEventListener("click", () => setPaused(!paused));
 stepBtn.addEventListener("click", () => { stepOnce = true; });
 document.getElementById("clear").addEventListener("click", sim.clearWorld);
@@ -191,3 +210,10 @@ if (!emptyStart) sim.seedScene();
 select(TOOLS[0]); setBrush(6);
 new ResizeObserver(fit).observe(stage);
 requestAnimationFrame(frame);
+
+if (TX) {
+  const cb = document.getElementById("chunks"); if (cb) cb.textContent = TX.chunks;
+  document.querySelectorAll(".stats dt").forEach((dt, i) => { if (TX.stats[i]) dt.textContent = TX.stats[i]; });
+  const ab = document.querySelector(".about"); if (ab) ab.textContent = TX.about;
+  const ks = document.querySelector(".keys"); if (ks) ks.hidden = true;
+}

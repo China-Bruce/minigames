@@ -106,3 +106,10 @@ h1{
 
 #result.ov{background:rgba(255,246,230,0.92)}
 #result .res{max-width:360px;padding:0 12px}
+
+/* 手机：标题和计数不折行，提示气泡不压标题 */
+@media (max-width:520px){
+  #top .col{min-width:0;flex:1 1 auto}
+  #lvl,#titleStat,#titleHud{font-size:19px;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 196px)}
+  #tally{white-space:nowrap;font-size:12px}
+}
