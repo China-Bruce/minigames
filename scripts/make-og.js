@@ -49,24 +49,12 @@ GAMES['fireworks'] = { bg: '#0c0c1e', en: { name: "Fireworks", tag: "Tap the nig
 GAMES['physics-sandbox'] = { bg: '#1b1e28', en: { name: "Physics Sandbox", tag: "Spawn, drag, smash and explode.", site: "Turn Off Brain" },
     zh: { name: "物理沙盒", tag: "生成、拖拽、砸碎、炸掉。", site: "关脑小游戏" },
     ja: { name: "物理サンドボックス", tag: "生み出して、ドラッグして、壊して、爆破する。", site: "脳オフゲーム" } };
-GAMES['stress-relief'] = { bg: '#12080c', en: { name: "Stress Relief", tag: "Pop bubbles, burn a rant, invent an excuse.", site: "Turn Off Brain" },
-    zh: { name: "解压中心", tag: "捏泡泡、烧掉烦心事、编一条借口。", site: "关脑小游戏" },
-    ja: { name: "ストレス発散", tag: "バブルをつぶし、不満を燃やし、言い訳を作る。", site: "脳オフゲーム" } };
-GAMES['particle-life'] = { bg: '#101014', en: { name: "Particle Life", tag: "Colours attract and repel, and patterns appear.", site: "Turn Off Brain" },
-    zh: { name: "粒子生命", tag: "颜色互相吸引或排斥，图案自己长出来。", site: "关脑小游戏" },
-    ja: { name: "パーティクルライフ", tag: "色が引き合い、反発し、模様が現れる。", site: "脳オフゲーム" } };
 GAMES['suika'] = { bg: '#c68e51', en: { name: "Suika", tag: "Drop fruit, merge matches, grow a watermelon.", site: "Turn Off Brain" },
     zh: { name: "合成西瓜", tag: "放下水果，相同的合成，长大成西瓜。", site: "关脑小游戏" },
     ja: { name: "スイカゲーム", tag: "果物を落とし、同じものを合成し、スイカを育てる。", site: "脳オフゲーム" } };
-GAMES['color-buttons'] = { bg: '#1e3a8a', en: { name: "Color Buttons", tag: "Tap the colourful buttons as they pop up.", site: "Turn Off Brain" },
-    zh: { name: "彩色按钮", tag: "冒出来的彩色按钮，一个个点掉。", site: "关脑小游戏" },
-    ja: { name: "カラーボタン", tag: "現れるカラフルなボタンを、タップして消す。", site: "脳オフゲーム" } };
 GAMES['milk-cow'] = { bg: '#b8e4ff', en: { name: "Milk the Cow", tag: "Hold a teat, pull down, and fill the bucket — the cow will moo", site: "Turn Off Brain" },
     zh: { name: "挤牛奶", tag: "按住乳头往下拉，鲜奶滴进木桶，奶牛还会哞哞叫", site: "关脑小游戏" },
     ja: { name: "牛乳しぼり", tag: "乳頭を引いてしぼる。バケツがいっぱいになるまで、牛がモーと鳴く", site: "脳オフゲーム" } };
-GAMES['slime-squish'] = { bg: '#d4f7e0', en: { name: "Slime Squish", tag: "Squish, stretch and jiggle a glossy slime", site: "Turn Off Brain" },
-    zh: { name: "捏史莱姆", tag: "捏、拉、抖，软软的史莱姆", site: "关脑小游戏" },
-    ja: { name: "スライムむにゅむにゅ", tag: "むにゅっと押して、びよーんと伸ばす", site: "脳オフゲーム" } };
 GAMES['keyboard-clack'] = { bg: '#d4e3f7', en: { name: "Keyboard Clack", tag: "Clack away on a clicky mechanical keyboard", site: "Turn Off Brain" },
     zh: { name: "敲键盘", tag: "噼里啪啦敲机械键盘", site: "关脑小游戏" },
     ja: { name: "キーボードカチカチ", tag: "カチカチ鳴らして気持ちいい", site: "脳オフゲーム" } };
@@ -82,27 +70,15 @@ GAMES['pottery-wheel'] = { bg: '#f7ded4', en: { name: "Pottery Wheel", tag: "Sha
 GAMES['high-pressure-wash'] = { bg: '#b7e3f2', en: { name: "Pressure Wash", tag: "Hold to spray and blast the dirt away", site: "Turn Off Brain" },
     zh: { name: "高压水枪洗地", tag: "按住喷射，把脏东西冲得干干净净", site: "关脑小游戏" },
     ja: { name: "高圧洗浄", tag: "押しっぱなしで噴射して、汚れを洗い流す", site: "脳オフゲーム" } };
-GAMES['peel-screen-film'] = { bg: '#e6dff3', en: { name: "Peel the Screen Film", tag: "Peel the film from the corner — slow and satisfying", site: "Turn Off Brain" },
-    zh: { name: "撕手机膜", tag: "从角落慢慢撕开，听那一声嘶啦", site: "关脑小游戏" },
-    ja: { name: "保護フィルム剥がし", tag: "角からゆっくり剥がして、あの音を聞く", site: "脳オフゲーム" } };
 GAMES['peel-orange'] = { bg: '#ffe7c2', en: { name: "Peel an Orange", tag: "Peel the skin, pull the segments apart, and eat", site: "Turn Off Brain" },
     zh: { name: "剥橘子", tag: "把皮剥下来，再一瓣瓣掰开吃掉", site: "关脑小游戏" },
     ja: { name: "みかんの皮むき", tag: "皮をむいて、房を一つずつ分けて食べる", site: "脳オフゲーム" } };
 GAMES['crush-noodles'] = { bg: '#f3e0b8', en: { name: "Crush Instant Noodles", tag: "Crush the brick through the pack, then tear in the seasoning", site: "Turn Off Brain" },
     zh: { name: "捏碎方便面", tag: "隔着包装把面饼捏得粉碎，再撒上调料", site: "关脑小游戏" },
     ja: { name: "カップ麺を砕く", tag: "袋の上から麺を砕いて、スープの素をふりかける", site: "脳オフゲーム" } };
-GAMES['pull-radish'] = { bg: '#8ec8f0', en: { name: "Pull the Radish", tag: "Grab the leaves and pull — it keeps getting longer", site: "Turn Off Brain" },
-    zh: { name: "拔萝卜", tag: "抓住叶子往上拔，越拔越长、越拔越离谱", site: "关脑小游戏" },
-    ja: { name: "大根抜き", tag: "葉をつかんで引っ張り上げる。どんどん長くなっていく", site: "脳オフゲーム" } };
 GAMES['shear-sheep'] = { bg: '#c5e8ff', en: { name: "Shear the Sheep", tag: "Glide the clippers through fluffy wool until the sheep is bare", site: "Turn Off Brain" },
     zh: { name: "给羊剪毛", tag: "用电推子滑过蓬松的羊毛，剪完它会害羞地咩叫", site: "关脑小游戏" },
     ja: { name: "羊の毛刈り", tag: "ふわふわの毛にバリカンを滑らせると、羊ははにかんで鳴く", site: "脳オフゲーム" } };
-GAMES['pet-cat'] = { bg: '#f3d5b0', en: { name: "Pet the Cat", tag: "Stroke with the fur and it purrs; against it, the cat puffs up", site: "Turn Off Brain" },
-    zh: { name: "撸猫", tag: "顺着毛撸会呼噜，逆着毛会炸毛，猫毛还会飘起来", site: "关脑小游戏" },
-    ja: { name: "猫をなでる", tag: "毛並みに沿ってなでるとゴロゴロ、逆なですると逆立つ", site: "脳オフゲーム" } };
-GAMES['bubble-gum'] = { bg: '#ffc2d4', en: { name: "Bubble Gum", tag: "Hold to blow a huge bubble — pop it and it sticks to your face", site: "Turn Off Brain" },
-    zh: { name: "吹泡泡糖", tag: "长按把泡泡吹得大大的，人会被带着飘起来，一破就糊一脸", site: "关脑小游戏" },
-    ja: { name: "ガムの風船", tag: "長押しで大きなガム風船。割れると顔にベタッ", site: "脳オフゲーム" } };
 GAMES['poke-jelly'] = { bg: '#ffd6e8', en: { name: "Poke the Jelly", tag: "Poke, drag, and jiggle — the jelly has a face, and it can get mad", site: "Turn Off Brain" },
     zh: { name: "戳果冻", tag: "戳、拖、弹都会晃，果冻有表情，戳多了会生气", site: "关脑小游戏" },
     ja: { name: "ゼリーをつつく", tag: "つついたり引っ張ったりするとプルプル。顔があって、怒りもする", site: "脳オフゲーム" } };
@@ -115,12 +91,6 @@ GAMES['smash-ice'] = { bg: '#0d2a44', en: { name: "Smash the Ice", tag: "Swing t
 GAMES['fry-egg'] = { bg: '#3a2418', en: { name: "Fry an Egg", tag: "Crack it on the pan and listen to the sizzle", site: "Turn Off Brain" },
     zh: { name: "打蛋煎蛋", tag: "往锅边一磕，听热油滋滋响", site: "关脑小游戏" },
     ja: { name: "卵を割って焼く", tag: "フライパンの縁で割り、油のジュワッという音を聞く", site: "脳オフゲーム" } };
-GAMES['snow-globe'] = { bg: '#1a2840', en: { name: "Snow Globe", tag: "Give it a shake and watch the snow drift down", site: "Turn Off Brain" },
-    zh: { name: "摇雪花球", tag: "轻轻一摇，看雪花缓缓飘落", site: "关脑小游戏" },
-    ja: { name: "スノーグローブ", tag: "やさしく振って、雪がゆっくり舞い落ちるのを見る", site: "脳オフゲーム" } };
-GAMES['elevator-button'] = { bg: '#1c1c24', en: { name: "Mash the Elevator", tag: "This button might do something if you mash it enough", site: "Turn Off Brain" },
-    zh: { name: "疯狂按电梯", tag: "这个按钮，按了说不定有用", site: "关脑小游戏" },
-    ja: { name: "エレベーター連打", tag: "このボタン、連打すれば何か起きるかもしれない", site: "脳オフゲーム" } };
 GAMES['rubber-duck-army'] = { bg: '#9ad8ee', en: { name: "Rubber Duck Army", tag: "Tap a duck, hear a squeak, and hatch another one", site: "Turn Off Brain" },
     zh: { name: "橡皮鸭军团", tag: "按一下鸭子，「嘱」地叫一声，再孵出一只小鸭子", site: "关脑小游戏" },
     ja: { name: "ラバーダック軍団", tag: "アヒルをタップすると「キュッ」。そして子アヒルがもう一羽", site: "脳オフゲーム" } };
@@ -154,18 +124,12 @@ GAMES['zipper'] = { bg: '#d4e3f7', en: { name: "Zipper", tag: "Zip it open and s
 GAMES['domino-topple'] = { bg: '#d4f7e3', en: { name: "Domino Topple", tag: "Knock one over and watch the whole line fall", site: "Turn Off Brain" },
     zh: { name: "推倒骨牌", tag: "轻轻一推，整串骨牌依次倒下", site: "关脑小游戏" },
     ja: { name: "ドミノ倒し", tag: "ひとつ倒せば全部がパタパタ", site: "脳オフゲーム" } };
-GAMES['sweep-leaves'] = { bg: '#f7e4d4', en: { name: "Sweep Leaves", tag: "Sweep rustling leaves into the basket", site: "Turn Off Brain" },
-    zh: { name: "扫落叶", tag: "把沙沙作响的落叶扫进藤筐", site: "关脑小游戏" },
-    ja: { name: "落ち葉掃き", tag: "カサカサの落ち葉をかごへ掃き込む", site: "脳オフゲーム" } };
 GAMES['hammer-nails'] = { bg: '#f7e6d4', en: { name: "Hammer Nails", tag: "Tap to hammer nails flush into the board", site: "Turn Off Brain" },
     zh: { name: "敲钉子", tag: "点一下敲一锤，把钉子敲平", site: "关脑小游戏" },
     ja: { name: "くぎ打ち", tag: "タップして釘を板に打ち込む", site: "脳オフゲーム" } };
 GAMES['stamp-thud'] = { bg: '#f7d4d4', en: { name: "Stamp Thud", tag: "Thump a wooden stamp onto paper again and again", site: "Turn Off Brain" },
     zh: { name: "盖章", tag: "一下一下，把木头章盖在纸上", site: "关脑小游戏" },
     ja: { name: "スタンプぽん", tag: "木のスタンプをぽんぽん押す", site: "脳オフゲーム" } };
-GAMES['slinky'] = { bg: '#e8d4f7', en: { name: "Slinky", tag: "Swing and toss a rainbow slinky that goes ting-ting", site: "Turn Off Brain" },
-    zh: { name: "弹簧圈", tag: "甩动彩虹弹簧圈，叮叮作响", site: "关脑小游戏" },
-    ja: { name: "スリンキー", tag: "虹色のスリンキーを振ってチリンチリン", site: "脳オフゲーム" } };
 GAMES['wind-chimes'] = { bg: '#dad4f7', en: { name: "Wind Chimes", tag: "Brush through the tubes and let them ring", site: "Turn Off Brain" },
     zh: { name: "风铃", tag: "手指拨过铜管，叮铃叮铃", site: "关脑小游戏" },
     ja: { name: "風鈴", tag: "筒をなでるとチリンチリン", site: "脳オフゲーム" } };
