@@ -5,6 +5,7 @@
 const TH = window.THREE;
 const tr = window.PK_I18N.t;
 const $ = id => document.getElementById(id);
+const BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*(\?.*)?$/, '');
 const MANIFEST = {"bell":[["bell_2_1",0.415],["bell_4_1",0.817]],"crash2":[["crash2_4_1",0.562],["crash2_6_1",0.823]],"crash":[["crash_3_2",0.353],["crash_3_1",0.466],["crash_5_1",0.83],["crash_5_2",0.843]],"hhc":[["hhc_3_2",0.188],["hhc_3_1",0.202],["hhc_5_2",0.375],["hhc_5_1",0.42],["hhc_8_1",0.861],["hhc_8_2",0.867]],"hho":[["hho_3_2",0.328],["hho_3_1",0.335],["hho_6_1",0.802],["hho_6_2",0.881]],"hhp":[["hhp_3_1",0.434],["hhp_5_1",0.908]],"kick":[["kick_3_2",0.195],["kick_3_3",0.195],["kick_3_1",0.2],["kick_6_1",0.376],["kick_6_2",0.389],["kick_6_3",0.392],["kick_10_3",0.781],["kick_10_1",0.808],["kick_10_2",0.845]],"ride":[["ride_4_1",0.241],["ride_4_2",0.272],["ride_9_1",0.778],["ride_9_2",0.864]],"rim":[["rim_3_1",0.411],["rim_3_2",0.43],["rim_6_2",0.81],["rim_6_1",0.832]],"snare":[["snare_3_1",0.092],["snare_3_2",0.11],["snare_3_3",0.131],["snare_6_1",0.273],["snare_6_2",0.315],["snare_6_3",0.33],["snare_10_1",0.665],["snare_10_3",0.722],["snare_10_2",0.843]],"t1":[["t1_2_2",0.204],["t1_2_1",0.262],["t1_4_1",0.403],["t1_4_2",0.423],["t1_6_2",0.826],["t1_6_1",0.832]],"t2":[["t2_3_1",0.192],["t2_3_2",0.209],["t2_5_2",0.347],["t2_5_1",0.348],["t2_8_1",0.809],["t2_8_2",0.855]],"t3":[["t3_2_1",0.157],["t3_2_2",0.161],["t3_4_1",0.325],["t3_4_2",0.333],["t3_7_2",0.813],["t3_7_1",0.845]],"xstick":[["xstick_3_1",0.716],["xstick_3_2",0.844]]};
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -74,7 +75,7 @@ function decodeOne(f) {
 function decodeAll() { decodeStarted = true; for (const f in RAW) decodeOne(f); }
 function loadSamples() {
   for (const k in MANIFEST) for (const [f] of MANIFEST[k]) {
-    fetch('assets/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => { RAW[f] = ab; if (AC) decodeOne(f); })
+    fetch(BASE + 'assets/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => { RAW[f] = ab; if (AC) decodeOne(f); })
       .catch(() => { loaded++; progress(); });
   }
 }
@@ -102,12 +103,16 @@ function play(snd, v, when, pan) {
   src.start(t, OFS[f] || 0);
   const list = voices[snd] = voices[snd] || [];
   list.push({ src, g, t });
-  src.onended = () => { const i = list.findIndex(x => x.src === src); if (i >= 0) list.splice(i, 1); };
+  src.onended = () => { const l = voices[snd] || [], i = l.findIndex(x => x.src === src); if (i >= 0) l.splice(i, 1); };
   if (list.length > 6) { const o = list.shift(); try { o.g.gain.setTargetAtTime(0, t, .02); o.src.stop(t + .15); } catch (e) {} }
 }
 function choke(snd, when) {
   if (!AC || !voices[snd]) return; const t = Math.max(AC.currentTime, when || 0);
-  for (const o of voices[snd]) { if (o.t > t) continue; try { o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t, .03); o.src.stop(t + .25); } catch (e) {} }
+  voices[snd] = voices[snd].filter(o => {
+    if (o.t > t) return true;
+    try { o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.setTargetAtTime(0, t, .03); o.src.stop(t + .3); } catch (e) {}
+    return false;
+  });
 }
 function vib(ms) { if (vibOn && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
 function syncBtns() { $('btnSnd').classList.toggle('off', !sndOn); $('btnSnd').textContent = sndOn ? '🔊' : '🔇'; $('btnVib').classList.toggle('off', !vibOn); }
@@ -273,7 +278,7 @@ const M = {
   reso: new TH.MeshStandardMaterial({ color: 0x1a1a1c, metalness: .1, roughness: .55 }),
   stick: new TH.MeshPhysicalMaterial({ color: 0xd9b27a, metalness: 0, roughness: .48, clearcoat: .6, clearcoatRoughness: .3 }),
 };
-const headMat = (wear, tint) => new TH.MeshStandardMaterial({ map: headTex(wear, tint), metalness: 0, roughness: .62 });
+const headMat = (wear, tint) => new TH.MeshStandardMaterial({ map: headTex(wear, tint), color: 0xdcd8ce, metalness: 0, roughness: .7 });
 let finIdx = clamp(parseInt(LS('dk_fin', '0'), 10) || 0, 0, FINISHES.length - 1);
 const wrapMat = new TH.MeshPhysicalMaterial({ map: wrapTex(FINISHES[finIdx]), metalness: .35, roughness: .32, clearcoat: 1, clearcoatRoughness: .05 });
 function setFinish(i) {
@@ -692,8 +697,10 @@ function insets() {
   const pd = $('pedals').getBoundingClientRect();
   if (stage.classList.contains('side')) {
     const a = $('pHH').getBoundingClientRect(), b = $('pKick').getBoundingClientRect();
-    r.l = a.right - sr.left + 4; r.r = sr.right - b.left + 4; r.b = 40;
+    if (a.width) { r.l = a.right - sr.left + 4; r.r = sr.right - b.left + 4; } r.b = 40;
   } else r.b = sr.bottom - pd.top + 4;
+  if (!pd.height || !$('pKick').getBoundingClientRect().width) r.b = 8;
+  if (!tp.height) r.t = 8;
   return r;
 }
 function fitCamera() {
@@ -702,8 +709,8 @@ function fitCamera() {
   stage.classList.toggle('side', H < 520 && asp > 1.3);
   stage.classList.toggle('portrait', asp < .8);
   const I = insets();
-  collectFit(asp < .8 ? .62 : 1);
-  const el = asp < .8 ? 1.12 : asp < 1.2 ? .9 : .8;
+  collectFit(asp < .8 ? .5 : 1);
+  const el = asp < .8 ? .78 : asp < 1.2 ? .88 : .8;
   camera.fov = asp < .8 ? 44 : 38; camera.aspect = asp; camera.clearViewOffset(); camera.updateProjectionMatrix();
   const T = V3(.1, .72, -.22), dir = V3(0, Math.sin(el), Math.cos(el));
   const bbox = d => {
@@ -815,6 +822,6 @@ initAudio();   // 先建好（挂起的）AudioContext，提前解码；第一�
 if (!renderer) hint('hint.nogl', 0);
 else if (IS_TOUCH && stage.clientWidth < stage.clientHeight * .8 && stage.clientWidth < 600) { $('rot').classList.add('show'); setTimeout(() => $('rot').classList.remove('show'), 5200); }
 for (const s of sticks) s.g.position.copy(s.rest);
-window.__drum = { proj: (id, rn, ang) => { const p = P[id]; const w = p.obj.localToWorld(V3(Math.cos(ang || 0) * (rn || 0) * p.R, id === 'kick' ? .01 : .01, Math.sin(ang || 0) * (rn || 0) * p.R)); w.project(camera); return { x: (w.x + 1) / 2 * stage.clientWidth, y: (1 - w.y) / 2 * stage.clientHeight }; }, voices, get ac() { return AC && AC.state; }, strike, P, hatPedal, setBeat, setFinish, get hits() { return hits; }, get loaded() { return loaded; }, total, BUF, camera, pick, tapAt };
+window.__drum = { fit: () => fitCamera(), proj: (id, rn, ang) => { const p = P[id]; const w = p.obj.localToWorld(V3(Math.cos(ang || 0) * (rn || 0) * p.R, id === 'kick' ? .01 : .01, Math.sin(ang || 0) * (rn || 0) * p.R)); w.project(camera); return { x: (w.x + 1) / 2 * stage.clientWidth, y: (1 - w.y) / 2 * stage.clientHeight }; }, voices, get ac() { return AC && AC.state; }, strike, P, hatPedal, setBeat, setFinish, get hits() { return hits; }, get loaded() { return loaded; }, total, BUF, camera, pick, tapAt };
 requestAnimationFrame(t => { last = t; frame(t); });
 })();

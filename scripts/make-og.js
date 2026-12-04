@@ -145,6 +145,9 @@ GAMES['ball-pit'] = { bg: '#e5d4f7', en: { name: "Ball Pit", tag: "Dive your fin
 GAMES['fidget-spinner'] = { bg: '#f7d4d7', en: { name: "Fidget Spinner", tag: "Flick a spinner and listen to it hum", site: "Turn Off Brain" },
     zh: { name: "指尖陀螺", tag: "拨一下，听它嗡嗡转", site: "关脑小游戏" },
     ja: { name: "ハンドスピナー", tag: "はじいてブーンと回そう", site: "脳オフゲーム" } };
+GAMES['drum-kit'] = { bg: '#2a1d17', en: { name: "Drum Kit", tag: "A realistic 3D drum set with real recorded sounds", site: "Turn Off Brain" },
+    zh: { name: "架子鼓", tag: "逼真的3D架子鼓，真实录音鼓声", site: "关脑小游戏" },
+    ja: { name: "ドラムセット", tag: "本物の録音で鳴るリアルな3Dドラム", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
