@@ -50,6 +50,7 @@ export const GAMES = {
   'spray-graffiti': { title: '喷漆涂鸦', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'ball-pit': { title: '球池', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'fidget-spinner': { title: '指尖陀螺', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
+  'drum-kit': { title: '架子鼓', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
 };
 
 export const isGame = slug => Object.prototype.hasOwnProperty.call(GAMES, slug);
