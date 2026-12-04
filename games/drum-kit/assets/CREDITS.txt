@@ -1,0 +1,13 @@
+Drum Kit (turnoffbrain.com/games/drum-kit/) — sound credits
+
+All drum sounds in this folder are excerpts of
+  "Big Rusty Drums" by Karoryfer Samples (Dobromił Karoryfer / karoryfer.com)
+  https://github.com/sfzinstruments/karoryfer.big-rusty-drums
+released under Creative Commons Zero (CC0 1.0 Universal, public domain dedication).
+See LICENSE-CC0.txt in this folder.
+
+What we changed: picked a few velocity layers / round robins per drum (kick 24",
+snare 14" center + rimshot + cross-stick, hi-hat 14" tight/open/pedal, toms 14"/18"/22",
+crash 17", sizzle crash 17", ride 22" bow + bell), mixed the close and overhead
+microphones to mono, trimmed, faded and normalised each drum, and encoded to MP3.
+No attribution is required by CC0, but we gladly credit the original authors.

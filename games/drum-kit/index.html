@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120e0c">
+<title>Drum Kit · Realistic Online Drums with Real Sounds | Turn Off Brain</title>
+<meta name="description" content="Drum Kit is a free, realistic 3D drum set in your browser. Tap or use the keyboard to play kick, snare, toms, hi-hat, crash and ride — all real recorded drum samples. Play along with built-in beats. No download, works on phone and desktop.">
+<!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量 / 多语言）+ 录像模块 -->
+<script src="../../config.js"></script>
+<script src="../../site.js"></script>
+<script src="../../rec.js"></script>
+<link rel="preload" href="three.min.js" as="script">
+<style>
+:root{--ink:#1e2b3e;--acc:#2969c2;--acc1:#6ca3ef;--acc2:#1d4987;--line:#c2d5f0;--paper:#edf3fd;--head:#1d4072;--gbg:#e9f1fb;--alt1:#9ee7d3;--alt2:#4cc9a8;--alt3:#2b9c7e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#121821;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);touch-action:none;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 40%,#2b3a50,#0a0e15)}
+#stage{position:relative;height:100vh;height:100dvh;width:100vw;margin:0 auto;overflow:hidden;background:#120e0c;box-shadow:0 0 50px #0009}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;background:linear-gradient(#000000aa,#00000000)}
+#top .col{flex:1;min-width:0}
+.row1{display:flex;align-items:center;gap:8px;min-width:0}
+#lvl{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;opacity:.85}
+#score{margin-top:3px;font-size:22px;font-weight:900;text-shadow:0 1px 0 #fff8;line-height:1.2;white-space:nowrap}
+#score b{color:var(--acc);font-size:26px}
+#sbtns{display:flex;gap:6px;pointer-events:auto;flex-shrink:0;position:relative;z-index:6}
+.mini{width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#fff9;font-size:17px;padding:0;cursor:pointer;line-height:1}
+.mini.off{opacity:.45}
+.langbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:36px;padding:0 10px;border-radius:18px;border:2px solid var(--acc1);background:#fff;font-size:13px;font-weight:900;color:var(--ink);font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #0002}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.gback{flex:none;position:relative;z-index:6;pointer-events:auto}
+.gback a{display:inline-block;font-size:13px;font-weight:900;color:var(--ink);text-decoration:none;background:#fffd;border:2px solid #fff;border-radius:999px;padding:4px 11px;box-shadow:0 2px 6px #0002;line-height:1.3;white-space:nowrap}
+#toast{position:absolute;left:50%;top:26%;transform:translate(-50%,0);max-width:calc(100% - 24px);text-align:center;font-weight:900;font-size:28px;color:var(--acc);text-shadow:0 3px 0 #fff,0 0 12px #fff;pointer-events:none;opacity:0;white-space:nowrap}
+#toast.pop{animation:cpop 1.3s ease-out}
+@keyframes cpop{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}55%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-28px) scale(1)}}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 12px;border-radius:16px;background:#fffd;border:2px solid var(--line);font-size:13px;font-weight:700;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0}
+#hint.show{opacity:1}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#fff8f3cc,#ffd8c8dd);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5}
+.ov.show{display:flex}
+#result{justify-content:flex-end;padding-bottom:max(24px,env(safe-area-inset-bottom));background:linear-gradient(#fff0 30%,#fffffff4 58%);backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn{border:none;font-family:inherit;font-weight:900;font-size:22px;padding:13px 38px;border-radius:30px;color:#fff;background:linear-gradient(var(--acc1),var(--acc));box-shadow:0 6px 0 var(--acc2),0 10px 18px #0003;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--acc2)}
+.btn.alt{background:linear-gradient(var(--alt1),var(--alt2));box-shadow:0 6px 0 var(--alt3);font-size:17px;padding:10px 24px}
+.res{font-size:15px;line-height:1.8;font-weight:700;margin-bottom:14px}
+#adSlot{width:100%;flex:none}
+html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
+@media (max-height:599px){html.ads-on #adSlot{display:none}}
+@media (min-height:800px){html.ads-on #adSlot{min-height:132px}}
+.reslinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.reslinks a,.reslinks button{font:inherit;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none;background:#fffd;border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.3}
+.reslinks .more-next{border-color:#7be0b3;background:#effcf6}
+/* 玩法说明 / FAQ（电脑：游戏区下方；手机：全屏面板） */
+#guide{display:none}
+.side{color:var(--ink);user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.side *{user-select:text;-webkit-user-select:text}
+.side .card{background:#f1f6fd;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 16px #0003;font-size:14px;line-height:1.6}
+.side h2{margin:0 0 6px;font-size:17px;color:var(--head)}
+.side p{margin:6px 0}.side ul{margin:4px 0;padding-left:18px}.side li{margin:3px 0}
+.side b{color:var(--head)}
+.side details{border-top:1px solid var(--line);padding:7px 0}.side details:first-of-type{border-top:0}
+.side summary{cursor:pointer;font-weight:800}
+.side a{color:var(--head);font-weight:800}
+.side .coming{color:#6d5560;font-size:13px}
+.gclose{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.glink{margin-top:12px;font:inherit;font-size:14px;font-weight:800;color:var(--ink);background:#fffd;border:2px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.gbtn{position:absolute;right:8px;bottom:14px;margin:0;z-index:8;font-size:13px;padding:6px 14px;box-shadow:0 2px 6px #0003;pointer-events:auto}
+#tips{background:#1d1d2aaa;backdrop-filter:blur(2px);z-index:20}
+.tipbox{width:min(92%,340px);background:var(--gbg);border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px #0006;text-align:left}
+.tipbox h2{margin:0 0 8px;font-size:18px;color:var(--head)}
+.tipbox p{margin:6px 0;font-size:14.5px;line-height:1.55;font-weight:600}
+.tipbox p b{color:var(--head)}
+.tipbox .btn{display:block;margin:14px auto 4px;font-size:17px;padding:10px 28px}
+.tipbox .glink{display:block;margin:6px auto 0;font-size:12.5px;border-color:transparent;background:none;text-decoration:underline;color:#6d5560}
+.tipbox .reslinks{margin-top:8px}
+html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--gbg);padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain}
+html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid var(--acc1);border-radius:999px;padding:6px 14px;color:var(--ink);cursor:pointer;z-index:1}
+@media (hover:hover){
+  canvas{cursor:pointer}
+  .mini:hover,.langbtn:hover,.gback a:hover,.reslinks a:hover,.reslinks button:hover,.glink:hover{background:#fff;border-color:var(--acc1)}
+  .btn:hover{filter:brightness(1.07)}
+}
+/* 录像按钮位置（样式在共享 rec.js） */
+#recBar{left:8px;bottom:calc(10px + env(safe-area-inset-bottom))}
+/* 电脑（≥1024px 横屏）：画布居中放大、两侧不放文字；说明 / FAQ 在游戏区下方 */
+@media (min-width:1024px) and (min-height:560px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto;touch-action:auto}
+  #stage{width:min(100vw,calc(100dvh * 1.62));height:100dvh;margin:0 auto}
+  #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
+  #guide .card{width:100%}
+  #top{padding-left:16px;padding-right:16px}
+  #recBar{left:14px;bottom:14px}
+  .gbtn{right:14px;bottom:14px}
+  #hint{bottom:150px}
+}
+#stage:has(#result.show) #sbtns,#stage:has(#result.show) .gbtn{visibility:hidden}
+#lvl,#score{color:#fff;text-shadow:0 1px 3px #000a}#score b{color:#89b6f5}
+
+body{background:radial-gradient(ellipse at 50% 40%,#2a211c,#070505)}
+.gbtn{bottom:calc(10px + env(safe-area-inset-bottom))}
+#hint{bottom:calc(138px + env(safe-area-inset-bottom));background:#000b;color:#fff;border-color:#fff3}
+#lvl,#score{color:#fff;text-shadow:0 1px 3px #000a}#score b{color:#ffb84d}
+.rcol{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;pointer-events:auto;position:relative;z-index:6}
+#tools{display:flex;gap:6px}
+.tbtn{height:30px;padding:0 10px;border-radius:15px;border:2px solid #ffffff55;background:#000a;color:#fff;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;line-height:1}
+.tbtn.on{background:linear-gradient(#ffd28a,#ffad3b);color:#2a1600;border-color:#ffe2ad}
+.tbtn.off{opacity:.55}
+@media (hover:none),(pointer:coarse){#btnKeys{display:none}}
+#keys{position:absolute;inset:0;pointer-events:none;z-index:2}
+.kl{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;padding:0 6px;border-radius:6px;background:#000b;color:#fff;border:1px solid #ffffff88;font:800 12px/20px system-ui,sans-serif;text-align:center;white-space:nowrap}
+#pedals{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(52px + env(safe-area-inset-bottom));display:flex;gap:10px;width:min(94%,520px);z-index:4}
+.pedal{position:relative;flex:1;height:66px;border-radius:14px;border:2px solid #b9bec5;background:repeating-linear-gradient(0deg,#0000 0 5px,#00000026 5px 7px),linear-gradient(100deg,#f4f6f8,#a3a9b0 45%,#666c73 80%,#9aa0a7);box-shadow:0 6px 0 #2c2f33,0 10px 18px #000a;color:#16181b;font:inherit;font-weight:900;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;touch-action:none;transition:transform .05s,box-shadow .05s;text-shadow:0 1px 0 #fff8}
+.pedal.kick{flex:1.45}
+.pedal.down{transform:translateY(5px);box-shadow:0 1px 0 #2c2f33,0 3px 8px #000a}
+.pedal .ps{font-size:11.5px;font-weight:800;opacity:.75}
+.pedal.open .ps{color:#a33d00;opacity:1}
+.pedal .pk{position:absolute;right:8px;top:6px;font-size:10px;font-weight:800;opacity:.55}
+@media (hover:none),(pointer:coarse){.pedal .pk{display:none}}
+#stage.side #pedals{left:0;right:0;transform:none;width:auto;bottom:0;top:0;display:block;pointer-events:none}
+#stage.side .pedal{position:absolute;bottom:calc(52px + env(safe-area-inset-bottom));width:86px;height:116px;pointer-events:auto}
+#stage.side #pHH{left:max(8px,env(safe-area-inset-left))}#stage.side #pKick{right:max(8px,env(safe-area-inset-right))}
+#stage.side #hint{bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100% - 270px)}
+#stage.side .rcol{flex-direction:row}
+#rot{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);padding:9px 14px;border-radius:16px;background:#000c;color:#fff;font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .5s;z-index:5}
+#rot.show{opacity:1}
+#toast{color:#ffb84d;text-shadow:0 3px 0 #000,0 0 12px #000}
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1 class="sr" data-t="name">Drum Kit</h1>
+  <canvas id="c" aria-label="Drum Kit game"></canvas>
+  <div id="keys" hidden></div>
+  <div id="top">
+    <div class="col">
+      <div class="row1"><header class="gback" id="gback" hidden><a href="../../" id="btnBack" data-t="back">← Back</a></header></div>
+      <div id="lvl">Wine Red Sparkle</div>
+      <div id="score">Hits 0</div>
+    </div>
+    <div class="rcol">
+      <div id="sbtns"><label class="langbtn" data-tt="lang" title="Language"><span aria-hidden="true">🌐</span><span id="langLbl">English</span><span aria-hidden="true">▾</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="mini" id="btnSnd" data-tt="sound" title="Sound">🔊</button><button class="mini" id="btnVib" data-tt="vib" title="Vibration">📳</button></div>
+      <div id="tools"><button type="button" class="tbtn" id="btnBeat" data-tt="tt.beat" title="Play-along beat">🥁 <span id="beatLbl">Beat</span></button><button type="button" class="tbtn" id="btnFin" data-tt="tt.fin" title="Kit finish">🎨</button><button type="button" class="tbtn" id="btnKeys" data-tt="tt.keys" title="Show keyboard keys">⌨</button></div>
+    </div>
+  </div>
+  <div id="pedals">
+    <button type="button" class="pedal hh" id="pHH"><span class="pk">Z</span><span data-t="ped.hh">Hi-hat</span><span class="ps" id="hhState">closed</span></button>
+    <button type="button" class="pedal kick" id="pKick"><span class="pk">Space</span><span data-t="ped.kick">Kick</span></button>
+  </div>
+  <div id="toast"></div>
+  <div id="hint"></div>
+  <div id="rot" data-t="rot"></div>
+
+  <button type="button" class="glink gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
+  <div class="ov" id="tips" role="dialog" aria-modal="true" aria-labelledby="tipsT">
+    <div class="tipbox">
+      <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
+      <p data-th="tips.1"></p>
+      <p data-th="tips.2"></p>
+      <button class="btn alt" type="button" id="btnTipsClose" data-t="tips.ok">Got it</button>
+      <div class="reslinks"><a href="../../" data-home data-t="more">🏠 More games</a><button type="button" id="btnShare" data-t="share">📤 Share</button></div>
+      <button type="button" class="glink" id="btnGuide" data-t="tips.more">Full guide &amp; FAQ</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 玩法说明 / 常见问题：电脑上在游戏区下方（滚动可见），手机上点「玩法」里的链接全屏打开。静态 HTML，搜索引擎可直接收录。 -->
+<div id="guide" aria-label="Guide">
+  <aside class="side" id="sideL">
+    <button type="button" class="gclose" id="btnGuideClose" data-t="g.close">✕ Close</button>
+    <div class="card"><h2 data-t="g.about.h">About</h2><div data-th="g.about"></div></div>
+    <div class="card"><h2 data-t="g.how.h">How to play</h2><div class="gsteps"><p data-th="step1"></p><p data-th="step2"></p><p data-th="step3"></p></div></div>
+  </aside>
+  <aside class="side" id="sideR">
+    <div class="card"><h2 data-t="g.ctrl.h">Controls</h2><div data-th="g.ctrl"></div></div>
+    <div class="card faq"><h2 data-t="g.faq.h">FAQ</h2>
+      <details open><summary data-t="g.q1"></summary><p data-t="g.a1"></p></details>
+      <details><summary data-t="g.q2"></summary><p data-t="g.a2"></p></details>
+      <details><summary data-t="g.q3"></summary><p data-t="g.a3"></p></details>
+      <details><summary data-t="g.q4"></summary><p data-t="g.a4"></p></details>
+      <details><summary data-t="g.q5"></summary><p data-t="g.a5"></p></details>
+    </div>
+    <div class="card plat-only"><h2 data-t="g.more.h">More games</h2><p><a href="../../" data-t="g.more">Browse all games →</a></p><p class="coming" data-t="g.coming"></p></div>
+  </aside>
+</div>
+
+<script>
+/* ---------- 多语言 en / zh / ja ---------- */
+(()=>{
+const LANGS=['en','zh','ja'],HTML_LANG={en:'en',zh:'zh-Hans',ja:'ja'},LBL={en:'English',zh:'中文',ja:'日本語'},KEY='tob_lang';
+function detect(){const pl=document.documentElement.dataset.langPage;if(LANGS.includes(pl))return pl;
+  let s=null;try{s=localStorage.getItem(KEY)}catch(e){}if(LANGS.includes(s))return s;
+  const list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
+  for(const raw of list){const l=String(raw||'').toLowerCase();if(l.startsWith('zh'))return'zh';if(l.startsWith('ja'))return'ja';if(l.startsWith('en'))return'en'}
+  return'en'}
+let LANG=detect();
+const TX={
+ "en": {
+  "tips.btn": "Guide",
+  "tips.title": "Quick tips",
+  "tips.ok": "Got it",
+  "tips.more": "Full guide & FAQ",
+  "sound": "Sound",
+  "vib": "Vibration",
+  "lang": "Language",
+  "back": "← Back",
+  "more": "🏠 More games",
+  "share": "📤 Share",
+  "g.close": "✕ Close",
+  "g.how.h": "How to play",
+  "g.ctrl.h": "Controls",
+  "g.faq.h": "FAQ",
+  "g.more.h": "More games",
+  "g.more": "Browse all games →",
+  "g.coming": "More satisfying mini-games are on the way ✨",
+  "title": "Drum Kit · Realistic Online Drums with Real Sounds | Turn Off Brain",
+  "meta.desc": "Drum Kit is a free, realistic 3D drum set in your browser. Tap or use the keyboard to play kick, snare, toms, hi-hat, crash and ride — all real recorded drum samples. Play along with built-in beats. No download, works on phone and desktop.",
+  "g.about.h": "About Drum Kit",
+  "g.about": "<p><b>Drum Kit</b> is a free online drum set that runs right in your browser. A full kit — kick, snare, two rack toms, floor tom, hi-hat, crash, sizzle crash and ride — rendered in 3D with lacquered shells, chrome hardware and lathed bronze cymbals.</p><p>Every sound is a <b>real recorded drum</b>, with several velocity layers and alternate takes per drum, so fast rolls never sound robotic. The samples come from the CC0 <i>Big Rusty Drums</i> library by Karoryfer Samples.</p>",
+  "g.ctrl": "<ul><li><b>Phone / tablet:</b> tap drums and cymbals, use several fingers for fills. The kick and hi-hat pedals are at the bottom.</li><li><b>Keyboard:</b> Space or B = kick, S = snare, X = rimshot, C = cross-stick, A = hi-hat, Z = hi-hat pedal (open / close), D / F = toms, J = floor tom, Q = crash, I = second crash, K = ride, L = ride bell. Hold Shift for accents.</li><li><b>Mouse:</b> click anything to hit it.</li><li><b>Buttons:</b> 🥁 Beat = play-along groove, 🎨 = kit finish, ⌨ = key labels, ⏺ = record a clip with sound.</li></ul>",
+  "g.q1": "Is Drum Kit free?",
+  "g.a1": "Yes. It is completely free and runs in the browser — no download, no sign-up.",
+  "g.q2": "Are these real drum sounds?",
+  "g.a2": "Yes. They are real acoustic drums recorded with close and overhead mics (Big Rusty Drums by Karoryfer Samples, released as CC0). Each drum has several velocity layers and alternate hits.",
+  "g.q3": "How do I open and close the hi-hat?",
+  "g.a3": "Tap the Hi-hat pedal at the bottom (or press Z). Open, the hi-hat rings out; close it and it stops with a crisp “chick”.",
+  "g.q4": "Can I record or share it?",
+  "g.a4": "Yes — tap the ⏺ button to record a short clip with sound, then download or share it.",
+  "g.q5": "Why is there a small delay on my phone?",
+  "g.a5": "Phones add a little audio delay of their own. Close other apps that are playing sound, avoid Bluetooth headphones (they add the most delay) and keep this page in front.",
+  "rec.title": "Your drum clip 🎬",
+  "name": "Drum Kit",
+  "sub": "A realistic 3D drum set with real recorded sounds — just hit it",
+  "tips.1": "🥁 <b>Tap any drum or cymbal.</b> Hit the snare's rim for a rimshot and the middle of the ride for the bell.",
+  "tips.2": "🦶 Use the <b>Kick</b> and <b>Hi-hat</b> pedals at the bottom. Keyboard: Space = kick, S = snare, A = hi-hat, Z = hi-hat pedal.",
+  "step1": "👆 <b>Tap</b> the drums and cymbals. Several fingers at once work too.",
+  "step2": "🎯 Where you hit matters: the centre is loud, the edge is softer. The snare rim gives a <b>rimshot</b> and the middle of the ride rings the <b>bell</b>.",
+  "step3": "🎶 Tap <b>Beat</b> to play along with rock, funk, disco or hip-hop grooves, and <b>🎨</b> to change the kit finish.",
+  "score": "Hits {s}",
+  "hint.load": "Loading drum sounds… {p}%",
+  "hint.play": "🥁 Tap the drums and cymbals",
+  "hint.keys": "⌨ Space kick · S snare · A hi-hat · D F J toms · Q I crash · K ride",
+  "hint.nogl": "Your browser can't show 3D — the keys and pedals still play sounds",
+  "rot": "↻ Turn your phone sideways for a bigger kit",
+  "toast": "{s} hits! 🔥",
+  "beat.off": "Beat",
+  "beat.rock": "Rock",
+  "beat.funk": "Funk",
+  "beat.disco": "Disco",
+  "beat.hiphop": "Hip-hop",
+  "fin.red": "Wine Red Sparkle",
+  "fin.blue": "Ocean Blue Sparkle",
+  "fin.black": "Black Lacquer",
+  "fin.maple": "Natural Maple",
+  "ped.kick": "Kick",
+  "ped.hh": "Hi-hat",
+  "hh.closed": "closed",
+  "hh.open": "open",
+  "tt.beat": "Play-along beat",
+  "tt.fin": "Kit finish",
+  "tt.keys": "Show keyboard keys",
+  "share.score": "I hit the drums {s} times in Drum Kit 🥁",
+  "share.plain": "Drum Kit — a realistic 3D drum set with real sounds",
+  "rec.text": "Played on a realistic 3D drum kit 🥁 turnoffbrain.com"
+ },
+ "zh": {
+  "tips.btn": "玩法",
+  "tips.title": "小提示",
+  "tips.ok": "知道了",
+  "tips.more": "完整玩法与常见问题",
+  "sound": "音效",
+  "vib": "震动",
+  "lang": "语言",
+  "back": "← 返回",
+  "more": "🏠 更多游戏",
+  "share": "📤 分享",
+  "g.close": "✕ 关闭",
+  "g.how.h": "怎么玩",
+  "g.ctrl.h": "操作方式",
+  "g.faq.h": "常见问题",
+  "g.more.h": "更多游戏",
+  "g.more": "查看全部游戏 →",
+  "g.coming": "更多解压小游戏正在制作中 ✨",
+  "title": "架子鼓 · 逼真的在线打鼓游戏（真实鼓声）| 关脑小游戏",
+  "meta.desc": "架子鼓：免费的逼真3D在线架子鼓。点一点或用键盘敲底鼓、军鼓、嗵鼓、踩镲、吊镲和叮叮镲，全部是真实录制的鼓声，还能跟着内置节奏一起打。手机电脑都能玩，免下载。",
+  "g.about.h": "关于架子鼓",
+  "g.about": "<p><b>架子鼓</b>是一款在浏览器里直接玩的免费在线架子鼓。一整套配置：底鼓、军鼓、两个嗵鼓、落地嗵鼓，加上踩镲、吊镲、沙沙镲和叮叮镲，全部用 3D 渲染，有烤漆鼓身、镀铬五金和带车纹的铜镲。</p><p>每一个声音都是<b>真实录制的鼓</b>，每面鼓有多个力度层和多次轮换采样，快速连打也不会像机器。采样来自 Karoryfer Samples 以 CC0 公开的 <i>Big Rusty Drums</i> 音色库。</p>",
+  "g.ctrl": "<ul><li><b>手机 / 平板：</b>点鼓和镲，多根手指可以打加花。底鼓和踩镲踏板在屏幕底部。</li><li><b>键盘：</b>空格或 B = 底鼓，S = 军鼓，X = 边击，C = 敲鼓边，A = 踩镲，Z = 踩镲踏板（开 / 合），D / F = 嗵鼓，J = 落地嗵鼓，Q = 吊镲，I = 第二个吊镲，K = 叮叮镲，L = 镲帽。按住 Shift 是重音。</li><li><b>鼠标：</b>点哪儿敲哪儿。</li><li><b>按钮：</b>🥁 节奏 = 伴奏，🎨 = 鼓身颜色，⌨ = 键位标签，⏺ = 录一段带声音的视频。</li></ul>",
+  "g.q1": "架子鼓要钱吗？",
+  "g.a1": "完全免费，在浏览器里直接玩，不用下载也不用注册。",
+  "g.q2": "是真实的鼓声吗？",
+  "g.a2": "是的。都是用近距离和顶部话筒录下的真实原声鼓（Karoryfer Samples 的 Big Rusty Drums，以 CC0 公开）。每面鼓都有多个力度层和多次轮换采样。",
+  "g.q3": "踩镲怎么打开、合上？",
+  "g.a3": "点屏幕底部的踩镲踏板（或按 Z）。打开时踩镲会“嘶——”地延音，合上时会干脆地“嚓”一声止住。",
+  "g.q4": "能录下来分享吗？",
+  "g.a4": "可以。点 ⏺ 录一段带声音的短视频，然后下载或分享。",
+  "g.q5": "手机上感觉有点延迟怎么办？",
+  "g.a5": "手机本身会有一点音频延迟。关掉其他正在放声音的应用，尽量不用蓝牙耳机（蓝牙延迟最大），并让网页保持在前台。",
+  "rec.title": "你的打鼓录像 🎬",
+  "name": "架子鼓",
+  "sub": "逼真的3D架子鼓，真实录音鼓声，敲就完事",
+  "tips.1": "🥁 <b>点任意鼓或镲</b>就能敲。点军鼓边框是边击，点叮叮镲中间是镲帽。",
+  "tips.2": "🦶 底部有<b>底鼓</b>和<b>踩镲</b>踏板。键盘：空格 = 底鼓，S = 军鼓，A = 踩镲，Z = 踩镲踏板。",
+  "step1": "👆 <b>点</b>鼓和镲，多根手指同时点也可以。",
+  "step2": "🎯 敲的位置有讲究：中间响、边上轻；军鼓边框是<b>边击</b>，叮叮镲中间是<b>镲帽</b>。",
+  "step3": "🎶 点<b>节奏</b>跟着摇滚、放克、迪斯科、嘻哈伴奏一起打，点 <b>🎨</b> 换鼓身颜色。",
+  "score": "已敲 {s} 下",
+  "hint.load": "正在加载鼓声… {p}%",
+  "hint.play": "🥁 点鼓和镲开始敲",
+  "hint.keys": "⌨ 空格 底鼓 · S 军鼓 · A 踩镲 · D F J 嗵鼓 · Q I 吊镲 · K 叮叮镲",
+  "hint.nogl": "你的浏览器无法显示3D，键盘和踏板仍然可以出声",
+  "rot": "↻ 把手机横过来，鼓会更大",
+  "toast": "已敲 {s} 下！🔥",
+  "beat.off": "节奏",
+  "beat.rock": "摇滚",
+  "beat.funk": "放克",
+  "beat.disco": "迪斯科",
+  "beat.hiphop": "嘻哈",
+  "fin.red": "酒红闪粉",
+  "fin.blue": "海蓝闪粉",
+  "fin.black": "钢琴黑",
+  "fin.maple": "原木枫木",
+  "ped.kick": "底鼓",
+  "ped.hh": "踩镲",
+  "hh.closed": "合上",
+  "hh.open": "打开",
+  "tt.beat": "伴奏节奏",
+  "tt.fin": "鼓身颜色",
+  "tt.keys": "显示键位",
+  "share.score": "我在「架子鼓」里敲了 {s} 下 🥁",
+  "share.plain": "架子鼓 — 逼真的3D架子鼓，真实鼓声",
+  "rec.text": "在逼真的3D架子鼓上打了一段 🥁 turnoffbrain.com"
+ },
+ "ja": {
+  "tips.btn": "遊び方",
+  "tips.title": "ワンポイント",
+  "tips.ok": "OK",
+  "tips.more": "くわしい遊び方・FAQ",
+  "sound": "サウンド",
+  "vib": "バイブ",
+  "lang": "言語",
+  "back": "← 戻る",
+  "more": "🏠 他のゲーム",
+  "share": "📤 シェア",
+  "g.close": "✕ 閉じる",
+  "g.how.h": "遊び方",
+  "g.ctrl.h": "操作方法",
+  "g.faq.h": "よくある質問",
+  "g.more.h": "他のゲーム",
+  "g.more": "すべてのゲームを見る →",
+  "g.coming": "スッキリ系ミニゲームを制作中 ✨",
+  "title": "ドラムセット · リアルな音のオンラインドラム | 脳オフゲーム",
+  "meta.desc": "ドラムセット：ブラウザで遊べる無料のリアルな3Dドラム。タップやキーボードでバスドラ、スネア、タム、ハイハット、クラッシュ、ライドを叩こう。音はすべて本物のドラムの録音。内蔵ビートに合わせてセッションも。スマホでもPCでも、ダウンロード不要。",
+  "g.about.h": "ドラムセットについて",
+  "g.about": "<p><b>ドラムセット</b>はブラウザですぐ遊べる無料のオンラインドラムです。バスドラム、スネア、タム2つ、フロアタム、ハイハット、クラッシュ、シズルクラッシュ、ライドのフルセットを3Dで再現。塗装の胴、クロームのハードウェア、レース加工のブロンズシンバル。</p><p>音はすべて<b>本物のドラムの録音</b>です。ドラムごとに複数のベロシティレイヤーと別テイクがあるので、速い連打でも機械っぽくなりません。サンプルは Karoryfer Samples が CC0 で公開している <i>Big Rusty Drums</i> を使用しています。</p>",
+  "g.ctrl": "<ul><li><b>スマホ／タブレット：</b>ドラムやシンバルをタップ。複数の指でフィルも。キックとハイハットのペダルは画面下。</li><li><b>キーボード：</b>スペース／B = キック、S = スネア、X = リムショット、C = クロススティック、A = ハイハット、Z = ハイハットペダル（開閉）、D／F = タム、J = フロアタム、Q = クラッシュ、I = 2枚目のクラッシュ、K = ライド、L = カップ。Shift でアクセント。</li><li><b>マウス：</b>クリックした所を叩きます。</li><li><b>ボタン：</b>🥁 ビート = 伴奏、🎨 = 胴の色、⌨ = キー表示、⏺ = 音つき動画を録画。</li></ul>",
+  "g.q1": "ドラムセットは無料ですか？",
+  "g.a1": "はい、完全無料です。ブラウザでそのまま遊べて、ダウンロードも登録も不要です。",
+  "g.q2": "本物のドラムの音ですか？",
+  "g.a2": "はい。近接マイクとオーバーヘッドマイクで録音した本物のアコースティックドラムです（Karoryfer Samples の Big Rusty Drums、CC0 で公開）。ドラムごとに複数のベロシティレイヤーと別テイクがあります。",
+  "g.q3": "ハイハットの開け閉めは？",
+  "g.a3": "画面下のハイハットペダルをタップ（または Z キー）。オープンでは「シャーン」と伸び、クローズにすると「チッ」と止まります。",
+  "g.q4": "録画してシェアできますか？",
+  "g.a4": "できます。⏺ ボタンで音つきの短い動画を録って、保存やシェアができます。",
+  "g.q5": "スマホで少し遅れる気がします",
+  "g.a5": "スマホ自体に少し音の遅れがあります。音を出している他のアプリを閉じ、Bluetooth イヤホン（遅延が最も大きい）を避け、ページを前面に表示してください。",
+  "rec.title": "ドラムの録画 🎬",
+  "name": "ドラムセット",
+  "sub": "本物の録音で鳴るリアルな3Dドラム。叩くだけ",
+  "tips.1": "🥁 <b>ドラムやシンバルをタップ</b>して叩こう。スネアのフチはリムショット、ライドの中心はカップ。",
+  "tips.2": "🦶 下に<b>キック</b>と<b>ハイハット</b>のペダル。キーボード：スペース = キック、S = スネア、A = ハイハット、Z = ハイハットペダル。",
+  "step1": "👆 ドラムやシンバルを<b>タップ</b>。複数の指で同時に叩けます。",
+  "step2": "🎯 叩く場所で音が変わる：中心は大きく、端は小さく。スネアのフチは<b>リムショット</b>、ライドの中心は<b>カップ</b>。",
+  "step3": "🎶 <b>ビート</b>でロック・ファンク・ディスコ・ヒップホップに合わせて叩けます。<b>🎨</b>で胴の色を変更。",
+  "score": "{s} 打",
+  "hint.load": "ドラムの音を読み込み中… {p}%",
+  "hint.play": "🥁 ドラムやシンバルをタップ",
+  "hint.keys": "⌨ スペース キック · S スネア · A ハイハット · D F J タム · Q I クラッシュ · K ライド",
+  "hint.nogl": "このブラウザでは3Dを表示できません。キーとペダルで音は鳴ります",
+  "rot": "↻ スマホを横にするとドラムが大きくなります",
+  "toast": "{s} 打！🔥",
+  "beat.off": "ビート",
+  "beat.rock": "ロック",
+  "beat.funk": "ファンク",
+  "beat.disco": "ディスコ",
+  "beat.hiphop": "ヒップホップ",
+  "fin.red": "ワインレッド・スパークル",
+  "fin.blue": "オーシャンブルー・スパークル",
+  "fin.black": "ブラック",
+  "fin.maple": "ナチュラルメイプル",
+  "ped.kick": "キック",
+  "ped.hh": "ハイハット",
+  "hh.closed": "クローズ",
+  "hh.open": "オープン",
+  "tt.beat": "伴奏ビート",
+  "tt.fin": "胴の色",
+  "tt.keys": "キー表示",
+  "share.score": "「ドラムセット」で {s} 打叩いた 🥁",
+  "share.plain": "ドラムセット — 本物の録音で鳴るリアルな3Dドラム",
+  "rec.text": "リアルな3Dドラムで叩いてみた 🥁 turnoffbrain.com"
+ }
+};
+function t(k,v){let s=TX[LANG][k];if(s===undefined)s=TX.en[k];if(s===undefined)s=k;
+  return v?String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m):s}
+const subs=[];
+function apply(){
+  const h=document.documentElement;h.lang=HTML_LANG[LANG];h.dataset.uiLang=LANG;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('[data-th]').forEach(el=>{el.innerHTML=t(el.dataset.th)});
+  document.querySelectorAll('[data-tt]').forEach(el=>{el.title=t(el.dataset.tt)});
+  const lb=document.getElementById('langLbl');if(lb)lb.textContent=LBL[LANG];
+  const sel=document.getElementById('langSel');if(sel)sel.value=LANG;
+}
+function set(l,fromSite){if(!LANGS.includes(l)||l===LANG&&fromSite)return;
+  if(!fromSite&&window.Site&&Site.setLang&&Site.setLang(l))return;
+  LANG=l;if(!fromSite){try{localStorage.setItem(KEY,l)}catch(e){}}
+  apply();subs.forEach(f=>{try{f(l)}catch(e){}})}
+window.PK_I18N={t,lang:()=>LANG,set,onChange:f=>subs.push(f),apply};
+if(window.Site&&Site.onLang)Site.onLang(l=>set(l,true));
+function init(){apply();const sel=document.getElementById('langSel');if(sel)sel.addEventListener('change',()=>set(sel.value))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener('click',e=>{
+  const tips=document.getElementById('tips');
+  if(e.target.closest('#btnTips')){tips.classList.add('show')}
+  else if(e.target.closest('#btnTipsClose')||e.target===tips){tips.classList.remove('show')}
+  else if(e.target.closest('#btnGuide')){tips.classList.remove('show');const g=document.getElementById('guide');
+    if(matchMedia('(min-width:1024px) and (min-height:560px)').matches){if(g)g.scrollIntoView({behavior:'smooth'});return}
+    document.documentElement.classList.add('guide-open');if(g)g.scrollTop=0}
+  else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
+})();
+</script>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+<script>
+// 平台接入：分享 + 左上角「返回」
+(() => {
+  const tr = window.PK_I18N.t;
+  const b = document.getElementById('btnShare');
+  if (b && window.Site) {
+    b.addEventListener('click', () => {
+      const n = (document.getElementById('score').textContent || '').match(/\d+/);
+      const text = n && +n[0] ? tr('share.score', { s: n[0] }) : tr('share.plain');
+      Site.share({ title: tr('name'), text, url: Site.shareUrlFor('games/drum-kit/') });
+    });
+  } else if (b) b.remove();
+  const back = document.getElementById('gback');
+  const a = document.getElementById('btnBack');
+  if (back && a && window.Site) {
+    back.hidden = false;
+    a.addEventListener('click', e => {
+      let fromHome = false;
+      try { const r = new URL(document.referrer); fromHome = r.origin === location.origin && r.pathname === new URL(a.href).pathname; } catch (err) {}
+      if (fromHome && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  }
+})();
+</script>
+<script src="../../ad.js"></script>
+</body>
+</html>
