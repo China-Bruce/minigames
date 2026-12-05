@@ -139,7 +139,41 @@
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-lang-switcher]').forEach(el => el.append(langSwitcher()));
     applyI18n();
+    visitors();
   });
+
+  // ---------- 独立访客（首页右上角「● 1,234 位访客」） ----------
+  // 每个浏览器会话第一次打开本站任何页面时 POST 记一次（服务端按 IP 加盐哈希去重，同一 IP 只算 1 个访客）；
+  // 首页上之后只 GET 读数（边缘缓存 60 秒）。没加载出来就一直不显示，不占位、不跳动（右对齐，只向左长）。
+  const VIS_L = { zh: '位访客', en: 'visitors', ja: '人の訪問者' };
+  let visN = null;
+  function visRender() {
+    if (visN == null) return;
+    const lab = (LANG === 'en' && visN === 1) ? 'visitor' : (VIS_L[LANG] || VIS_L.en);
+    let num; try { num = new Intl.NumberFormat('en-US').format(visN); } catch (e) { num = String(visN); }
+    document.querySelectorAll('[data-visitors]').forEach(el => {
+      el.querySelector('.vis-n').textContent = num;
+      el.querySelector('.vis-l').textContent = lab;
+      el.title = num + ' ' + lab;
+      el.classList.add('on');
+    });
+  }
+  function visitors() {
+    const url = C.visitorsUrl === undefined ? '/api/visitors' : C.visitorsUrl;
+    if (!url || !/^https?:$/.test(location.protocol)) return;
+    const k = 'site:visited';
+    let done = false; try { done = !!sessionStorage.getItem(k); } catch (e) {}
+    const show = document.querySelector('[data-visitors]');
+    if (done && !show) return;
+    (done ? fetch(url) : fetch(url, { method: 'POST', keepalive: true }))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d || typeof d.count !== 'number') return;
+        try { sessionStorage.setItem(k, '1'); } catch (e) {}
+        visN = d.count; visRender();
+      }).catch(() => {});
+  }
+  langListeners.push(visRender);
 
   // ---------- GA4 ----------
   if (/^G-[A-Z0-9]+$/i.test(C.ga4Id || '')) {
