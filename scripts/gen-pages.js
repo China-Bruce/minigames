@@ -298,7 +298,7 @@ function fillCards(html, l) {
     return '<li' + attrs + '>' + body + '</li>';
   });
 }
-// href/src：相对地址 → 根相对；站内页面加语言前缀；共享 JS/CSS 加 ?v=
+// href/src：相对地址 → 根相对；站内页面加语言前缀；共享 JS/CSS 以及首页 thumb.webp 加 ?v=（图片是 7 天缓存，换图必须换 URL）
 function rewriteLinks(html, page, l, srcPath) {
   const base = ORIGIN + '/' + srcPath.replace(/index\.html$/, '').replace(/[^/]+\.html$/, '');
   return html.replace(/(\s(?:href|src))="([^"]*)"/g, (m, attr, v) => {
@@ -306,7 +306,7 @@ function rewriteLinks(html, page, l, srcPath) {
     const u = new URL(v, base);
     let p = u.pathname.replace(/index\.html$/, '').replace(/\.html$/, '');
     if (PAGE_ROUTES.has(p)) p = PREFIX[l] + p.slice(1);
-    else if (!u.search && /\.(js|css)$/.test(p)) {
+    else if (!u.search && (/\.(js|css)$/.test(p) || /\/thumb\.webp$/.test(p))) {
       if (!VER[p] && fs.existsSync(path.join(SRC, p))) VER[p] = crypto.createHash('sha1').update(read(p.slice(1))).digest('hex').slice(0, 8);
       if (VER[p]) u.search = '?v=' + VER[p];
     }
