@@ -235,7 +235,7 @@ function makeT(dict, l) {
 }
 
 // ---------- 静态资源版本号（内容哈希） ----------
-const VERSIONED = ['site.js', 'config.js', 'ad.js', 'more.js', 'rank.js', 'net.js', 'rec.js', 'style.css'];
+const VERSIONED = ['site.js', 'config.js', 'ad.js', 'more.js', 'rank.js', 'net.js', 'rec.js', 'hintfit.js', 'style.css'];
 const VER = {};
 for (const f of VERSIONED) {
   if (fs.existsSync(path.join(SRC, f))) VER['/' + f] = crypto.createHash('sha1').update(read(f)).digest('hex').slice(0, 8);

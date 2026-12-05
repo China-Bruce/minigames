@@ -257,11 +257,13 @@
                 l = (a.y + f.bucket.y) * .5;
             t.classList.remove("above", "side", "side-left");
             var o = a.x + 28 * f.s,
-                r = o + 170 < f.w - 8;
+                bw = t.offsetWidth || 170,
+                r = o + bw < f.w - 8;
             if (r) t.classList.add("side"), t.style.left = o + "px", t.style.top = l + "px", t.style.webkitTransform = t.style.transform = "translate(0, -50%)";
             else {
                 var n = U(y[0]);
-                t.classList.add("side-left"), t.style.left = n.x - 28 * f.s + "px", t.style.top = l + "px", t.style.webkitTransform = t.style.transform = "translate(-100%, -50%)"
+                if (n.x - 28 * f.s - bw >= 8) t.classList.add("side-left"), t.style.left = n.x - 28 * f.s + "px", t.style.top = l + "px", t.style.webkitTransform = t.style.transform = "translate(-100%, -50%)";
+                else t.style.left = Math.min(Math.max(f.w / 2, bw / 2 + 8), f.w - bw / 2 - 8) + "px", t.style.top = l + "px", t.style.webkitTransform = t.style.transform = "translate(-50%, -50%)"   /* 两侧都放不下（窄屏）：居中放在奶牛与桶之间，不再被屏幕边缘裁掉 */
             }
         }
     }

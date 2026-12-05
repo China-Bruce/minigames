@@ -36,6 +36,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 @keyframes cpop{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}55%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-28px) scale(1)}}
 #hint{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 12px;border-radius:16px;background:#fffd;border:2px solid var(--line);font-size:13px;font-weight:700;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0}
 #hint.show{opacity:1}
+@media (max-width:560px){#hint{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#fff8f3cc,#ffd8c8dd);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5}
 .ov.show{display:flex}
 #result{justify-content:flex-end;padding-bottom:max(24px,env(safe-area-inset-bottom));background:linear-gradient(#fff0 30%,#fffffff4 58%);backdrop-filter:none;-webkit-backdrop-filter:none}
