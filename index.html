@@ -68,7 +68,7 @@
     游戏列表（首页唯一数据源）—— 新游戏把整段 <li> 复制到最前面（上边是更新的）。
     构建时 scripts/gen-pages.js 按这里的顺序分页（每页 12 个），生成 /、/page/2/ 和对应的 /zh/、/ja/ 页面，并写入 games.json、sitemap。
     h3 / p 写英文（给搜索引擎和无 JS 访客）；中文、日文写在 li 的 data-title-zh / data-desc-zh / data-title-ja / data-desc-ja。
-    data-date：上线日期（30 天内显示 NEW）；data-tags：分类键，用英文逗号分隔（显示名在下面脚本的 TAGS 里）；
+    data-date：上线日期（30 天内显示 NEW）；data-tags：分类键，用英文逗号分隔，只给筛选条用，卡片上不显示；
     href 用相对路径 games/<slug>/ 。
   -->
   <ul id="games">
@@ -672,7 +672,7 @@ Site.addDict({
     recent: 'Recently played', all: 'All games', favs: 'My favorites', favChip: '♥ Favorites',
     empty: 'No games match your search', coming: 'More satisfying mini-games are on the way ✨',
     fav: 'Add to favorites', unfav: 'Remove from favorites', popularHint: 'Available once view counts load',
-    'tag.relax': 'Relaxing', 'tag.sim': 'Simulation',
+    'tag.relax': 'Relaxing', 'tag.sim': 'Simulation', 'tag.music': 'Music', 'tag.toy': 'Toy', 'tag.craft': 'Craft',
     'all.paged': 'All games · page {n} of {pages}', 'title.paged': '{title} · Page {n}',
     'pager.prev': 'Previous', 'pager.next': 'Next', 'pager.label': 'Pagination', 'pager.n': 'Page {n}',
   },
@@ -689,7 +689,7 @@ Site.addDict({
     recent: '最近玩过', all: '全部游戏', favs: '我的收藏', favChip: '♥ 我的收藏',
     empty: '没有找到符合条件的游戏', coming: '更多解压小游戏正在制作中，敬请期待 ✨',
     fav: '收藏', unfav: '取消收藏', popularHint: '浏览量加载后可用',
-    'tag.relax': '解压', 'tag.sim': '模拟',
+    'tag.relax': '解压', 'tag.sim': '模拟', 'tag.music': '音乐', 'tag.toy': '玩具', 'tag.craft': '手工',
     'all.paged': '全部游戏 · 第 {n} / {pages} 页', 'title.paged': '{title} · 第 {n} 页',
     'pager.prev': '上一页', 'pager.next': '下一页', 'pager.label': '分页', 'pager.n': '第 {n} 页',
   },
@@ -706,7 +706,7 @@ Site.addDict({
     recent: '最近遊んだゲーム', all: 'すべてのゲーム', favs: 'お気に入り', favChip: '♥ お気に入り',
     empty: '条件に合うゲームが見つかりません', coming: 'スッキリ系ミニゲームを制作中。お楽しみに ✨',
     fav: 'お気に入りに追加', unfav: 'お気に入りから外す', popularHint: '閲覧数の読み込み後に使えます',
-    'tag.relax': '癒し', 'tag.sim': 'シミュレーション',
+    'tag.relax': '癒し', 'tag.sim': 'シミュレーション', 'tag.music': '音楽', 'tag.toy': 'おもちゃ', 'tag.craft': 'クラフト',
     'all.paged': 'すべてのゲーム · {n}/{pages}ページ', 'title.paged': '{title} · {n}ページ目',
     'pager.prev': '前へ', 'pager.next': '次へ', 'pager.label': 'ページ送り', 'pager.n': '{n}ページ目',
   },
@@ -822,14 +822,6 @@ Site.addDict({
       li.querySelector('h3').textContent = titleOf(li);
       li.querySelector('p').textContent = descOf(li);
       li.querySelector('.thumb img').alt = titleOf(li);
-      const meta = li.querySelector('.meta');
-      meta.querySelectorAll('.tag').forEach(x => x.remove());
-      tagsOf(li).reverse().forEach(x => {
-        const sp = document.createElement('span');
-        sp.className = 'tag';
-        sp.textContent = t('tag.' + x);
-        meta.prepend(sp);
-      });
     });
     chips.querySelectorAll('button').forEach(b => { b.textContent = chipLabel(b.dataset.v); });
     favSync.forEach(f => f());
