@@ -2483,10 +2483,10 @@
             lobes.push([Math.cos(a) * d, Math.sin(a) * d, rr]);
         }
         var light = mix(col, '#ffffff', 0.46 - shade * 0.05);
-        var dark = mix(col, '#7a6a80', 0.17 + shade * 0.06);
+        var dark = mix(col, '#7a6a80', 0.2 + shade * 0.06);
         var edge = mix(col, '#5a4a60', 0.3 + shade * 0.04);
         // 外轮廓
-        g.fillStyle = rgba(edge, 0.38);
+        g.fillStyle = rgba(edge, 0.46);
         lobes.forEach(function(l) {
             g.beginPath();
             g.arc(l[0], l[1], l[2] + 1.2, 0, 6.2832);
@@ -3026,6 +3026,7 @@
         G.flip = Math.random() < 0.5 ? -1 : 1;
         resize();
         G.tufts = makeTufts();
+        G.tid = (G.tid || 0) + 1;
         G.cut = 0;
         G.totalT = G.tufts.length;
         G.shy = 0;
@@ -3038,6 +3039,7 @@
         G.chew = 0;
         if (!keepPile) pile.length = 0;
         else if (pile.length > 70) pile.splice(0, pile.length - 70);
+        pileVer++;
         falling.length = 0;
         sparks.length = 0;
         $('start').classList.remove('show');
@@ -3082,7 +3084,8 @@
                 r: rand(4, 8) * L.u
             });
         }
-        var title = G.pal.id === 'wolf' ? T('剪完才发现……是狼？') : (G.pal.name + T('剪光啦！'));
+        var lg0 = (window.PK_I18N && PK_I18N.lang && PK_I18N.lang()) || 'zh';
+        var title = G.pal.id === 'wolf' ? T('剪完才发现……是狼？') : (G.pal.name + (lg0 === 'en' ? ' ' : '') + T('剪光啦！'));
         $('resT').textContent = title;
         $('resStars').textContent = G.pal.rare ? '✨🐑✨' : '🐑✂️☁️';
         var msg = G.pal.id === 'wolf' ?
@@ -3274,6 +3277,7 @@
                 pile.push(f);
                 falling.splice(i, 1);
                 if (pile.length > 170) pile.shift();
+                pileVer++;
             }
         }
         for (i = sparks.length - 1; i >= 0; i--) {
@@ -3311,6 +3315,52 @@
         x.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2);
     }
 
+    var BGB = false,
+        BGL = { c: null, key: '' };
+
+    function drawBgCached() {
+        var L = layout,
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var key = L.w + '|' + L.h + '|' + L.groundY + '|' + L.s + '|' + dpr;
+        if (BGL.key !== key || !BGL.c) {
+            if (!BGL.c) BGL.c = document.createElement('canvas');
+            BGL.c.width = Math.ceil(L.w * dpr);
+            BGL.c.height = Math.ceil(L.h * dpr);
+            var g2 = BGL.c.getContext('2d');
+            g2.setTransform(dpr, 0, 0, dpr, 0, 0);
+            var old = ctx;
+            ctx = g2;
+            BGB = true;
+            try {
+                drawBg();
+            } finally {
+                BGB = false;
+                ctx = old;
+            }
+            BGL.key = key;
+        }
+        ctx.drawImage(BGL.c, 0, 0, L.w, L.h);
+        // 云（会动，所以不进缓存）
+        var x = ctx,
+            t = G.cloudT;
+        x.fillStyle = 'rgba(255,255,255,0.9)';
+
+        function cl(cx, cy, sc) {
+            x.save();
+            x.translate(cx, cy);
+            x.scale(sc, sc);
+            ellipse(x, 0, 0, 30, 16);
+            x.fill();
+            ellipse(x, 24, 4, 20, 13);
+            x.fill();
+            ellipse(x, -22, 5, 18, 12);
+            x.fill();
+            x.restore();
+        }
+        cl((t * 30 + 80) % (L.w + 160) - 80, L.h * 0.14, L.s);
+        cl((t * 22 + L.w * 0.55) % (L.w + 160) - 80, L.h * 0.2, L.s * 0.9);
+    }
+
     function drawBg() {
         var L = layout,
             x = ctx;
@@ -3335,8 +3385,10 @@
             x.restore();
         }
         var t = G.cloudT;
-        cloud((t * 30 + 80) % (L.w + 160) - 80, L.h * 0.14, L.s);
-        cloud((t * 22 + L.w * 0.55) % (L.w + 160) - 80, L.h * 0.2, L.s * 0.9);
+        if (!BGB) {
+            cloud((t * 30 + 80) % (L.w + 160) - 80, L.h * 0.14, L.s);
+            cloud((t * 22 + L.w * 0.55) % (L.w + 160) - 80, L.h * 0.2, L.s * 0.9);
+        }
         // hills + meadow
         x.fillStyle = '#8ed45e';
         x.beginPath();
@@ -3366,25 +3418,45 @@
         x.stroke();
     }
 
+    // 地上的毛堆：画到离屏画布缓存，有新毛团落地才重画
+    var PC = [{ c: null, key: '' }, { c: null, key: '' }];
+    var pileVer = 0;
+
+    function drawClump(x, p) {
+        var sp = getSprite(p.col, p.sh, p.vi);
+        var hs = p.r * 1.45;
+        x.save();
+        x.translate(p.x, p.y);
+        x.rotate(p.rot);
+        x.drawImage(sp, -hs, -hs, hs * 2, hs * 2);
+        x.restore();
+    }
+
     function drawPile(front) {
         var x = ctx,
-            i, p;
-
-        function drawOne(p) {
-            var sp = getSprite(p.col, p.sh, p.vi);
-            var hs = p.r * 1.45;
-            x.save();
-            x.translate(p.x, p.y);
-            x.rotate(p.rot);
-            x.drawImage(sp, -hs, -hs, hs * 2, hs * 2);
-            x.restore();
-        }
+            L = layout,
+            i;
         if (front === 'fall') {
-            for (i = 0; i < falling.length; i++) drawOne(falling[i]);
+            for (i = 0; i < falling.length; i++) drawClump(x, falling[i]);
             return;
         }
-        for (i = 0; i < pile.length; i++)
-            if (!!pile[i].front === !!front) drawOne(pile[i]);
+        var P = PC[front ? 1 : 0];
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var y0 = Math.max(0, L.groundY - 70 * L.u),
+            y1 = Math.min(L.h, L.groundY + 40 * L.u);
+        var key = pileVer + '|' + L.w + '|' + L.h + '|' + L.u.toFixed(3) + '|' + dpr;
+        if (P.key !== key || !P.c) {
+            if (!P.c) P.c = document.createElement('canvas');
+            P.c.width = Math.ceil(L.w * dpr);
+            P.c.height = Math.ceil((y1 - y0) * dpr);
+            var g2 = P.c.getContext('2d');
+            g2.setTransform(dpr, 0, 0, dpr, 0, -y0 * dpr);
+            g2.clearRect(0, y0, L.w, y1 - y0);
+            for (i = 0; i < pile.length; i++)
+                if (!!pile[i].front === !!front) drawClump(g2, pile[i]);
+            P.key = key;
+        }
+        x.drawImage(P.c, 0, y0, L.w, y1 - y0);
     }
 
     function drawSparks() {
@@ -3431,6 +3503,191 @@
 
     function woolCol(t) {
         return tuftColor(G.pal, t.colI);
+    }
+
+    // 皮肤身体（脖子 + 躯干）画到离屏画布里缓存，换羊/换尺寸才重画
+    var SK = { x0: -130, y0: -70, x1: 120, y1: 72, c: null, key: '' };
+
+    function bodyPathOn(x) {
+        x.beginPath();
+        x.moveTo(-76, -46);
+        x.bezierCurveTo(-50, -57, -28, -50, -6, -48);
+        x.bezierCurveTo(26, -46, 50, -54, 80, -58);
+        x.bezierCurveTo(100, -60, 112, -40, 110, -12);
+        x.bezierCurveTo(109, 12, 102, 28, 90, 38);
+        x.bezierCurveTo(78, 46, 66, 40, 52, 42);
+        x.bezierCurveTo(24, 48, -6, 62, -40, 60);
+        x.bezierCurveTo(-70, 58, -90, 44, -98, 16);
+        x.bezierCurveTo(-103, -10, -98, -34, -76, -46);
+        x.closePath();
+    }
+
+    function getSkinLayer(skin) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var q = clamp(layout.u * dpr, 1, 3);
+        var key = skin + '|' + q.toFixed(2);
+        if (SK.key === key && SK.c) return SK;
+        if (!SK.c) SK.c = document.createElement('canvas');
+        SK.c.width = Math.ceil((SK.x1 - SK.x0) * q);
+        SK.c.height = Math.ceil((SK.y1 - SK.y0) * q);
+        var x = SK.c.getContext('2d');
+        x.setTransform(q, 0, 0, q, -SK.x0 * q, -SK.y0 * q);
+        var skinLight = mix(skin, '#ffffff', 0.42),
+            skinDark = mix(skin, '#c9a08c', 0.34);
+        x.save();
+        var ng = x.createLinearGradient(0, -48, 0, 34);
+        ng.addColorStop(0, skinLight);
+        ng.addColorStop(0.5, skin);
+        ng.addColorStop(1, skinDark);
+        x.fillStyle = ng;
+        x.beginPath();
+        x.moveTo(-66, -44);
+        x.bezierCurveTo(-88, -42, -104, -34, -113, -26);
+        x.lineTo(-116, 12);
+        x.bezierCurveTo(-108, 22, -96, 30, -82, 34);
+        x.lineTo(-62, 30);
+        x.closePath();
+        x.fill();
+        x.restore();
+
+        // ---- 身体（皮肤，这是剪光后看到的主体）----
+        x.save();
+        x.translate(5, 58);
+        x.scale(0.93, 1);
+        x.translate(-5, -58);
+        bodyPathOn(x);
+        var bg = x.createLinearGradient(0, -56, 0, 60);
+        bg.addColorStop(0, skinLight);
+        bg.addColorStop(0.38, skin);
+        bg.addColorStop(1, skinDark);
+        x.fillStyle = bg;
+        x.fill();
+        x.save();
+        bodyPathOn(x);
+        x.clip();
+        // 肩、臀的体积高光
+        var rg = x.createRadialGradient(-48, -14, 4, -48, -14, 46);
+        rg.addColorStop(0, 'rgba(255,255,255,0.30)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = rg;
+        x.fillRect(-100, -60, 120, 120);
+        rg = x.createRadialGradient(62, -10, 4, 62, -10, 48);
+        rg.addColorStop(0, 'rgba(255,255,255,0.30)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = rg;
+        x.fillRect(10, -60, 110, 120);
+        // 肋骨、肩与大腿的褶皱阴影
+        x.lineCap = 'round';
+        x.strokeStyle = rgba(skinDark, 0.3);
+        x.lineWidth = 2.2;
+        for (var rb = 0; rb < 5; rb++) {
+            x.beginPath();
+            x.moveTo(-26 + rb * 11, -26);
+            x.quadraticCurveTo(-18 + rb * 11, 8, -30 + rb * 11, 40);
+            x.stroke();
+        }
+        // 肩胛与大腿的肌肉块
+        var mg = x.createRadialGradient(-62, 2, 2, -62, 4, 38);
+        mg.addColorStop(0, 'rgba(255,255,255,0.20)');
+        mg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = mg;
+        x.beginPath();
+        x.ellipse(-62, 6, 26, 36, 0.1, 0, 6.2832);
+        x.fill();
+        mg = x.createRadialGradient(80, 4, 2, 80, 6, 44);
+        mg.addColorStop(0, 'rgba(255,255,255,0.22)');
+        mg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = mg;
+        x.beginPath();
+        x.ellipse(80, 8, 28, 42, -0.12, 0, 6.2832);
+        x.fill();
+        x.strokeStyle = rgba(skinDark, 0.5);
+        x.lineWidth = 3;
+        x.beginPath();
+        x.moveTo(-40, -36);
+        x.quadraticCurveTo(-34, -4, -50, 38);
+        x.stroke();
+        x.beginPath();
+        x.moveTo(50, -46);
+        x.quadraticCurveTo(46, -4, 58, 40);
+        x.stroke();
+        x.strokeStyle = rgba(skinDark, 0.28);
+        x.lineWidth = 2;
+        x.beginPath();
+        x.moveTo(88, -28);
+        x.quadraticCurveTo(70, 6, 84, 36);
+        x.stroke();
+        // 脊背线
+        x.strokeStyle = rgba(skinDark, 0.3);
+        x.lineWidth = 2;
+        x.beginPath();
+        x.moveTo(-72, -46);
+        x.quadraticCurveTo(0, -50, 82, -56);
+        x.stroke();
+        // 腹部阴影
+        var ag = x.createLinearGradient(0, 14, 0, 56);
+        ag.addColorStop(0, 'rgba(150,95,80,0)');
+        ag.addColorStop(1, 'rgba(150,95,80,0.30)');
+        x.fillStyle = ag;
+        x.fillRect(-100, 14, 210, 50);
+        // 两端边缘暗角（圆筒感）
+        var eg = x.createLinearGradient(-96, 0, 106, 0);
+        eg.addColorStop(0, 'rgba(150,95,80,0.22)');
+        eg.addColorStop(0.12, 'rgba(150,95,80,0)');
+        eg.addColorStop(0.88, 'rgba(150,95,80,0)');
+        eg.addColorStop(1, 'rgba(150,95,80,0.22)');
+        x.fillStyle = eg;
+        x.fillRect(-100, -60, 210, 120);
+        // 短茬
+        var stub = getStubble();
+        if (stub) {
+            x.fillStyle = stub;
+            x.fillRect(-100, -60, 210, 120);
+        }
+        x.restore();
+        bodyPathOn(x);
+        x.strokeStyle = rgba(mix(skin, '#9a6a5a', 0.5), 0.42);
+        x.lineWidth = 1.5;
+        x.stroke();
+        x.restore();
+
+        SK.key = key;
+        return SK;
+    }
+
+    // 羊毛层：只在有毛团被剪掉/换羊/换尺寸时重画
+    var WL = { x0: -148, y0: -104, x1: 148, y1: 84, c: null, key: '' };
+
+    function getWoolLayer() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var q = clamp(layout.u * dpr, 1, 3);
+        var key = G.cut + '|' + G.tufts.length + '|' + G.tid + '|' + G.pal.id + '|' + q.toFixed(2);
+        if (WL.key === key && WL.c) return WL;
+        if (!WL.c) WL.c = document.createElement('canvas');
+        WL.c.width = Math.ceil((WL.x1 - WL.x0) * q);
+        WL.c.height = Math.ceil((WL.y1 - WL.y0) * q);
+        var x = WL.c.getContext('2d');
+        x.setTransform(q, 0, 0, q, -WL.x0 * q, -WL.y0 * q);
+        x.clearRect(WL.x0, WL.y0, WL.x1 - WL.x0, WL.y1 - WL.y0);
+        var list = G.tufts;
+        var ord = G._ord;
+        if (!ord || ord.length !== list.length || G._ordTid !== G.tid) {
+            G._ordTid = G.tid;
+            ord = G._ord = list.map(function(t, i) {
+                return i;
+            }).sort(function(a, b) {
+                return list[b].ly - list[a].ly;
+            });
+        }
+        // 从下往上画，上面的毛团把下沿阴影投到下一排上
+        for (var oi = 0; oi < ord.length; oi++) {
+            var t = list[ord[oi]];
+            if (t.cut || t.head) continue;
+            var h2 = t.r * 1.45;
+            x.drawImage(getSprite(tuftColor(G.pal, t.colI), t.sh, t.vi), t.lx - h2, t.ly - h2, h2 * 2, h2 * 2);
+        }
+        WL.key = key;
+        return WL;
     }
 
     function drawSheep() {
@@ -3591,145 +3848,21 @@
         x.restore();
         x.restore();
 
-        // ---- 脖子（皮肤）----
-        var skinLight = mix(skin, '#ffffff', 0.42),
-            skinDark = mix(skin, '#c9a08c', 0.34);
-        x.save();
-        x.translate(pivX, pivY);
-        x.rotate(headRot * 0.5);
-        x.translate(-pivX, -pivY);
-        var ng = x.createLinearGradient(0, -48, 0, 34);
-        ng.addColorStop(0, skinLight);
-        ng.addColorStop(0.5, skin);
-        ng.addColorStop(1, skinDark);
-        x.fillStyle = ng;
-        x.beginPath();
-        x.moveTo(-66, -44);
-        x.bezierCurveTo(-88, -42, -104, -34, -113, -26);
-        x.lineTo(-116, 12);
-        x.bezierCurveTo(-108, 22, -96, 30, -82, 34);
-        x.lineTo(-62, 30);
-        x.closePath();
-        x.fill();
-        x.restore();
-
-        // ---- 身体（皮肤，这是剪光后看到的主体）----
-        function bodyPath() {
-            x.beginPath();
-            x.moveTo(-76, -46);
-            x.bezierCurveTo(-50, -57, -28, -50, -6, -48);
-            x.bezierCurveTo(26, -46, 50, -54, 80, -58);
-            x.bezierCurveTo(100, -60, 112, -40, 110, -12);
-            x.bezierCurveTo(109, 12, 102, 28, 90, 38);
-            x.bezierCurveTo(78, 46, 66, 40, 52, 42);
-            x.bezierCurveTo(24, 48, -6, 62, -40, 60);
-            x.bezierCurveTo(-70, 58, -90, 44, -98, 16);
-            x.bezierCurveTo(-103, -10, -98, -34, -76, -46);
-            x.closePath();
-        }
+        // ---- 皮肤身体（离屏缓存）----
+        var skl = getSkinLayer(skin);
         x.save();
         x.translate(5, 58);
-        x.scale(0.93, 1 + bre * 0.012);
+        x.scale(1, 1 + bre * 0.012);
         x.translate(-5, -58);
-        bodyPath();
-        var bg = x.createLinearGradient(0, -56, 0, 60);
-        bg.addColorStop(0, skinLight);
-        bg.addColorStop(0.38, skin);
-        bg.addColorStop(1, skinDark);
-        x.fillStyle = bg;
-        x.fill();
-        x.save();
-        bodyPath();
-        x.clip();
-        // 肩、臀的体积高光
-        var rg = x.createRadialGradient(-48, -14, 4, -48, -14, 46);
-        rg.addColorStop(0, 'rgba(255,255,255,0.30)');
-        rg.addColorStop(1, 'rgba(255,255,255,0)');
-        x.fillStyle = rg;
-        x.fillRect(-100, -60, 120, 120);
-        rg = x.createRadialGradient(62, -10, 4, 62, -10, 48);
-        rg.addColorStop(0, 'rgba(255,255,255,0.30)');
-        rg.addColorStop(1, 'rgba(255,255,255,0)');
-        x.fillStyle = rg;
-        x.fillRect(10, -60, 110, 120);
-        // 肋骨、肩与大腿的褶皱阴影
-        x.lineCap = 'round';
-        x.strokeStyle = rgba(skinDark, 0.3);
-        x.lineWidth = 2.2;
-        for (var rb = 0; rb < 5; rb++) {
-            x.beginPath();
-            x.moveTo(-26 + rb * 11, -26);
-            x.quadraticCurveTo(-18 + rb * 11, 8, -30 + rb * 11, 40);
-            x.stroke();
-        }
-        // 肩胛与大腿的肌肉块
-        var mg = x.createRadialGradient(-62, 2, 2, -62, 4, 38);
-        mg.addColorStop(0, 'rgba(255,255,255,0.20)');
-        mg.addColorStop(1, 'rgba(255,255,255,0)');
-        x.fillStyle = mg;
-        x.beginPath();
-        x.ellipse(-62, 6, 26, 36, 0.1, 0, 6.2832);
-        x.fill();
-        mg = x.createRadialGradient(80, 4, 2, 80, 6, 44);
-        mg.addColorStop(0, 'rgba(255,255,255,0.22)');
-        mg.addColorStop(1, 'rgba(255,255,255,0)');
-        x.fillStyle = mg;
-        x.beginPath();
-        x.ellipse(80, 8, 28, 42, -0.12, 0, 6.2832);
-        x.fill();
-        x.strokeStyle = rgba(skinDark, 0.5);
-        x.lineWidth = 3;
-        x.beginPath();
-        x.moveTo(-40, -36);
-        x.quadraticCurveTo(-34, -4, -50, 38);
-        x.stroke();
-        x.beginPath();
-        x.moveTo(50, -46);
-        x.quadraticCurveTo(46, -4, 58, 40);
-        x.stroke();
-        x.strokeStyle = rgba(skinDark, 0.28);
-        x.lineWidth = 2;
-        x.beginPath();
-        x.moveTo(88, -28);
-        x.quadraticCurveTo(70, 6, 84, 36);
-        x.stroke();
-        // 脊背线
-        x.strokeStyle = rgba(skinDark, 0.3);
-        x.lineWidth = 2;
-        x.beginPath();
-        x.moveTo(-72, -46);
-        x.quadraticCurveTo(0, -50, 82, -56);
-        x.stroke();
-        // 腹部阴影
-        var ag = x.createLinearGradient(0, 14, 0, 56);
-        ag.addColorStop(0, 'rgba(150,95,80,0)');
-        ag.addColorStop(1, 'rgba(150,95,80,0.30)');
-        x.fillStyle = ag;
-        x.fillRect(-100, 14, 210, 50);
-        // 两端边缘暗角（圆筒感）
-        var eg = x.createLinearGradient(-96, 0, 106, 0);
-        eg.addColorStop(0, 'rgba(150,95,80,0.22)');
-        eg.addColorStop(0.12, 'rgba(150,95,80,0)');
-        eg.addColorStop(0.88, 'rgba(150,95,80,0)');
-        eg.addColorStop(1, 'rgba(150,95,80,0.22)');
-        x.fillStyle = eg;
-        x.fillRect(-100, -60, 210, 120);
-        // 短茬
-        var stub = getStubble();
-        if (stub) {
-            x.fillStyle = stub;
-            x.fillRect(-100, -60, 210, 120);
-        }
-        // 害羞泛红
+        x.drawImage(skl.c, skl.x0, skl.y0, skl.x1 - skl.x0, skl.y1 - skl.y0);
         if (shy > 0) {
+            x.translate(5, 58);
+            x.scale(0.93, 1);
+            x.translate(-5, -58);
+            bodyPathOn(x);
             x.fillStyle = 'rgba(255,120,140,' + (0.13 * shy) + ')';
-            x.fillRect(-100, -60, 210, 120);
+            x.fill();
         }
-        x.restore();
-        bodyPath();
-        x.strokeStyle = rgba(mix(skin, '#9a6a5a', 0.5), 0.42);
-        x.lineWidth = 1.5;
-        x.stroke();
         x.restore();
 
         // 近侧的腿
@@ -3841,24 +3974,15 @@
         }
         x.restore();
 
-        // ---- 剩余的羊毛：从下往上画，上面的毛团把下沿阴影投到下一排上 ----
+        // ---- 剩余的羊毛（离屏缓存 + 整体呼吸起伏）----
         if (!G.done) {
-            var list = G.tufts;
-            var ord = G._ord;
-            if (!ord || ord.length !== list.length) {
-                ord = G._ord = list.map(function(t, i) {
-                    return i;
-                }).sort(function(a, b) {
-                    return list[b].ly - list[a].ly;
-                });
-            }
-            for (var oi = 0; oi < ord.length; oi++) {
-                var t = list[ord[oi]];
-                if (t.cut || t.head) continue;
-                var h2 = t.r * 1.45;
-                var by = t.ly + Math.sin(G.breath * 2 + t.ph) * 0.9 + bre * 0.8;
-                x.drawImage(getSprite(tuftColor(G.pal, t.colI), t.sh, t.vi), t.lx - h2, by - h2, h2 * 2, h2 * 2);
-            }
+            var wl = getWoolLayer();
+            x.save();
+            x.translate(0, 40);
+            x.scale(1 + bre * 0.004, 1 + bre * 0.011);
+            x.translate(0, -40 + bre * 0.5);
+            x.drawImage(wl.c, wl.x0, wl.y0, wl.x1 - wl.x0, wl.y1 - wl.y0);
+            x.restore();
         }
 
         // 近侧的耳朵放最上层（从毛里伸出来）
@@ -3924,7 +4048,7 @@
 
     function render() {
         if (!layout.w) return;
-        drawBg();
+        drawBgCached();
         drawPile(false);
         drawSheep();
         drawPile(true);
