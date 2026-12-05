@@ -2261,7 +2261,7 @@
             name: T('雪白绵羊'),
             wool: '#f4f1ea',
             dark: '#ddd4c6',
-            skin: '#f3d2c0',
+            skin: '#f6dac9',
             rare: false,
             w: 28
         },
@@ -2375,8 +2375,18 @@
         chew: 0,
         hintT: 0,
         cloudT: 0,
-        shake: 0
+        shake: 0,
+        flip: 1,
+        tm: 0,
+        doneT: 0,
+        hop: 0,
+        earT: 2,
+        earFlick: 0,
+        earSide: 0,
+        spd: 0,
+        clipV: 0
     };
+    var sparks = [];
     var falling = [];
     var pile = [];
     var layout = {};
@@ -2388,6 +2398,187 @@
     var buzzNodes = null;
     var lastVib = 0;
     var lastBuzzCut = 0;
+
+    function hexRGB(h) {
+        h = String(h).replace('#', '');
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+    }
+
+    function mix(a, b, t) {
+        var A = hexRGB(a),
+            B = hexRGB(b),
+            o = '#';
+        for (var i = 0; i < 3; i++) {
+            var v = Math.round(A[i] + (B[i] - A[i]) * t);
+            o += (v < 16 ? '0' : '') + v.toString(16);
+        }
+        return o;
+    }
+
+    function rgba(h, a) {
+        var c = hexRGB(h);
+        return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+    }
+
+    function seeded(n) {
+        var a = n >>> 0;
+        return function() {
+            a = (a + 0x6D2B79F5) >>> 0;
+            var t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    // 每个品种的脸/腿/皮肤颜色（真实绵羊：黑脸、奶油脸、棕脸……）
+    var BREED = {
+        white: { face: '#3b322e', leg: '#3b322e', skin: '#f6dccb', nose: '#6b5450' },
+        cream: { face: '#cdae84', leg: '#cdae84', skin: '#f6ddc4', nose: '#c28f84' },
+        pink: { face: '#f3d6c6', leg: '#f3d6c6', skin: '#f7dacf', nose: '#e3a0a0' },
+        coffee: { face: '#59402f', leg: '#59402f', skin: '#e9c4a4', nose: '#7a5a4c' },
+        grey: { face: '#55565d', leg: '#55565d', skin: '#f4d9ca', nose: '#7d6a68' },
+        wolf: { face: '#8c8782', leg: '#706b67', skin: '#cdb9a6', nose: '#2c2422' },
+        fancy: { face: '#f2d9c6', leg: '#f2d9c6', skin: '#f3d2c0', nose: '#e3a0a0' }
+    };
+
+    function breedOf(pal) {
+        return BREED[pal.id] || BREED.fancy;
+    }
+
+    // ---- 毛团精灵图（离屏缓存：卷曲纹理 + 立体光影 + 自阴影） ----
+    var SPR = { q: 0, map: {} };
+
+    function sprQ() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        return Math.max(1.5, Math.min(3, (layout.u || 1) * dpr * 1.15));
+    }
+
+    function getSprite(col, shade, vi) {
+        var q = sprQ();
+        if (Math.abs(q - SPR.q) > 0.3) {
+            SPR.q = q;
+            SPR.map = {};
+        }
+        var key = col + '|' + shade + '|' + vi;
+        var s = SPR.map[key];
+        if (s) return s;
+        var R = 24,
+            S = Math.ceil(R * 2 * SPR.q);
+        var c = document.createElement('canvas');
+        c.width = c.height = S;
+        var g = c.getContext('2d');
+        g.scale(SPR.q, SPR.q);
+        g.translate(R, R);
+        var rnd = seeded(vi * 977 + shade * 131 + parseInt(col.substr(1), 16));
+        var lobes = [
+            [0, 0, 13.5]
+        ];
+        var k, a, d, rr;
+        for (k = 0; k < 10; k++) {
+            a = k / 10 * Math.PI * 2 + rnd() * 0.4;
+            d = 8.5 + rnd() * 2.6;
+            rr = 7.4 + rnd() * 2.6;
+            lobes.push([Math.cos(a) * d, Math.sin(a) * d, rr]);
+        }
+        var light = mix(col, '#ffffff', 0.46 - shade * 0.05);
+        var dark = mix(col, '#7a6a80', 0.17 + shade * 0.06);
+        var edge = mix(col, '#5a4a60', 0.3 + shade * 0.04);
+        // 外轮廓
+        g.fillStyle = rgba(edge, 0.38);
+        lobes.forEach(function(l) {
+            g.beginPath();
+            g.arc(l[0], l[1], l[2] + 1.2, 0, 6.2832);
+            g.fill();
+        });
+        var gr = g.createLinearGradient(-5, -19, 4, 20);
+        gr.addColorStop(0, light);
+        gr.addColorStop(0.42, col);
+        gr.addColorStop(1, dark);
+        g.fillStyle = gr;
+        lobes.forEach(function(l) {
+            g.beginPath();
+            g.arc(l[0], l[1], l[2], 0, 6.2832);
+            g.fill();
+        });
+        // 每个小球的下沿自阴影
+        g.fillStyle = rgba(dark, 0.22);
+        lobes.forEach(function(l) {
+            g.beginPath();
+            g.arc(l[0] + 1, l[1] + l[2] * 0.42, l[2] * 0.7, 0, 6.2832);
+            g.fill();
+        });
+        // 卷曲纹理
+        g.lineCap = 'round';
+        g.lineWidth = 0.95;
+        for (k = 0; k < 8; k++) {
+            a = rnd() * 6.28;
+            d = rnd() * 11;
+            g.strokeStyle = rgba(dark, 0.38);
+            g.beginPath();
+            g.arc(Math.cos(a) * d, Math.sin(a) * d + 1, 2.3 + rnd() * 2.2, rnd() * 6, rnd() * 6 + 4.2);
+            g.stroke();
+        }
+        g.lineWidth = 1.1;
+        for (k = 0; k < 6; k++) {
+            a = 3.4 + rnd() * 2.2;
+            d = 3 + rnd() * 9;
+            g.strokeStyle = 'rgba(255,255,255,0.55)';
+            g.beginPath();
+            g.arc(Math.cos(a) * d - 1, Math.sin(a) * d - 1, 2 + rnd() * 2, rnd() * 6, rnd() * 6 + 3.6);
+            g.stroke();
+        }
+        // 顶部柔光
+        var hg = g.createRadialGradient(-5, -9, 1, -5, -9, 12);
+        hg.addColorStop(0, 'rgba(255,255,255,' + (0.42 - shade * 0.07) + ')');
+        hg.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = hg;
+        g.beginPath();
+        g.arc(-5, -9, 12, 0, 6.2832);
+        g.fill();
+        SPR.map[key] = c;
+        return c;
+    }
+
+    // 剪过后皮肤上的短茬纹理
+    var STUB = null;
+
+    function getStubble() {
+        if (STUB) return STUB;
+        var c = document.createElement('canvas');
+        c.width = c.height = 128;
+        var g = c.getContext('2d');
+        var rnd = seeded(77);
+        g.lineCap = 'round';
+        for (var i = 0; i < 520; i++) {
+            var x = rnd() * 128,
+                y = rnd() * 128,
+                a = 0.5 + rnd() * 1.6,
+                l = 1.6 + rnd() * 2.4;
+            g.strokeStyle = rnd() < 0.62 ? 'rgba(170,115,100,0.26)' : 'rgba(255,255,255,0.4)';
+            g.lineWidth = 0.9 + rnd() * 0.5;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+            g.stroke();
+        }
+        var p = ctx.createPattern(c, 'repeat');
+        try {
+            if (p && p.setTransform && window.DOMMatrix) p.setTransform(new DOMMatrix().scale(0.5, 0.5));
+        } catch (e) {}
+        STUB = p;
+        return p;
+    }
+
+    function tuftWorld(t) {
+        var L = layout,
+            hop = G.hop || 0;
+        return {
+            x: L.ox + G.flip * t.lx * L.u,
+            y: L.oy + t.ly * L.u - hop
+        };
+    }
 
     function clamp(v, a, b) {
         return v < a ? a : (v > b ? b : v);
@@ -2486,35 +2677,76 @@
     function startBuzz() {
         if (!sndOn || !actx || buzzNodes) return;
         var t = nowA();
+        var g = actx.createGain();
+        g.gain.value = 0.0001;
+        g.connect(master);
+        // 电机嗡鸣：两根略失谐的锯齿波 + 低通
+        var o1 = actx.createOscillator(),
+            o2 = actx.createOscillator();
+        o1.type = 'sawtooth';
+        o2.type = 'sawtooth';
+        o1.frequency.value = 98;
+        o2.frequency.value = 148;
+        var lp = actx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 780;
+        lp.Q.value = 1.2;
+        var og = actx.createGain();
+        og.gain.value = 0.55;
+        o1.connect(lp);
+        o2.connect(lp);
+        lp.connect(og);
+        og.connect(g);
+        // 刀片往复的"嗒嗒嗒"：噪声被 ~46Hz 方波调制
         var src = actx.createBufferSource();
         src.buffer = getNoise();
         src.loop = true;
         var bp = actx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.value = 1800;
-        bp.Q.value = 2.5;
-        var o = actx.createOscillator();
-        o.type = 'sawtooth';
-        o.frequency.value = 90;
-        var of = actx.createBiquadFilter();
-        of.type = 'lowpass';
-        of.frequency.value = 400;
-        var g = actx.createGain();
-        g.gain.value = 0.0001;
+        bp.frequency.value = 3400;
+        bp.Q.value = 1.1;
+        var cg = actx.createGain();
+        cg.gain.value = 0.5;
+        var lfo = actx.createOscillator();
+        lfo.type = 'square';
+        lfo.frequency.value = 46;
+        var lg = actx.createGain();
+        lg.gain.value = 0.5;
+        lfo.connect(lg);
+        lg.connect(cg.gain);
+        var chat = actx.createGain();
+        chat.gain.value = 0.5;
         src.connect(bp);
-        bp.connect(g);
-        o.connect(of);
-        of.connect(g);
-        g.connect(master);
+        bp.connect(cg);
+        cg.connect(chat);
+        chat.connect(g);
+        o1.start(t);
+        o2.start(t);
         src.start(t);
-        o.start(t);
-        g.gain.setTargetAtTime(0.045, t, 0.04);
+        lfo.start(t);
+        g.gain.setTargetAtTime(0.06, t, 0.04);
         buzzNodes = {
             src: src,
-            o: o,
-            g: g
+            o: o1,
+            o2: o2,
+            lfo: lfo,
+            g: g,
+            chat: chat
         };
     }
+
+    function tuneBuzz() {
+        if (!buzzNodes || !actx) return;
+        var t = nowA(),
+            v = G.spd || 0;
+        try {
+            buzzNodes.o.frequency.setTargetAtTime(98 + v * 34, t, 0.05);
+            buzzNodes.o2.frequency.setTargetAtTime(148 + v * 52, t, 0.05);
+            buzzNodes.lfo.frequency.setTargetAtTime(46 + v * 14, t, 0.05);
+            buzzNodes.chat.gain.setTargetAtTime(0.35 + v * 0.9, t, 0.05);
+        } catch (e) {}
+    }
+
 
     function stopBuzz() {
         if (!buzzNodes) return;
@@ -2526,6 +2758,8 @@
                 try {
                     n.src.stop();
                     n.o.stop();
+                    if (n.o2) n.o2.stop();
+                    if (n.lfo) n.lfo.stop();
                 } catch (e) {}
             }, 120);
         } catch (e) {}
@@ -2535,54 +2769,114 @@
     function playSnip() {
         if (!sndOn || !actx) return;
         var t = nowA();
-        var o = actx.createOscillator();
-        o.type = 'square';
-        o.frequency.setValueAtTime(520, t);
-        o.frequency.exponentialRampToValueAtTime(180, t + 0.06);
+        // 剪刀咬合的"咔"：短促高频噪声 + 刀片金属共振
+        var src = actx.createBufferSource();
+        src.buffer = getNoise();
+        var hp = actx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 2200 + Math.random() * 1200;
+        var bp = actx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 4200 + Math.random() * 1500;
+        bp.Q.value = 1.4;
         var g = actx.createGain();
-        envGain(g, t, 0.002, 0.3, 0.01, 0.05, 0.06);
-        var f = actx.createBiquadFilter();
-        f.type = 'highpass';
-        f.frequency.value = 400;
-        o.connect(f);
-        f.connect(g);
+        envGain(g, t, 0.001, 0.3, 0.004, 0.035, 0.07);
+        src.connect(hp);
+        hp.connect(bp);
+        bp.connect(g);
         g.connect(master);
+        src.start(t, Math.random() * 0.5);
+        src.stop(t + 0.06);
+        // 羊毛断开的"噗"：很轻的低频软响
+        var o = actx.createOscillator();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(170 + Math.random() * 40, t);
+        o.frequency.exponentialRampToValueAtTime(70, t + 0.07);
+        var g2 = actx.createGain();
+        envGain(g2, t, 0.003, 0.3, 0.01, 0.06, 0.05);
+        o.connect(g2);
+        g2.connect(master);
         o.start(t);
         o.stop(t + 0.1);
+        // 软软的毛团摩擦
+        var s2 = actx.createBufferSource();
+        s2.buffer = getNoise();
+        var lp = actx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 1100;
+        var g3 = actx.createGain();
+        envGain(g3, t, 0.006, 0.4, 0.02, 0.09, 0.035);
+        s2.connect(lp);
+        lp.connect(g3);
+        g3.connect(master);
+        s2.start(t, Math.random() * 0.5);
+        s2.stop(t + 0.14);
     }
+
 
     function playBaa(shy) {
         if (!sndOn || !actx) return;
         var t = nowA();
-        var f0 = shy ? 420 : 340;
-        var f1 = shy ? 280 : 220;
-        var o = actx.createOscillator();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(f0, t);
-        o.frequency.setValueAtTime(f0 * 0.9, t + 0.12);
-        o.frequency.exponentialRampToValueAtTime(f1, t + 0.28);
-        o.frequency.setValueAtTime(f1 * 1.15, t + 0.4);
-        o.frequency.exponentialRampToValueAtTime(f1 * 0.85, t + 0.7);
-        var bp = actx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 700;
-        bp.Q.value = 2.4;
-        var g = actx.createGain();
-        envGain(g, t, 0.03, 0.7, 0.35, 0.28, shy ? 0.16 : 0.2);
-        var lfo = actx.createOscillator();
-        lfo.frequency.value = 8;
-        var lg = actx.createGain();
-        lg.gain.value = 18;
-        lfo.connect(lg);
-        lg.connect(o.frequency);
-        o.connect(bp);
-        bp.connect(g);
-        g.connect(master);
-        o.start(t);
-        o.stop(t + 0.85);
-        lfo.start(t);
-        lfo.stop(t + 0.85);
+        var f0 = shy ? 400 : 330;
+        var f1 = shy ? 270 : 215;
+        var dur = shy ? 0.95 : 0.85;
+        var out = actx.createGain();
+        envGain(out, t, 0.04, 0.7, dur * 0.5, 0.3, shy ? 0.2 : 0.24);
+        out.connect(master);
+        // 咩叫的"粗糙感"：~30Hz 的幅度颤动
+        var trem = actx.createGain();
+        trem.gain.value = 0.65;
+        var tl = actx.createOscillator();
+        tl.frequency.value = 29;
+        var tg = actx.createGain();
+        tg.gain.value = 0.35;
+        tl.connect(tg);
+        tg.connect(trem.gain);
+        trem.connect(out);
+        // 两个共振峰（鼻音）
+        var fa = actx.createBiquadFilter(),
+            fb = actx.createBiquadFilter();
+        fa.type = 'bandpass';
+        fa.frequency.value = 780;
+        fa.Q.value = 3.2;
+        fb.type = 'bandpass';
+        fb.frequency.value = 1750;
+        fb.Q.value = 4;
+        var ga = actx.createGain(),
+            gb = actx.createGain();
+        ga.gain.value = 1;
+        gb.gain.value = 0.55;
+        fa.connect(ga);
+        fb.connect(gb);
+        ga.connect(trem);
+        gb.connect(trem);
+        var vib = actx.createOscillator();
+        vib.frequency.value = 6.5;
+        var vg = actx.createGain();
+        vg.gain.value = 9;
+        vib.connect(vg);
+        [0, 1].forEach(function(k) {
+            var o = actx.createOscillator();
+            o.type = 'sawtooth';
+            o.detune.value = k ? 14 : -10;
+            o.frequency.setValueAtTime(f0 * 0.85, t);
+            o.frequency.exponentialRampToValueAtTime(f0, t + 0.07);
+            o.frequency.setValueAtTime(f0, t + 0.1);
+            o.frequency.exponentialRampToValueAtTime(f1 * 1.2, t + 0.3);
+            o.frequency.setValueAtTime(f1 * 1.2, t + 0.45);
+            o.frequency.exponentialRampToValueAtTime(f1 * 0.8, t + dur);
+            vg.connect(o.frequency);
+            o.connect(fa);
+            o.connect(fb);
+            o.start(t);
+            o.stop(t + dur + 0.05);
+        });
+        vib.start(t);
+        vib.stop(t + dur + 0.05);
+        tl.start(t);
+        tl.stop(t + dur + 0.05);
     }
+
 
     function playCheer() {
         if (!sndOn || !actx) return;
@@ -2643,21 +2937,26 @@
         var land = w > h * 1.1;
         var s = land ? Math.min(w / 980, h / 720) : Math.min(w / 420, h / 860);
         s = Math.max(0.55, s);
-        var groundY = land ? h * 0.88 : h * 0.84;
+        // 羊在自己的坐标里宽约 290 单位（头尖到屁股），高约 190；按屏幕宽高取能放下的最大尺寸
+        var u = land ? Math.min(w * 0.94 / 312, h / 480) : Math.min(w * 0.94 / 312, h / 620);
+        var groundY = land ? h * 0.88 : h * 0.76;
         var cx = w * 0.5;
-        var cy = groundY - 86 * s;
         layout = {
             w: w,
             h: h,
             land: land,
             s: s,
+            u: u,
             groundY: groundY,
             cx: cx,
-            cy: cy,
-            pileX: cx + 150 * s,
+            cy: groundY - 108 * u,
+            ox: cx + 25 * u * (G.flip || 1),
+            oy: groundY - 108 * u,
+            pileX: cx,
             pileY: groundY - 8
         };
     }
+
 
     function pickPal() {
         var sum = 0,
@@ -2673,55 +2972,80 @@
 
     function tuftColor(pal, i) {
         if (pal.id === 'rainbow') return RAINBOW[i % RAINBOW.length];
-        return (i % 3 === 0) ? pal.dark : pal.wool;
+        return (i % 3 === 0) ? mix(pal.wool, pal.dark, 0.45) : pal.wool;
     }
 
     function makeTufts() {
-        var s = layout.s,
-            tufts = [];
-        var rx = 108 * s,
-            ry = 86 * s;
-        var i, j, x, y, dx, dy;
-        for (j = -6; j <= 6; j++) {
-            for (i = -7; i <= 7; i++) {
-                x = (i + (j % 2) * 0.5) * 16 * s;
-                y = j * 14 * s;
-                dx = x / rx;
-                dy = y / ry;
-                if (dx * dx + dy * dy > 1.05) continue;
-                if (y > 58 * s) continue;
+        var tufts = [];
+        var i, j, x, y;
+        for (j = -7; j <= 5; j++) {
+            for (i = -11; i <= 11; i++) {
+                x = 5 + (i + (j & 1 ? 0.5 : 0)) * 14.2;
+                y = -8 + j * 12.4;
+                var a = (x - 5) / 112,
+                    b = (y + 8) / 70,
+                    c = (x + 92) / 26,
+                    d = (y + 18) / 40;
+                if (a * a + b * b > 1 && c * c + d * d > 1) continue;
+                if (y > 60) continue;
+                var ly = y + rand(-2.5, 2.5);
                 tufts.push({
-                    lx: x + rand(-3, 3) * s,
-                    ly: y + rand(-3, 3) * s,
-                    r: rand(11, 16) * s,
+                    lx: x + rand(-2.5, 2.5),
+                    ly: ly,
+                    r: rand(13.5, 18),
                     cut: false,
+                    head: false,
                     ph: rand(0, Math.PI * 2),
-                    colI: tufts.length
+                    colI: tufts.length,
+                    sh: clamp(Math.floor((ly + 78) / 150 * 4), 0, 3),
+                    vi: (Math.random() * 3) | 0
                 });
             }
         }
+        // 头顶刘海 + 尾巴上的毛
+        [
+            [-120, -38, 11],
+            [-131, -35, 10],
+            [-110, -37, 10]
+        ].forEach(function(p) {
+            tufts.push({ lx: p[0], ly: p[1], r: p[2], cut: false, head: true, ph: rand(0, 6), colI: tufts.length, sh: 0, vi: (Math.random() * 3) | 0 });
+        });
+        [
+            [105, -27, 10],
+            [110, -17, 9]
+        ].forEach(function(p) {
+            tufts.push({ lx: p[0], ly: p[1], r: p[2], cut: false, head: false, ph: rand(0, 6), colI: tufts.length, sh: 1, vi: (Math.random() * 3) | 0 });
+        });
         return tufts;
     }
+
 
     function startSheep(keepPile) {
         G.phase = 'play';
         G.pal = pickPal();
+        G.flip = Math.random() < 0.5 ? -1 : 1;
+        resize();
         G.tufts = makeTufts();
         G.cut = 0;
         G.totalT = G.tufts.length;
         G.shy = 0;
         G.done = false;
+        G.doneT = 0;
+        G.hop = 0;
         G.buzz = false;
         G.clip = null;
         G.shake = 0;
         G.chew = 0;
         if (!keepPile) pile.length = 0;
+        else if (pile.length > 70) pile.splice(0, pile.length - 70);
         falling.length = 0;
+        sparks.length = 0;
         $('start').classList.remove('show');
         $('result').classList.remove('show');
         updateHud();
         hint(T('按住，用电推子在羊毛上滑过～'), 2.4);
     }
+
 
     function nextSheep() {
         G.sheepNo += 1;
@@ -2731,6 +3055,7 @@
     function shearDone() {
         if (G.done) return;
         G.done = true;
+        G.doneT = 0;
         G.phase = 'result';
         G.shy = 1;
         G.clip = null;
@@ -2743,6 +3068,20 @@
         playBaa(true);
         playCheer();
         vib([18, 40, 18]);
+        var L = layout,
+            k;
+        for (k = 0; k < 22; k++) {
+            sparks.push({
+                kind: k % 3 === 0 ? 'heart' : 'star',
+                x: L.ox + rand(-120, 120) * L.u,
+                y: L.oy + rand(-60, 40) * L.u,
+                vx: rand(-30, 30),
+                vy: rand(-120, -40),
+                life: rand(1.1, 1.9),
+                age: 0,
+                r: rand(4, 8) * L.u
+            });
+        }
         var title = G.pal.id === 'wolf' ? T('剪完才发现……是狼？') : (G.pal.name + T('剪光啦！'));
         $('resT').textContent = title;
         $('resStars').textContent = G.pal.rare ? '✨🐑✨' : '🐑✂️☁️';
@@ -2752,27 +3091,50 @@
         $('resTxt').textContent = msg;
         setTimeout(function() {
             if (G.phase === 'result') $('result').classList.add('show');
-        }, 900);
+        }, 1500);
         hint(G.pal.id === 'wolf' ? T('是一只想理发的狼') : T('剪光啦，它好害羞'), 2);
     }
+
 
     function cutTuft(t, cx, cy) {
         if (t.cut) return;
         t.cut = true;
         G.cut += 1;
         G.shake = 0.5;
+        var L = layout,
+            u = L.u;
         var col = tuftColor(G.pal, t.colI);
+        var dirx = cx < L.cx ? -1 : 1;
+        // 整块羊毛团脱落：先被推子顶起一点，再打着旋飘落
         falling.push({
             x: cx,
             y: cy,
-            vx: ((layout.pileX || (layout.cx + 150 * layout.s)) - cx) * 0.85 + rand(-50, 50),
-            vy: rand(-80, 10),
-            r: t.r * 0.85,
-            rot: rand(0, 6),
-            vr: rand(-6, 6),
+            vx: dirx * rand(10, 70) * u + rand(-40, 40),
+            vy: rand(-170, -50),
+            r: t.r * u * 0.85,
+            rot: rand(0, 6.28),
+            vr: rand(-5, 5),
             col: col,
+            sh: t.sh,
+            vi: t.vi,
+            ph: rand(0, 6.28),
+            floorY: L.groundY + (Math.random() < 0.15 ? rand(9, 13) : rand(-7, 6)) * u,
             settled: false
         });
+        // 细小的绒毛飞散
+        for (var k = 0; k < 3 && sparks.length < 90; k++) {
+            sparks.push({
+                kind: 'fluff',
+                x: cx + rand(-8, 8),
+                y: cy + rand(-8, 8),
+                vx: rand(-60, 60),
+                vy: rand(-80, 10),
+                life: rand(0.6, 1.1),
+                age: 0,
+                r: rand(1.3, 2.8) * u,
+                col: col
+            });
+        }
         var now = performance.now();
         if (now - lastBuzzCut > 70) {
             lastBuzzCut = now;
@@ -2782,6 +3144,7 @@
         updateHud();
         if (G.cut >= G.totalT) shearDone();
     }
+
 
     function canvasPos(e) {
         var r = cv.getBoundingClientRect();
@@ -2814,11 +3177,17 @@
     function pointerMove(e) {
         if (!G.clip || G.clip.id !== e.pointerId) return;
         var p = canvasPos(e);
+        var now = performance.now();
+        var dtm = Math.max(8, now - (G.clip.t || now - 16));
+        var d = Math.hypot(p.x - G.clip.x, p.y - G.clip.y);
+        G.clipV = Math.max(G.clipV, d / dtm * 1000);
+        G.clip.t = now;
         G.clip.x = p.x;
         G.clip.y = p.y;
         shearAt(p.x, p.y);
         e.preventDefault();
     }
+
 
     function pointerUp(e) {
         if (G.clip && G.clip.id === e.pointerId) {
@@ -2830,75 +3199,112 @@
 
     function shearAt(x, y) {
         var L = layout,
-            s = L.s;
-        var rad = 30 * s;
+            u = L.u;
+        var rad = 25 * u;
         for (var i = 0; i < G.tufts.length; i++) {
             var t = G.tufts[i];
             if (t.cut) continue;
-            var tx = L.cx + t.lx,
-                ty = L.cy + t.ly;
-            var dx = x - tx,
-                dy = y - ty;
-            if (dx * dx + dy * dy < (rad + t.r * 0.4) * (rad + t.r * 0.4)) {
-                cutTuft(t, tx, ty);
+            var w = tuftWorld(t);
+            var dx = x - w.x,
+                dy = y - w.y;
+            var rr = rad + t.r * u * 0.4;
+            if (dx * dx + dy * dy < rr * rr) {
+                cutTuft(t, w.x, w.y);
             }
         }
     }
 
+
     function update(dt) {
         G.breath += dt * 2;
+        G.tm += dt;
         G.cloudT += dt * 0.1;
         G.chew += dt * 3;
         G.blinkT -= dt;
         if (G.blinkT < 0) {
             G.lid = 1;
-            G.blinkT = 1.8 + Math.random() * 2.5;
+            G.blinkT = 1.8 + Math.random() * 2.8;
+            if (Math.random() < 0.25) G.blinkT = 0.25; // 偶尔连眨两下
         }
         if (G.lid > 0) {
-            G.lid -= dt * 8;
+            G.lid -= dt * 7;
             if (G.lid < 0) G.lid = 0;
         }
+        // 耳朵偶尔抖一下、尾巴摇
+        G.earT -= dt;
+        if (G.earT < 0) {
+            G.earFlick = 1;
+            G.earSide = Math.random() < 0.5 ? 0 : 1;
+            G.earT = 1.6 + Math.random() * 3.4;
+        }
+        if (G.earFlick > 0) G.earFlick = Math.max(0, G.earFlick - dt * 2.4);
         if (G.hintT > 0) {
             G.hintT -= dt;
             if (G.hintT <= 0) hint('');
         }
         if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 3);
         if (G.shy > 0 && G.shy < 8) G.shy += dt;
+        if (G.done) {
+            G.doneT += dt;
+            // 剪完开心地蹦两下
+            G.hop = G.doneT < 1.5 ? Math.abs(Math.sin(G.doneT * 7.5)) * 11 * layout.u * Math.exp(-G.doneT * 1.7) : 0;
+        }
+        // 推子移动速度（平滑）→ 影响电机声
+        var sp = G.clip ? Math.min(1, G.clipV / 1400) : 0;
+        G.spd += (sp - G.spd) * Math.min(1, dt * 10);
+        G.clipV *= 0.8;
+        tuneBuzz();
         var L = layout,
             i, f;
         for (i = falling.length - 1; i >= 0; i--) {
             f = falling[i];
-            if (f.settled) continue;
-            f.vy += 900 * dt;
-            f.x += f.vx * dt;
+            f.vy += 760 * dt;
+            f.vy *= (1 - 1.1 * dt);
+            f.x += (f.vx + Math.sin(G.tm * 7 + f.ph) * 26) * dt;
             f.y += f.vy * dt;
             f.rot += f.vr * dt;
-            f.vx *= 0.995;
-            var floor = L.groundY - 6 - pileHeightAt(f.x);
-            if (f.y + f.r * 0.5 > floor) {
-                f.y = floor - f.r * 0.5;
-                f.vy *= -0.18;
-                f.vx *= 0.6;
-                f.vr *= 0.5;
-                if (Math.abs(f.vy) < 40) {
-                    f.settled = true;
-                    f.vy = 0;
-                    pile.push(f);
-                    falling.splice(i, 1);
-                }
+            f.vx *= (1 - 0.8 * dt);
+            if (f.x < 18) f.x = 18;
+            if (f.x > L.w - 18) f.x = L.w - 18;
+            var floor = f.floorY - pileHeightAt(f.x, f.floorY);
+            if (f.y + f.r * 0.45 > floor) {
+                f.y = floor - f.r * 0.45;
+                f.settled = true;
+                f.front = f.floorY > L.groundY + 8 * L.u && Math.abs(f.x - L.ox) > 120 * L.u;
+                pile.push(f);
+                falling.splice(i, 1);
+                if (pile.length > 170) pile.shift();
+            }
+        }
+        for (i = sparks.length - 1; i >= 0; i--) {
+            f = sparks[i];
+            f.age += dt;
+            if (f.age >= f.life) {
+                sparks.splice(i, 1);
+                continue;
+            }
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            if (f.kind === 'fluff') {
+                f.vy += 90 * dt;
+                f.vx *= (1 - 1.5 * dt);
+            } else {
+                f.vy += 20 * dt;
             }
         }
     }
 
-    function pileHeightAt(x) {
-        var h = 0;
-        for (var i = 0; i < pile.length; i++) {
+
+    function pileHeightAt(x, fy) {
+        var n = 0,
+            r = layout.u * 14;
+        for (var i = pile.length - 1; i >= 0; i--) {
             var p = pile[i];
-            var dx = Math.abs(p.x - x);
-            if (dx < p.r * 1.2) h = Math.max(h, (layout.groundY - 6) - p.y + p.r * 0.3);
+            if (Math.abs(p.x - x) < r && Math.abs(p.floorY - fy) < 9 * layout.u) n++;
         }
-        return Math.min(h, 90 * layout.s);
+        return Math.min(n * r * 0.14, 16 * layout.u);
     }
+
 
     function ellipse(x, cx, cy, rx, ry) {
         x.beginPath();
@@ -2960,22 +3366,68 @@
         x.stroke();
     }
 
-    function drawPile() {
+    function drawPile(front) {
         var x = ctx,
             i, p;
 
         function drawOne(p) {
+            var sp = getSprite(p.col, p.sh, p.vi);
+            var hs = p.r * 1.45;
             x.save();
             x.translate(p.x, p.y);
             x.rotate(p.rot);
-            x.fillStyle = p.col;
-            ellipse(x, 0, 0, p.r, p.r * 0.8);
-            x.fill();
+            x.drawImage(sp, -hs, -hs, hs * 2, hs * 2);
             x.restore();
         }
-        for (i = 0; i < pile.length; i++) drawOne(pile[i]);
-        for (i = 0; i < falling.length; i++) drawOne(falling[i]);
+        if (front === 'fall') {
+            for (i = 0; i < falling.length; i++) drawOne(falling[i]);
+            return;
+        }
+        for (i = 0; i < pile.length; i++)
+            if (!!pile[i].front === !!front) drawOne(pile[i]);
     }
+
+    function drawSparks() {
+        var x = ctx,
+            i, f, a;
+        for (i = 0; i < sparks.length; i++) {
+            f = sparks[i];
+            a = 1 - f.age / f.life;
+            if (f.kind === 'fluff') {
+                x.fillStyle = rgba(f.col, Math.min(1, a * 1.4));
+                x.beginPath();
+                x.arc(f.x, f.y, f.r, 0, 6.2832);
+                x.fill();
+            } else if (f.kind === 'star') {
+                x.save();
+                x.translate(f.x, f.y);
+                x.rotate(f.age * 2);
+                x.globalAlpha = Math.min(1, a * 1.6);
+                x.fillStyle = '#ffe36a';
+                x.beginPath();
+                for (var k = 0; k < 8; k++) {
+                    var rr = k % 2 ? f.r * 0.38 : f.r;
+                    x.lineTo(Math.cos(k * Math.PI / 4) * rr, Math.sin(k * Math.PI / 4) * rr);
+                }
+                x.closePath();
+                x.fill();
+                x.restore();
+            } else {
+                x.save();
+                x.translate(f.x, f.y);
+                x.globalAlpha = Math.min(1, a * 1.6);
+                x.fillStyle = '#ff7f9f';
+                var h = f.r;
+                x.beginPath();
+                x.moveTo(0, h * 0.9);
+                x.bezierCurveTo(-h * 1.5, -h * 0.1, -h * 0.5, -h * 1.1, 0, -h * 0.35);
+                x.bezierCurveTo(h * 0.5, -h * 1.1, h * 1.5, -h * 0.1, 0, h * 0.9);
+                x.fill();
+                x.restore();
+            }
+        }
+    }
+
 
     function woolCol(t) {
         return tuftColor(G.pal, t.colI);
@@ -2984,159 +3436,465 @@
     function drawSheep() {
         var L = layout,
             x = ctx,
-            s = L.s;
-        var cx = L.cx + Math.sin(G.shake * 20) * 3 * s;
-        var cy = L.cy + Math.sin(G.breath) * 2 * s;
+            u = L.u;
+        var br = breedOf(G.pal);
+        var face = br.face,
+            leg = br.leg,
+            skin = br.skin;
+        var legFar = mix(leg, '#000000', 0.28);
+        var shy = G.done ? Math.min(1, G.doneT * 1.4) : 0;
         var leftover = G.totalT - G.cut;
         var fluffy = leftover / Math.max(1, G.totalT);
-        // shadow
-        x.fillStyle = 'rgba(40,60,20,0.18)';
-        ellipse(x, cx, L.groundY - 4, 70 * s + 20 * s * fluffy, 12 * s);
-        x.fill();
-        // short legs
-        x.fillStyle = G.done ? G.pal.skin : '#f0d0bc';
-        var spread = G.done ? 16 * s : 22 * s;
-        var legH = 22 * s;
-        var legTop = L.groundY - legH;
-        x.beginPath();
-        x.roundRect ? x.roundRect(cx - spread - 6 * s, legTop, 12 * s, legH, 5 * s) : x.rect(cx - spread - 6 * s, legTop, 12 * s, legH);
-        x.fill();
-        x.beginPath();
-        x.roundRect ? x.roundRect(cx + spread - 6 * s, legTop, 12 * s, legH, 5 * s) : x.rect(cx + spread - 6 * s, legTop, 12 * s, legH);
-        x.fill();
-        x.fillStyle = '#3a2a20';
-        x.fillRect(cx - spread - 7 * s, L.groundY - 7 * s, 14 * s, 7 * s);
-        x.fillRect(cx + spread - 7 * s, L.groundY - 7 * s, 14 * s, 7 * s);
+        var tm = G.tm;
+        var shakeX = Math.sin(G.shake * 22) * 2.2 * G.shake * u;
+        var bre = Math.sin(G.breath);
+        var wolfDone = G.pal.id === 'wolf' && G.done;
 
-        if (G.done) {
-            x.fillStyle = G.pal.skin;
-            ellipse(x, cx, cy + 16 * s, 36 * s, 34 * s);
-            x.fill();
-            ellipse(x, cx, cy - 6 * s, 26 * s, 22 * s);
-            x.fill();
-            x.fillStyle = 'rgba(255,120,140,0.55)';
-            ellipse(x, cx - 20 * s, cy + 10 * s, 10 * s, 6 * s);
-            x.fill();
-            ellipse(x, cx + 20 * s, cy + 10 * s, 10 * s, 6 * s);
-            x.fill();
-            x.fillStyle = G.pal.id === 'rainbow' ? '#ffb0d0' : (G.pal.wool || '#f4f1ea');
-            ellipse(x, cx + 36 * s, cy + 22 * s, 8 * s, 6 * s);
-            x.fill();
-        } else {
-            // remaining tufts (back first: larger y last? actually draw far/top first)
-            var list = G.tufts.filter(function(t) {
-                return !t.cut;
-            }).slice().sort(function(a, b) {
-                return a.ly - b.ly;
-            });
-            for (var i = 0; i < list.length; i++) {
-                var t = list[i];
-                var tx = cx + t.lx,
-                    ty = cy + t.ly + Math.sin(G.breath * 2 + t.ph) * 1.2 * s;
-                x.fillStyle = woolCol(t);
-                ellipse(x, tx, ty, t.r, t.r * 0.86);
-                x.fill();
-                x.fillStyle = 'rgba(255,255,255,0.28)';
-                ellipse(x, tx - t.r * 0.25, ty - t.r * 0.25, t.r * 0.35, t.r * 0.25);
-                x.fill();
-            }
-        }
+        // 地面阴影
+        x.fillStyle = 'rgba(40,60,20,0.22)';
+        ellipse(x, L.ox + shakeX, L.groundY + 1 * u, (86 + 34 * fluffy) * u, 11 * u);
+        x.fill();
 
-        // ears
-        var earCol = G.pal.id === 'wolf' && G.done ? '#c8b8a8' : G.pal.skin;
-        x.fillStyle = earCol;
-        if (G.pal.id === 'wolf' && G.done) {
+        x.save();
+        x.translate(L.ox + shakeX, L.oy - G.hop);
+        x.scale(u * G.flip, u);
+
+        function hoof(px, py, col) {
+            x.fillStyle = col;
             x.beginPath();
-            x.moveTo(cx - 28 * s, cy - 28 * s);
-            x.lineTo(cx - 38 * s, cy - 58 * s);
-            x.lineTo(cx - 12 * s, cy - 30 * s);
-            x.moveTo(cx + 28 * s, cy - 28 * s);
-            x.lineTo(cx + 38 * s, cy - 58 * s);
-            x.lineTo(cx + 12 * s, cy - 30 * s);
+            x.moveTo(px - 4.6, py - 8);
+            x.lineTo(px + 3.6, py - 8);
+            x.lineTo(px + 4.6, py);
+            x.quadraticCurveTo(px - 1, py + 1.6, px - 6.4, py);
+            x.closePath();
             x.fill();
-        } else {
-            ellipse(x, cx - 36 * s, cy - 28 * s, 10 * s, 16 * s);
-            x.fill();
-            ellipse(x, cx + 36 * s, cy - 28 * s, 10 * s, 16 * s);
-            x.fill();
-            x.fillStyle = '#ffb0c0';
-            ellipse(x, cx - 36 * s, cy - 26 * s, 5 * s, 9 * s);
-            x.fill();
-            ellipse(x, cx + 36 * s, cy - 26 * s, 5 * s, 9 * s);
-            x.fill();
+            x.fillStyle = 'rgba(255,255,255,0.18)';
+            x.fillRect(px - 3.6, py - 7, 1.6, 5);
         }
 
-        // face
-        var fy = cy + (G.done ? 2 * s : 8 * s);
-        x.fillStyle = G.pal.skin;
-        ellipse(x, cx, fy, 32 * s, 28 * s);
-        x.fill();
-        if (G.done) {
-            x.fillStyle = 'rgba(255,120,140,0.5)';
-            ellipse(x, cx - 18 * s, fy + 6 * s, 9 * s, 6 * s);
-            x.fill();
-            ellipse(x, cx + 18 * s, fy + 6 * s, 9 * s, 6 * s);
-            x.fill();
-        }
-        // eyes
-        var eyeH = G.lid > 0.15 ? 1.3 * s : (G.done ? 2.2 * s : 5.5 * s);
-        x.fillStyle = '#2a2018';
-        if (G.done) {
-            // shy crescent / looking down
-            x.strokeStyle = '#2a2018';
-            x.lineWidth = 2.2 * s;
+        function limb(pts, w, col) {
+            x.strokeStyle = col;
             x.lineCap = 'round';
+            x.lineJoin = 'round';
+            x.lineWidth = w;
             x.beginPath();
-            x.arc(cx - 11 * s, fy - 2 * s, 5 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+            x.moveTo(pts[0], pts[1]);
+            for (var i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]);
             x.stroke();
-            x.beginPath();
-            x.arc(cx + 11 * s, fy - 2 * s, 5 * s, 0.15 * Math.PI, 0.85 * Math.PI);
-            x.stroke();
-        } else {
-            ellipse(x, cx - 11 * s, fy - 4 * s, 4.2 * s, eyeH);
-            x.fill();
-            ellipse(x, cx + 11 * s, fy - 4 * s, 4.2 * s, eyeH);
-            x.fill();
-            if (G.lid <= 0.15) {
-                x.fillStyle = '#fff';
-                x.beginPath();
-                x.arc(cx - 12 * s, fy - 6 * s, 1.5 * s, 0, Math.PI * 2);
-                x.arc(cx + 10 * s, fy - 6 * s, 1.5 * s, 0, Math.PI * 2);
+        }
+
+        function legTop(kind, px, col, w) {
+            if (kind === 'f') limb([px + 1, 28, px + 0.5, 60], w * 1.7, col);
+            else limb([px - 2, 20, px + 6, 50], w * 2.4, col);
+        }
+
+        function legLow(kind, px, col, hc, w) {
+            if (kind === 'f') {
+                limb([px + 0.8, 52, px, 78, px + 1.5, 99], w, col);
+                x.fillStyle = col;
+                ellipse(x, px + 0.5, 79, w * 0.6, 5);
                 x.fill();
+                hoof(px - 0.5, 108, hc);
+            } else {
+                limb([px + 6, 48, px + 9, 62, px + 5, 80, px + 3, 99], w, col);
+                x.fillStyle = col;
+                ellipse(x, px + 8.6, 68, w * 0.66, 6);
+                x.fill();
+                hoof(px + 2.5, 108, hc);
             }
         }
-        // nose + mouth
-        x.fillStyle = G.pal.id === 'wolf' && G.done ? '#4a3020' : '#f0a0b0';
-        ellipse(x, cx, fy + 8 * s, 6 * s, 4 * s);
-        x.fill();
-        x.strokeStyle = '#2a2018';
-        x.lineWidth = 1.6 * s;
-        x.beginPath();
-        x.moveTo(cx, fy + 10 * s);
-        x.quadraticCurveTo(cx - 4 * s, fy + 16 * s, cx - 8 * s, fy + 13 * s);
-        x.moveTo(cx, fy + 10 * s);
-        x.quadraticCurveTo(cx + 4 * s, fy + 16 * s, cx + 8 * s, fy + 13 * s);
-        x.stroke();
-        if (G.pal.id === 'wolf' && G.done) {
-            x.fillStyle = G.pal.skin;
-            ellipse(x, cx, fy + 16 * s, 14 * s, 8 * s);
+        var hoofCol = G.pal.id === 'wolf' ? '#2c2422' : '#2b2320';
+        // 远侧的腿（更暗）
+        var skinFar = mix(skin, '#8a5a4a', 0.28);
+        var hoofFar = mix(hoofCol, '#000000', 0.3);
+        legTop('f', -44, skinFar, 9.4);
+        legTop('h', 44, skinFar, 10);
+        legLow('f', -44, legFar, hoofFar, 9.4);
+        legLow('h', 44, legFar, hoofFar, 10);
+        legTop('f', -64, skin, 10.6);
+        legTop('h', 62, skin, 11.6);
+
+        // 尾巴
+        var sw = Math.sin(tm * 2.1) * 0.12 + Math.sin(tm * 5.3) * 0.04 + (G.done ? Math.sin(tm * 9) * 0.14 : 0) + (G.buzz ? Math.sin(tm * 16) * 0.12 : 0);
+        x.save();
+        x.translate(101, -28);
+        x.rotate(sw + (G.done ? 0.1 : 0));
+        if (wolfDone) {
+            limb([0, 0, 8, 16, 7, 38], 12, face);
+            limb([6, 24, 7, 40], 9, mix(face, '#fff', 0.25));
+        } else {
+            limb([0, 0, 5, 14, 6, 27], 6.4, skin);
+            limb([5.5, 22, 6.2, 29], 7.4, face);
+        }
+        x.restore();
+
+        // 远侧的耳朵（在头后面）
+        var hx = -132,
+            hy = -8,
+            HS = 1.24;
+        var headRot = Math.sin(tm * 0.8) * 0.012 - 0.16 * shy + (G.buzz ? Math.sin(tm * 14) * 0.012 : 0);
+        var pivX = -88,
+            pivY = -16;
+
+        function headTransform() {
+            x.translate(pivX, pivY);
+            x.rotate(headRot);
+            x.translate(-pivX, -pivY);
+            x.translate(hx, hy);
+            x.scale(HS, HS);
+        }
+
+        function earShape(inner, flick, col) {
+            col = col || face;
+            // 以耳根为原点，向后（+x）略向下伸出
+            if (wolfDone) {
+                x.fillStyle = col;
+                x.beginPath();
+                x.moveTo(-3, 2);
+                x.quadraticCurveTo(2, -22, 11, -36 + flick * 3);
+                x.quadraticCurveTo(16, -16, 17, 4);
+                x.closePath();
+                x.fill();
+                x.fillStyle = '#d9a39a';
+                x.beginPath();
+                x.moveTo(3, -2);
+                x.quadraticCurveTo(7, -16, 11, -26);
+                x.quadraticCurveTo(13, -14, 13, -2);
+                x.fill();
+                return;
+            }
+            x.fillStyle = col;
+            x.beginPath();
+            x.moveTo(-4, -4);
+            x.bezierCurveTo(8, -12, 26, -9, 38, 1);
+            x.bezierCurveTo(28, 10, 10, 10, -4, 5);
+            x.closePath();
+            x.fill();
+            x.fillStyle = inner;
+            x.beginPath();
+            x.moveTo(1, -1);
+            x.bezierCurveTo(10, -6, 22, -4, 30, 1);
+            x.bezierCurveTo(21, 5, 10, 5, 1, 3);
+            x.closePath();
             x.fill();
         }
+        var earInner = (G.pal.id === 'white' || G.pal.id === 'coffee' || G.pal.id === 'grey' || G.pal.id === 'wolf') ? '#9b6663' : '#eaa7a2';
+        var flick0 = (G.earSide === 0 ? Math.sin(G.earFlick * Math.PI * 3) * G.earFlick : 0);
+        var flick1 = (G.earSide === 1 ? Math.sin(G.earFlick * Math.PI * 3) * G.earFlick : 0);
+        var droop = 0.35 * shy;
+        x.save();
+        headTransform();
+        x.save();
+        x.translate(10, -17);
+        x.rotate(wolfDone ? 0.3 : -0.55 + flick0 * -0.45 + droop * 0.6);
+        earShape(mix(earInner, '#000000', 0.25), flick0, mix(face, '#000000', 0.25));
+        x.restore();
+        x.restore();
+
+        // ---- 脖子（皮肤）----
+        var skinLight = mix(skin, '#ffffff', 0.42),
+            skinDark = mix(skin, '#c9a08c', 0.34);
+        x.save();
+        x.translate(pivX, pivY);
+        x.rotate(headRot * 0.5);
+        x.translate(-pivX, -pivY);
+        var ng = x.createLinearGradient(0, -48, 0, 34);
+        ng.addColorStop(0, skinLight);
+        ng.addColorStop(0.5, skin);
+        ng.addColorStop(1, skinDark);
+        x.fillStyle = ng;
+        x.beginPath();
+        x.moveTo(-66, -44);
+        x.bezierCurveTo(-88, -42, -104, -34, -113, -26);
+        x.lineTo(-116, 12);
+        x.bezierCurveTo(-108, 22, -96, 30, -82, 34);
+        x.lineTo(-62, 30);
+        x.closePath();
+        x.fill();
+        x.restore();
+
+        // ---- 身体（皮肤，这是剪光后看到的主体）----
+        function bodyPath() {
+            x.beginPath();
+            x.moveTo(-76, -46);
+            x.bezierCurveTo(-50, -57, -28, -50, -6, -48);
+            x.bezierCurveTo(26, -46, 50, -54, 80, -58);
+            x.bezierCurveTo(100, -60, 112, -40, 110, -12);
+            x.bezierCurveTo(109, 12, 102, 28, 90, 38);
+            x.bezierCurveTo(78, 46, 66, 40, 52, 42);
+            x.bezierCurveTo(24, 48, -6, 62, -40, 60);
+            x.bezierCurveTo(-70, 58, -90, 44, -98, 16);
+            x.bezierCurveTo(-103, -10, -98, -34, -76, -46);
+            x.closePath();
+        }
+        x.save();
+        x.translate(5, 58);
+        x.scale(0.93, 1 + bre * 0.012);
+        x.translate(-5, -58);
+        bodyPath();
+        var bg = x.createLinearGradient(0, -56, 0, 60);
+        bg.addColorStop(0, skinLight);
+        bg.addColorStop(0.38, skin);
+        bg.addColorStop(1, skinDark);
+        x.fillStyle = bg;
+        x.fill();
+        x.save();
+        bodyPath();
+        x.clip();
+        // 肩、臀的体积高光
+        var rg = x.createRadialGradient(-48, -14, 4, -48, -14, 46);
+        rg.addColorStop(0, 'rgba(255,255,255,0.30)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = rg;
+        x.fillRect(-100, -60, 120, 120);
+        rg = x.createRadialGradient(62, -10, 4, 62, -10, 48);
+        rg.addColorStop(0, 'rgba(255,255,255,0.30)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = rg;
+        x.fillRect(10, -60, 110, 120);
+        // 肋骨、肩与大腿的褶皱阴影
+        x.lineCap = 'round';
+        x.strokeStyle = rgba(skinDark, 0.3);
+        x.lineWidth = 2.2;
+        for (var rb = 0; rb < 5; rb++) {
+            x.beginPath();
+            x.moveTo(-26 + rb * 11, -26);
+            x.quadraticCurveTo(-18 + rb * 11, 8, -30 + rb * 11, 40);
+            x.stroke();
+        }
+        // 肩胛与大腿的肌肉块
+        var mg = x.createRadialGradient(-62, 2, 2, -62, 4, 38);
+        mg.addColorStop(0, 'rgba(255,255,255,0.20)');
+        mg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = mg;
+        x.beginPath();
+        x.ellipse(-62, 6, 26, 36, 0.1, 0, 6.2832);
+        x.fill();
+        mg = x.createRadialGradient(80, 4, 2, 80, 6, 44);
+        mg.addColorStop(0, 'rgba(255,255,255,0.22)');
+        mg.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = mg;
+        x.beginPath();
+        x.ellipse(80, 8, 28, 42, -0.12, 0, 6.2832);
+        x.fill();
+        x.strokeStyle = rgba(skinDark, 0.5);
+        x.lineWidth = 3;
+        x.beginPath();
+        x.moveTo(-40, -36);
+        x.quadraticCurveTo(-34, -4, -50, 38);
+        x.stroke();
+        x.beginPath();
+        x.moveTo(50, -46);
+        x.quadraticCurveTo(46, -4, 58, 40);
+        x.stroke();
+        x.strokeStyle = rgba(skinDark, 0.28);
+        x.lineWidth = 2;
+        x.beginPath();
+        x.moveTo(88, -28);
+        x.quadraticCurveTo(70, 6, 84, 36);
+        x.stroke();
+        // 脊背线
+        x.strokeStyle = rgba(skinDark, 0.3);
+        x.lineWidth = 2;
+        x.beginPath();
+        x.moveTo(-72, -46);
+        x.quadraticCurveTo(0, -50, 82, -56);
+        x.stroke();
+        // 腹部阴影
+        var ag = x.createLinearGradient(0, 14, 0, 56);
+        ag.addColorStop(0, 'rgba(150,95,80,0)');
+        ag.addColorStop(1, 'rgba(150,95,80,0.30)');
+        x.fillStyle = ag;
+        x.fillRect(-100, 14, 210, 50);
+        // 两端边缘暗角（圆筒感）
+        var eg = x.createLinearGradient(-96, 0, 106, 0);
+        eg.addColorStop(0, 'rgba(150,95,80,0.22)');
+        eg.addColorStop(0.12, 'rgba(150,95,80,0)');
+        eg.addColorStop(0.88, 'rgba(150,95,80,0)');
+        eg.addColorStop(1, 'rgba(150,95,80,0.22)');
+        x.fillStyle = eg;
+        x.fillRect(-100, -60, 210, 120);
+        // 短茬
+        var stub = getStubble();
+        if (stub) {
+            x.fillStyle = stub;
+            x.fillRect(-100, -60, 210, 120);
+        }
+        // 害羞泛红
+        if (shy > 0) {
+            x.fillStyle = 'rgba(255,120,140,' + (0.13 * shy) + ')';
+            x.fillRect(-100, -60, 210, 120);
+        }
+        x.restore();
+        bodyPath();
+        x.strokeStyle = rgba(mix(skin, '#9a6a5a', 0.5), 0.42);
+        x.lineWidth = 1.5;
+        x.stroke();
+        x.restore();
+
+        // 近侧的腿
+        legLow('f', -64, leg, hoofCol, 10.6);
+        legLow('h', 62, leg, hoofCol, 11.6);
+        // 大腿根部与身体的衔接阴影
+        x.fillStyle = 'rgba(120,70,55,0.14)';
+        ellipse(x, 66, 44, 15, 8);
+        x.fill();
+
+        // ---- 头 ----
+        x.save();
+        headTransform();
+        var fg = x.createLinearGradient(0, -24, 0, 22);
+        fg.addColorStop(0, mix(face, '#ffffff', 0.16));
+        fg.addColorStop(0.55, face);
+        fg.addColorStop(1, mix(face, '#000000', 0.3));
+        x.fillStyle = fg;
+        x.beginPath();
+        x.moveTo(14, -16);
+        x.bezierCurveTo(4, -24, -14, -23, -24, -14);
+        x.bezierCurveTo(-32, -8, -40, -2, -39, 6);
+        x.bezierCurveTo(-38, 13, -30, 16, -22, 16);
+        x.bezierCurveTo(-10, 20, 6, 22, 14, 16);
+        x.bezierCurveTo(22, 10, 22, -8, 14, -16);
+        x.closePath();
+        x.fill();
+        if (wolfDone) {
+            x.fillStyle = fg;
+            ellipse(x, -42, 6, 11, 8);
+            x.fill();
+        }
+        // 面部立体：额头与颧骨高光、口鼻暗部
+        var hg2 = x.createRadialGradient(-6, -12, 1, -6, -12, 20);
+        hg2.addColorStop(0, 'rgba(255,255,255,0.20)');
+        hg2.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = hg2;
+        x.fillRect(-30, -26, 52, 46);
+        // 鼻垫与鼻孔
+        x.fillStyle = br.nose;
+        var nx = wolfDone ? -50 : -35.5;
+        ellipse(x, nx, 3.5, wolfDone ? 4.8 : 5.4, wolfDone ? 3.8 : 6);
+        x.fill();
+        x.fillStyle = 'rgba(30,15,12,0.75)';
+        ellipse(x, nx - 1.2, 2, 1.1, 1.9);
+        x.fill();
+        ellipse(x, nx + 2, 6.8, 1, 1.6);
+        x.fill();
+        // 嘴
+        x.strokeStyle = 'rgba(30,15,12,0.7)';
+        x.lineWidth = 1.2;
+        x.lineCap = 'round';
+        var mo = Math.sin(G.chew) * 0.6 * (G.done ? 0 : 1);
+        x.beginPath();
+        x.moveTo(wolfDone ? -50 : -37.5, 10.5);
+        x.quadraticCurveTo(-27, 14 + mo + (G.done ? -1.5 : 0), -17, 9.5 + (G.done ? -2 : 0));
+        x.stroke();
+        // 眼睛
+        var ex = -9,
+            ey = -8;
+        if (G.done) {
+            // 害羞：弯弯的闭眼 + 腮红
+            x.strokeStyle = '#1e1512';
+            x.lineWidth = 1.8;
+            x.beginPath();
+            x.arc(ex, ey - 1, 4.2, 0.15 * Math.PI, 0.85 * Math.PI);
+            x.stroke();
+            x.fillStyle = 'rgba(255,120,140,0.5)';
+            ellipse(x, -14, 5, 6.5, 3.6);
+            x.fill();
+        } else {
+            var open = G.lid > 0.12 ? Math.max(0.12, 1 - G.lid) : 1;
+            x.fillStyle = 'rgba(0,0,0,0.25)';
+            ellipse(x, ex, ey + 0.5, 6.6, 5.2 * open + 0.6);
+            x.fill();
+            x.fillStyle = '#c9923a';
+            ellipse(x, ex, ey, 5, 4.2 * open);
+            x.fill();
+            x.fillStyle = '#16100d';
+            ellipse(x, ex, ey, 3.7, 1.55 * open);
+            x.fill();
+            if (open > 0.5) {
+                x.fillStyle = 'rgba(255,255,255,0.9)';
+                x.beginPath();
+                x.arc(ex - 1.8, ey - 1.5, 1, 0, 6.2832);
+                x.fill();
+            }
+            // 上眼睑
+            x.strokeStyle = 'rgba(0,0,0,0.45)';
+            x.lineWidth = 1.2;
+            x.beginPath();
+            x.arc(ex, ey + 0.6, 5.2, Math.PI * 1.05, Math.PI * 1.95);
+            x.stroke();
+        }
+        // 刘海毛团跟着头一起动
+        var hl = G.tufts.filter(function(t) {
+            return t.head && !t.cut;
+        });
+        if (hl.length) {
+            x.save();
+            x.scale(1 / HS, 1 / HS);
+            x.translate(-hx, -hy);
+            for (var hi = 0; hi < hl.length; hi++) {
+                var ht = hl[hi];
+                var hs2 = ht.r * 1.45;
+                x.drawImage(getSprite(tuftColor(G.pal, ht.colI), ht.sh, ht.vi), ht.lx - hs2, ht.ly - hs2 + Math.sin(G.breath * 2 + ht.ph) * 0.6, hs2 * 2, hs2 * 2);
+            }
+            x.restore();
+        }
+        x.restore();
+
+        // ---- 剩余的羊毛：从下往上画，上面的毛团把下沿阴影投到下一排上 ----
+        if (!G.done) {
+            var list = G.tufts;
+            var ord = G._ord;
+            if (!ord || ord.length !== list.length) {
+                ord = G._ord = list.map(function(t, i) {
+                    return i;
+                }).sort(function(a, b) {
+                    return list[b].ly - list[a].ly;
+                });
+            }
+            for (var oi = 0; oi < ord.length; oi++) {
+                var t = list[ord[oi]];
+                if (t.cut || t.head) continue;
+                var h2 = t.r * 1.45;
+                var by = t.ly + Math.sin(G.breath * 2 + t.ph) * 0.9 + bre * 0.8;
+                x.drawImage(getSprite(tuftColor(G.pal, t.colI), t.sh, t.vi), t.lx - h2, by - h2, h2 * 2, h2 * 2);
+            }
+        }
+
+        // 近侧的耳朵放最上层（从毛里伸出来）
+        x.save();
+        headTransform();
+        x.save();
+        x.translate(11, -15);
+        x.rotate(wolfDone ? -0.1 : 0.12 + flick1 * -0.5 + droop);
+        earShape(earInner, flick1);
+        x.restore();
+        x.restore();
+        x.restore();
     }
+
 
     function drawClippers() {
         if (!G.clip) return;
         var x = ctx,
-            s = layout.s,
+            s = layout.u * 0.85,
             p = G.clip;
-        var buzz = Math.sin(performance.now() / 25) * 1.5 * s;
+        var buzz = Math.sin(performance.now() / 22) * 1.3 * s;
         x.save();
         x.translate(p.x + buzz, p.y);
         x.rotate(-0.5);
-        // body
-        x.fillStyle = '#5a6570';
+        // 投影
+        x.fillStyle = 'rgba(0,0,0,0.18)';
+        x.beginPath();
+        x.ellipse(5 * s, 30 * s, 14 * s, 26 * s, 0, 0, 6.2832);
+        x.fill();
         var w = 22 * s,
             h = 48 * s;
+        var gr = x.createLinearGradient(-w / 2, 0, w / 2, 0);
+        gr.addColorStop(0, '#79858f');
+        gr.addColorStop(0.45, '#5a6570');
+        gr.addColorStop(1, '#3f4850');
+        x.fillStyle = gr;
         x.beginPath();
         x.moveTo(-w / 2, 8 * s);
         x.lineTo(-w / 2, h);
@@ -3144,30 +3902,37 @@
         x.lineTo(w / 2, 8 * s);
         x.closePath();
         x.fill();
-        x.fillStyle = '#3a4248';
+        x.fillStyle = '#2f363c';
         x.fillRect(-w / 2, 16 * s, w, 8 * s);
-        // head / teeth
+        // 刀头与刀齿
         x.fillStyle = '#d0d6dc';
         x.fillRect(-w / 2 - 2 * s, -6 * s, w + 4 * s, 16 * s);
         x.fillStyle = '#9aa2aa';
         for (var i = 0; i < 6; i++) {
             x.fillRect(-w / 2 - 2 * s + i * 4.4 * s, -12 * s, 2.6 * s, 8 * s);
         }
+        x.fillStyle = 'rgba(255,255,255,0.55)';
+        x.fillRect(-w / 2 - 2 * s, -6 * s, w + 4 * s, 2 * s);
         // LED
         x.fillStyle = '#7dff8a';
         x.beginPath();
-        x.arc(0, 28 * s, 3 * s, 0, Math.PI * 2);
+        x.arc(0, 32 * s, 3 * s, 0, Math.PI * 2);
         x.fill();
         x.restore();
     }
 
+
     function render() {
         if (!layout.w) return;
         drawBg();
-        drawPile();
-        if (G.phase !== 'menu' || true) drawSheep();
+        drawPile(false);
+        drawSheep();
+        drawPile(true);
+        drawPile('fall');
+        drawSparks();
         drawClippers();
     }
+
 
     function frame(ts) {
         var dt = (ts - last) / 1000;
@@ -3248,9 +4013,20 @@
             nextSheep();
         },
         shearAll: function() {
-            var L = layout;
             G.tufts.forEach(function(t) {
-                if (!t.cut) cutTuft(t, L.cx + t.lx, L.cy + t.ly);
+                var w = tuftWorld(t);
+                if (!t.cut) cutTuft(t, w.x, w.y);
+            });
+        },
+        shearFrac: function(f) {
+            var want = Math.floor(G.tufts.length * f);
+            G.tufts.slice().sort(function(a, b) {
+                return a.lx - b.lx;
+            }).forEach(function(t) {
+                if (G.cut < want && !t.cut) {
+                    var w = tuftWorld(t);
+                    cutTuft(t, w.x, w.y);
+                }
             });
         },
         setPal: function(id) {
@@ -3271,7 +4047,11 @@
                     h: layout.h,
                     s: layout.s,
                     cx: layout.cx,
-                    cy: layout.cy
+                    cy: layout.cy,
+                    u: layout.u,
+                    ox: layout.ox,
+                    oy: layout.oy,
+                    flip: G.flip
                 }
             };
         },
