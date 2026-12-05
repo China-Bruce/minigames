@@ -497,7 +497,7 @@ function radialK(a) { return 1 + .035 * Math.sin(3 * a) + .02 * Math.sin(5 * a) 
 function makeLog() {
   let r0 = Math.random(), type = TYPES[0];
   for (let i = 0; i < TYPES.length; i++) { if ((r0 -= TYPE_W[i]) < 0) { type = TYPES[i]; break; } }
-  if (logN === 0) type = TYPES.includes(new URLSearchParams(location.search).get('log')) ? new URLSearchParams(location.search).get('log') : 'oak';
+  if (logN === 0) type = 'oak';
   const knot = logN > 0 && Math.random() < .3;
   const r = rand(.11, .175), h = rand(.3, .42);
   const L = { type, knot, r, h, hpMax: (.85 + (r - .11) * 8) * HP_K[type] + (knot ? 1.5 : 0), state: 'drop', dropT: 0, open: 0, jolt: 0, joltV: 0, hits: 0 };
