@@ -918,10 +918,19 @@ function updHud() {
 
 /* ======================= 相机 ======================= */
 const fitPts = [];
+function pushAxe(pose, m) {
+  // 斧子关键点：柄尾、柄头、斧刃、斧背、两侧，再留一点边
+  const loc = [V3(0, 0, 0), V3(0, LH + .02, 0), V3(0, HEADY + m, 0), V3(0, HEADY + .08, -.16 - m), V3(0, HEADY, -.16 - m), V3(0, HEADY, .1 + m * .4), V3(.06, HEADY, 0), V3(-.06, HEADY, 0)];
+  for (const p of loc) fitPts.push(p.clone().applyAxisAngle(XAX, pose.a).add(pose.piv));
+}
 function collectFit(portrait) {
   fitPts.length = 0;
   for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; fitPts.push(V3(Math.sin(a) * RS * 1.1, 0, Math.cos(a) * RS * 1.1)); fitPts.push(V3(Math.sin(a) * .17, HS + .42, Math.cos(a) * .17)); }
-  { const rp = RESTP(); fitPts.push(rp.piv.clone()); _v.copy(V3(0, HEADY + .08, 0)).applyAxisAngle(XAX, rp.a).add(rp.piv); fitPts.push(_v.clone()); }
+  pushAxe(RESTP(), .06);
+  // 抡到最高点也要完整留在画面里（按最高的原木估），边留小一点以免镜头拉得太远
+  const tall = HS + .42;
+  pushAxe({ piv: pivotFor(0, tall), a: 0 }, .08);
+  pushAxe({ piv: pivotFor(0, tall), a: WIND }, .08);
   const px = portrait ? -.62 : -1.22;
   for (const p of [[px, 0, -.4], [px, .45, -.6], [-.6, .45, -.9], [.62, 0, .2], [-.62, 0, .25]]) fitPts.push(V3(p[0], p[1], p[2]));
 }
@@ -936,9 +945,11 @@ function fitCamera() {
   stage.classList.toggle('portrait', portrait);
   collectFit(portrait);
   const I = insets();
-  const el = portrait ? .5 : .46, az = portrait ? .08 : .12;
-  camera.fov = portrait ? 46 : 38; camera.aspect = asp; camera.clearViewOffset(); camera.updateProjectionMatrix();
-  const T = V3(-.2, .5, -.15), dir = V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  const wide = asp > 1.7; // 横屏手机：画面很矮
+  // 略抬高机位、视线对着原木和举起的斧头之间，这样不用把镜头拉得很远也能把抡起的斧子框住，树桩自然落在画面偏下
+  const el = portrait ? .58 : wide ? .58 : .56, az = portrait ? .08 : .12;
+  camera.fov = portrait ? 46 : wide ? 42 : 38; camera.aspect = asp; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  const T = V3(-.18, .82, -.08), dir = V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   const bbox = d => {
     camera.position.copy(T).addScaledVector(dir, d); camera.lookAt(T); camera.updateMatrixWorld(true);
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -948,8 +959,11 @@ function fitCamera() {
   const aw = W - I.l - I.r, ah = H - I.t - I.b;
   let lo = .5, hi = 14;
   for (let k = 0; k < 28; k++) { const m = (lo + hi) / 2, b = bbox(m); if (b.x1 - b.x0 <= aw && b.y1 - b.y0 <= ah) hi = m; else lo = m; }
+  hi *= 1.02;
   const b = bbox(hi);
-  const sx = (I.l + W - I.r) / 2 - (b.x0 + b.x1) / 2, sy = (I.t + H - I.b) / 2 - (b.y0 + b.y1) / 2;
+  const sx = (I.l + W - I.r) / 2 - (b.x0 + b.x1) / 2;
+  // 多出来的竖向空间放到上方：树桩靠下，抡起的斧头上方仍留边
+  const sy = (H - I.b - 16 - (b.y1 - b.y0) / 2) - (b.y0 + b.y1) / 2;
   camera.setViewOffset(W, H, -sx, -sy, W, H); camera.updateProjectionMatrix();
   camBase.copy(camera.position); camLook.copy(T);
 }
@@ -993,7 +1007,7 @@ loadSamples();
 initAudio();
 if (!renderer) hint('hint.nogl', 0);
 SW.aim = SW.aimT = 0; { const rp = RESTP(); axe.position.copy(rp.piv); SW.a = rp.a; axe.quaternion.setFromAxisAngle(XAX, rp.a); }
-window.__chop = { swing, get log() { return log; }, get splits() { return splits; }, get hits() { return hits; }, get loaded() { return loaded; }, total, BUF, camera, SW, pile, flying, fit: () => fitCamera(), get ac() { return AC && AC.state; },
+window.__chop = { swing, axe, get log() { return log; }, get splits() { return splits; }, get hits() { return hits; }, get loaded() { return loaded; }, total, BUF, camera, SW, pile, flying, fit: () => fitCamera(), get ac() { return AC && AC.state; },
   proj: (x, y, z) => { const w = V3(x, y, z); w.project(camera); return { x: (w.x + 1) / 2 * stage.clientWidth, y: (1 - w.y) / 2 * stage.clientHeight }; } };
 requestAnimationFrame(t => { last = t; frame(t); });
 })();
