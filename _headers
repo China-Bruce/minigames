@@ -10,14 +10,22 @@ https://turnoffbrain.pages.dev/*
 https://:version.turnoffbrain.pages.dev/*
   X-Robots-Tag: noindex
 
-/games/:slug/assets/*
-  Cache-Control: public, max-age=604800
-
+# 缓存策略
+# JS / CSS：构建时全部带 ?v=内容哈希（scripts/gen-pages.js 保证），内容变了 URL 就变 → 可放心缓存 1 年
+# HTML：不写规则，沿用 Pages 默认（max-age=0, must-revalidate，带 ETag，304 很快），发布后立刻生效
+/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+# 游戏音频（文件名不带哈希，换内容请换文件名）：30 天（assets 里的图片走下面的图片规则，避免两条规则叠加）
+/games/:slug/assets/*.mp3
+  Cache-Control: public, max-age=2592000
+# 图片（缩略图、OG 图、图标）：7 天，过期后先用旧的、后台更新
 /*.webp
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /*.png
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /*.jpg
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 /site.webmanifest
   Content-Type: application/manifest+json

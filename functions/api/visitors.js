@@ -34,7 +34,8 @@ async function cachedCount(env, waitUntil, fresh) {
 
 export async function onRequestGet({ env, waitUntil }) {
   const count = await cachedCount(env, waitUntil, false);
-  return json({ count }, 200, { 'cache-control': 'public, max-age=30' });
+  // 浏览器 + 边缘都缓存 60 秒，过期后先给旧值、后台刷新；真实计数在 D1 里，这里只是读数
+  return json({ count }, 200, { 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
 }
 
 export async function onRequestPost({ request, env, waitUntil }) {

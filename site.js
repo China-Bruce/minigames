@@ -144,18 +144,26 @@
 
   // ---------- 独立访客（首页右上角「● 1,234 位访客」） ----------
   // 每个浏览器会话第一次打开本站任何页面时 POST 记一次（服务端按 IP 加盐哈希去重，同一 IP 只算 1 个访客）；
-  // 首页上之后只 GET 读数（边缘缓存 60 秒）。没加载出来就一直不显示，不占位、不跳动（右对齐，只向左长）。
+  // 之后只 GET 读数。数字先用 localStorage 里上次的值立刻显示（不淡入、不闪），后台拿到新值再悄悄替换；
+  // 没有缓存（第一次来）就先显示「●  — 位访客」占位，固定数字宽度，数字到了不会挪位置。
   const VIS_L = { zh: '位访客', en: 'visitors', ja: '人の訪問者' };
-  let visN = null;
+  const VIS_KEY = 'site:visitors';
+  let visN = null, visFresh = false;
   function visRender() {
-    if (visN == null) return;
     const lab = (LANG === 'en' && visN === 1) ? 'visitor' : (VIS_L[LANG] || VIS_L.en);
-    let num; try { num = new Intl.NumberFormat('en-US').format(visN); } catch (e) { num = String(visN); }
+    let num = '—';
+    if (visN != null) { try { num = new Intl.NumberFormat('en-US').format(visN); } catch (e) { num = String(visN); } }
     document.querySelectorAll('[data-visitors]').forEach(el => {
-      el.querySelector('.vis-n').textContent = num;
+      const n = el.querySelector('.vis-n');
+      if (n.textContent !== num) n.textContent = num;
+      if (visN == null) n.style.minWidth = '4.5ch'; // 占位时固定宽度
       el.querySelector('.vis-l').textContent = lab;
-      el.title = num + ' ' + lab;
-      el.classList.add('on');
+      el.title = visN == null ? '' : num + ' ' + lab;
+      if (!el.classList.contains('on')) {
+        // 有缓存值（或已显示过）就不播淡入动画，避免每次打开都像「重新加载」
+        el.classList.add('on');
+        el.style.animation = 'none';
+      }
     });
   }
   function visitors() {
@@ -164,14 +172,25 @@
     const k = 'site:visited';
     let done = false; try { done = !!sessionStorage.getItem(k); } catch (e) {}
     const show = document.querySelector('[data-visitors]');
+    if (show) {
+      // 先用缓存的数字立刻显示
+      try { const c = JSON.parse(localStorage.getItem(VIS_KEY) || 'null'); if (c && typeof c.n === 'number') visN = c.n; } catch (e) {}
+      visRender();
+    }
     if (done && !show) return;
-    (done ? fetch(url) : fetch(url, { method: 'POST', keepalive: true }))
+    // 本会话已记过、且缓存不到 1 分钟：不用再请求
+    try { const c = JSON.parse(localStorage.getItem(VIS_KEY) || 'null'); if (done && c && Date.now() - c.t < 60000) return; } catch (e) {}
+    const go = () => (done ? fetch(url) : fetch(url, { method: 'POST', keepalive: true }))
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (!d || typeof d.count !== 'number') return;
         try { sessionStorage.setItem(k, '1'); } catch (e) {}
+        try { localStorage.setItem(VIS_KEY, JSON.stringify({ n: d.count, t: Date.now() })); } catch (e) {}
         visN = d.count; visRender();
       }).catch(() => {});
+    // 不和首屏资源抢带宽：页面 load 之后再请求（POST 记访客不用等得太久）
+    let ran = false; const once = () => { if (!ran) { ran = true; go(); } };
+    if (document.readyState === 'complete') once(); else { addEventListener('load', () => setTimeout(once, 0), { once: true }); setTimeout(once, 2500); }
   }
   langListeners.push(visRender);
 
@@ -240,11 +259,19 @@
   }
 
   // ---------- 浏览量 ----------
+  // 浏览量先读 localStorage 里上次的值（cachedViews，同步），后台 loadViews 拿到新值再更新，首页卡片上的 👀 不会每次都「冒出来」
+  const VIEWS_KEY = 'site:views';
   let viewsPromise = null;
+  function cachedViews() {
+    try { const c = JSON.parse(localStorage.getItem(VIEWS_KEY) || 'null'); return c && c.v && typeof c.v === 'object' ? c.v : null; } catch (e) { return null; }
+  }
   function loadViews() {
     if (!C.viewsUrl) return Promise.resolve(null);
     if (!viewsPromise) {
-      viewsPromise = fetch(C.viewsUrl).then(r => r.ok ? r.json() : null).catch(() => null);
+      viewsPromise = fetch(C.viewsUrl).then(r => r.ok ? r.json() : null).then(v => {
+        if (v) try { localStorage.setItem(VIEWS_KEY, JSON.stringify({ v, t: Date.now() })); } catch (e) {}
+        return v;
+      }).catch(() => null);
     }
     return viewsPromise;
   }
@@ -297,6 +324,7 @@
     shareUrlFor,
     intentUrl,
     loadViews,
+    cachedViews,
     countViews,
     formatViews: n => viewFormat.format(n),
     pingView,

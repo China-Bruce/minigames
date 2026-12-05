@@ -848,7 +848,7 @@ Site.addDict({
   sortBox.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.sort === sortMode));
 
   // 浏览量（config.js 的 viewsUrl 留空时不请求，「人气」保持禁用）
-  Site.loadViews().then(views => {
+  const applyViews = views => {
     if (!views) return;
     games.forEach(li => {
       const n = Site.countViews(views, '/' + pathOf(li));
@@ -859,13 +859,17 @@ Site.addDict({
         v.className = 'views';
         meta.append(v);
       }
-      meta.querySelector('.views').textContent = '👀 ' + Site.formatViews(n);
+      const txt = '👀 ' + Site.formatViews(n);
+      const el = meta.querySelector('.views');
+      if (el.textContent !== txt) el.textContent = txt;
     });
     const pop = sortBox.querySelector('[data-sort="popular"]');
     pop.disabled = false;
     pop.title = '';
     if (store.get('sort', 'new') === 'popular') sortBy('popular');
-  });
+  };
+  applyViews(Site.cachedViews());   // 先用上次缓存的浏览量立刻显示，再等新数据
+  Site.loadViews().then(applyViews);
 
   // 最近玩过（more.js 在游戏页写入）
   const byPath = new Map(games.map(li => [pathOf(li), li]));

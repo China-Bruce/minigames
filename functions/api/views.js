@@ -14,7 +14,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const { results } = await env.DB.prepare('SELECT path, count FROM views').all();
   const out = {};
   for (const r of results || []) out[r.path] = r.count;
-  const res = json(out, 200, { 'cache-control': 'public, max-age=60' });
+  const res = json(out, 200, { 'cache-control': 'public, max-age=60, stale-while-revalidate=300' });
   waitUntil(cache.put(request, res.clone()));
   return res;
 }

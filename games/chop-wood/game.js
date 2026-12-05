@@ -21,7 +21,7 @@ const LSset = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 let AC = null, out = null, bus = null, wet = null, ambG = null, ambSrc = null;
 let sndOn = LS('cw_snd', '1') !== '0', vibOn = LS('cw_vib', '1') !== '0', ambOn = LS('cw_amb', '1') !== '0';
 const RAW = {}, BUF = {}, OFS = {}, LAST = {};
-let loaded = 0, total = 1, decodeStarted = false;   // +1 = 林间环境声
+let loaded = 0, total = 0, decodeStarted = false;   // 林间环境声（forest）最后下载，不计入加载进度
 for (const k in MANIFEST) total += MANIFEST[k].length;
 function makeIR(ctx) { // 户外：短、稀疏的反射（树林里的回声），不是房间混响
   const sr = ctx.sampleRate, len = Math.floor(sr * .9), ir = ctx.createBuffer(2, len, sr);
@@ -63,17 +63,17 @@ function decodeOne(f) {
       let i0 = 0; const th = pk * .05; while (i0 < d.length && Math.abs(d[i0]) < th) i0++;
       OFS[f] = Math.max(0, i0 - 30) / b.sampleRate;
     }
-    loaded++; progress(); if (f === 'forest') startAmb();
+    if (f === 'forest') startAmb(); else { loaded++; progress(); }
   };
   try { const p = AC.decodeAudioData(ab, done, () => { loaded++; progress(); }); if (p && p.catch) p.catch(() => {}); } catch (e) { loaded++; progress(); }
 }
 function decodeAll() { decodeStarted = true; for (const f in RAW) decodeOne(f); }
 function loadSamples() {
-  const all = ['forest']; for (const k in MANIFEST) all.push(...MANIFEST[k]);
-  for (const f of all) {
-    fetch(BASE + 'assets/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => { RAW[f] = ab; if (AC) decodeOne(f); })
-      .catch(() => { loaded++; progress(); });
-  }
+  // 先下劈砍 / 落地的音效，219KB 的林间环境声最后下（它只是背景，不影响第一下的声音）
+  const all = []; for (const k in MANIFEST) all.push(...MANIFEST[k]);
+  const fetchOne = f => fetch(BASE + 'assets/' + f + '.mp3', { priority: f === 'forest' ? 'low' : 'auto' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => { RAW[f] = ab; if (AC) decodeOne(f); })
+    .catch(() => { if (f !== 'forest') { loaded++; progress(); } });
+  Promise.all(all.map(fetchOne)).then(() => fetchOne('forest'));
 }
 // 播放一类声音：轮换（不连续用同一条）+ 轻微变调
 function play(kind, gain, rate, pan, delay) {

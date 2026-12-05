@@ -174,6 +174,12 @@ function applyHomePage(html, l, t, pageNum, totalPages) {
     let lm;
     while ((lm = re.exec(inner))) cards.push(lm[0]);
     const start = (pageNum - 1) * PER_PAGE;
+    // 缩略图：全部 decoding=async；本页前 2 张（首屏）改成立即加载，第 1 张高优先级。模板里同一张卡也同样处理（JS 会用模板克隆替换列表）
+    const tune = (card, i) => card.replace(/<img\b([^>]*?)\sloading="lazy"([^>]*)>/, (m, a, b) => {
+      const first = i >= start && i < start + 2;
+      return `<img${a}${first ? (i === start ? ' fetchpriority="high"' : '') : ' loading="lazy"'} decoding="async"${b}>`;
+    });
+    cards.forEach((c, i) => { cards[i] = tune(c, i); });
     const slice = cards.slice(start, start + PER_PAGE);
     return `<ul id="games">\n${slice.join('\n')}\n</ul>\n<template id="games-all">\n${cards.join('\n')}\n</template>`;
   });
@@ -234,6 +240,8 @@ const VER = {};
 for (const f of VERSIONED) {
   if (fs.existsSync(path.join(SRC, f))) VER['/' + f] = crypto.createHash('sha1').update(read(f)).digest('hex').slice(0, 8);
 }
+// ad.js 会按自己的 ?v= 去加载 more.js：版本号要同时覆盖两个文件（JS/CSS 是 1 年 immutable 缓存，改了内容必须换版本号）
+if (VER['/ad.js'] && fs.existsSync(path.join(SRC, 'more.js'))) VER['/ad.js'] = crypto.createHash('sha1').update(read('ad.js') + read('more.js')).digest('hex').slice(0, 8);
 
 // ---------- 文本替换 ----------
 function fillI18n(html, t, kind) {
@@ -432,6 +440,7 @@ function build() {
         html = html.replace(/(<span id="langLbl">)[^<]*(<\/span>)/, `$1${{ en: 'English', zh: '中文', ja: '日本語' }[l]}$2`);
         html = html.replace(/(<option value="(\w+)")( selected)?>/g, (m, a, v) => a + (v === l ? ' selected' : '') + '>');
       }
+      html = html.replace(/(<a class="logo"[^>]*><img src=")([^"]*)icon\.png\?v=2(" alt="" width="34" height="34")/, '$1$2logo-68.webp$3');
       html = rewriteLinks(html, page, l, srcFile);
       const out = path.join(DIST, PREFIX[l].slice(1), page.src);
       fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -439,6 +448,23 @@ function build() {
       written.push(path.relative(DIST, out));
     }
   }
+  // 原样复制的页面（如 games/*/play/index.html）里没带 ?v= 的本地 JS/CSS：补内容哈希，这样 JS/CSS 才能放心长期缓存
+  (function versionRaw(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const f = path.join(dir, e.name);
+      if (e.isDirectory()) { versionRaw(f); continue; }
+      if (!e.name.endsWith('.html')) continue;
+      const h = fs.readFileSync(f, 'utf8');
+      const h2 = h.replace(/(\s(?:href|src))="([^":?#]+\.(?:js|css))"/g, (m, a, v) => {
+        const abs = v.startsWith('/') ? path.join(DIST, v) : path.resolve(dir, v);
+        if (!abs.startsWith(DIST) || !fs.existsSync(abs)) return m;
+        const key = '/' + path.relative(DIST, abs).split(path.sep).join('/');
+        const ver = VER[key] || crypto.createHash('sha1').update(fs.readFileSync(abs)).digest('hex').slice(0, 8);
+        return `${a}="${v}?v=${ver}"`;
+      });
+      if (h2 !== h) fs.writeFileSync(f, h2);
+    }
+  })(DIST);
   // 404：只做 ?v= 版本号
   let nf = read('404.html');
   nf = nf.replace(/(\s(?:href|src))="(\/[^"?#]+)"/g, (m, a, p) => (VER[p] ? `${a}="${p}?v=${VER[p]}"` : m))

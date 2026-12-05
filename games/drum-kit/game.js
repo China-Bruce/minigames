@@ -74,10 +74,12 @@ function decodeOne(f) {
 }
 function decodeAll() { decodeStarted = true; for (const f in RAW) decodeOne(f); }
 function loadSamples() {
-  for (const k in MANIFEST) for (const [f] of MANIFEST[k]) {
-    fetch(BASE + 'assets/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => { RAW[f] = ab; if (AC) decodeOne(f); })
-      .catch(() => { loaded++; progress(); });
-  }
+  // 先下每个鼓中等力度那一层（最常敲到的），再下其余力度层；play() 本来就会用已加载的最接近的采样，所以边下边就能玩
+  const first = [], rest = [];
+  for (const k in LAYERS) LAYERS[k].forEach((L, i) => (i === (LAYERS[k].length >> 1) ? first : rest).push(...L.files));
+  const fetchOne = f => fetch(BASE + 'assets/' + f + '.mp3', { priority: 'low' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(ab => { RAW[f] = ab; if (AC) decodeOne(f); })
+    .catch(() => { loaded++; progress(); });
+  Promise.all(first.map(fetchOne)).then(() => rest.forEach(fetchOne));
 }
 const voices = {};
 function play(snd, v, when, pan) {
