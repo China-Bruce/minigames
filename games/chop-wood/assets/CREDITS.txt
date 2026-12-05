@@ -1,0 +1,31 @@
+Chop Wood (turnoffbrain.com) — sound credits
+
+All sound effects are derived from recordings released under
+Creative Commons Zero 1.0 (CC0, public domain dedication) on Freesound.org.
+No attribution is required; we credit the recordists with thanks.
+Samples were trimmed, normalised, faded and re-encoded to MP3.
+See LICENSE-CC0.txt (https://creativecommons.org/publicdomain/zero/1.0/).
+
+- "chopping wood with axe.wav" by 21100495 — https://freesound.org/people/21100495/sounds/655325/ — CC0 1.0 — used for: chop
+- "Axe chopping wood" by xkeril — https://freesound.org/people/xkeril/sounds/753925/ — CC0 1.0 — used for: chop
+- "Chopping a tree trunk with an Axe. OWI.wav" by JesterWhoo — https://freesound.org/people/JesterWhoo/sounds/706978/ — CC0 1.0 — used for: chop
+- "Chopping wood 01" by micahlg — https://freesound.org/people/micahlg/sounds/421928/ — CC0 1.0 — used for: thunk
+- "Chopping wood 02" by micahlg — https://freesound.org/people/micahlg/sounds/421929/ — CC0 1.0 — used for: thunk
+- "wood impact axe chop real int echo.flac" by kyles — https://freesound.org/people/kyles/sounds/454381/ — CC0 1.0 — used for: split, thunk
+- "Splitting / chopping logs in a shed.wav" by Islabonita — https://freesound.org/people/Islabonita/sounds/220951/ — CC0 1.0 — used for: split
+- "Log Split" by Veridiansunrise — https://freesound.org/people/Veridiansunrise/sounds/177045/ — CC0 1.0 — used for: crack, split
+- "Woodcrack (1)" by Sheyvan — https://freesound.org/people/Sheyvan/sounds/567053/ — CC0 1.0 — used for: crack
+- "SplittingWood.wav" by MHockett — https://freesound.org/people/MHockett/sounds/249158/ — CC0 1.0 — used for: crack
+- "big log on dirt throwing.wav" by KrystianPawlowski — https://freesound.org/people/KrystianPawlowski/sounds/584891/ — CC0 1.0 — used for: fall
+- "wooden log drop" by ventousawins — https://freesound.org/people/ventousawins/sounds/681416/ — CC0 1.0 — used for: fall
+- "Firewood.wav" by babuhr — https://freesound.org/people/babuhr/sounds/511942/ — CC0 1.0 — used for: fall
+- "Picking up a log from a pile - XY" by Sadiquecat — https://freesound.org/people/Sadiquecat/sounds/801813/ — CC0 1.0 — used for: fall
+- "Axe Chop.mp3" by Evcy — https://freesound.org/people/Evcy/sounds/583272/ — CC0 1.0 — used for: glance
+- "Chop.ogg" by egomassive — https://freesound.org/people/egomassive/sounds/536736/ — CC0 1.0 — used for: glance
+- "Woosh (stick swung in the air)" by Dalesome — https://freesound.org/people/Dalesome/sounds/352719/ — CC0 1.0 — used for: whoosh
+- "Whoosh" by qubodup — https://freesound.org/people/qubodup/sounds/60013/ — CC0 1.0 — used for: whoosh
+- "Swing Woosh" by Jofae — https://freesound.org/people/Jofae/sounds/389590/ — CC0 1.0 — used for: whoosh
+- "Quiet Spring Woodland Ambience.wav" by ecfike — https://freesound.org/people/ecfike/sounds/160893/ — CC0 1.0 — used for: forest
+
+Textures and 3D models are procedurally generated in code (no third-party assets).
+three.js — MIT License, see ../THREE-LICENSE.txt

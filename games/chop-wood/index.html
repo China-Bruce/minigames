@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b3324">
+<title>Chop Wood · Realistic Wood Splitting Game with Real Axe Sounds | Turn Off Brain</title>
+<meta name="description" content="Chop Wood is a free, realistic 3D wood-splitting game. Swing a steel axe at logs on a chopping stump, watch the crack spread and the halves fly, and stack your woodpile — all with real recorded axe, split and log sounds. No download, works on phone and desktop.">
+<!-- 平台共享：集中配置 + 公共脚本（GA4 / 分享 / 浏览量 / 多语言）+ 录像模块 -->
+<script src="../../config.js"></script>
+<script src="../../site.js"></script>
+<script src="../../rec.js"></script>
+<link rel="preload" href="three.min.js" as="script">
+<style>
+:root{--ink:#1e2b3e;--acc:#2969c2;--acc1:#6ca3ef;--acc2:#1d4987;--line:#c2d5f0;--paper:#edf3fd;--head:#1d4072;--gbg:#e9f1fb;--alt1:#9ee7d3;--alt2:#4cc9a8;--alt3:#2b9c7e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#121821;font-family:"PingFang SC","Hiragino Sans GB","Hiragino Sans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);touch-action:none;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 40%,#2b3a50,#0a0e15)}
+#stage{position:relative;height:100vh;height:100dvh;width:100vw;margin:0 auto;overflow:hidden;background:#120e0c;box-shadow:0 0 50px #0009}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;left:0;right:0;top:0;padding:max(8px,env(safe-area-inset-top)) 10px 6px;display:flex;gap:8px;align-items:flex-start;pointer-events:none;background:linear-gradient(#000000aa,#00000000)}
+#top .col{flex:1;min-width:0}
+.row1{display:flex;align-items:center;gap:8px;min-width:0}
+#lvl{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px;opacity:.85}
+#score{margin-top:3px;font-size:22px;font-weight:900;text-shadow:0 1px 0 #fff8;line-height:1.2;white-space:nowrap}
+#score b{color:var(--acc);font-size:26px}
+#sbtns{display:flex;gap:6px;pointer-events:auto;flex-shrink:0;position:relative;z-index:6}
+.mini{width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:#fff9;font-size:17px;padding:0;cursor:pointer;line-height:1}
+.mini.off{opacity:.45}
+.langbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;height:36px;padding:0 10px;border-radius:18px;border:2px solid var(--acc1);background:#fff;font-size:13px;font-weight:900;color:var(--ink);font-family:inherit;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #0002}
+.langbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.gback{flex:none;position:relative;z-index:6;pointer-events:auto}
+.gback a{display:inline-block;font-size:13px;font-weight:900;color:var(--ink);text-decoration:none;background:#fffd;border:2px solid #fff;border-radius:999px;padding:4px 11px;box-shadow:0 2px 6px #0002;line-height:1.3;white-space:nowrap}
+#toast{position:absolute;left:50%;top:26%;transform:translate(-50%,0);max-width:calc(100% - 24px);text-align:center;font-weight:900;font-size:28px;color:var(--acc);text-shadow:0 3px 0 #fff,0 0 12px #fff;pointer-events:none;opacity:0;white-space:nowrap}
+#toast.pop{animation:cpop 1.3s ease-out}
+@keyframes cpop{0%{opacity:0;transform:translate(-50%,10px) scale(.4)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}55%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-28px) scale(1)}}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:7px 12px;border-radius:16px;background:#fffd;border:2px solid var(--line);font-size:13px;font-weight:700;text-align:center;pointer-events:none;transition:opacity .4s;opacity:0}
+#hint.show{opacity:1}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:radial-gradient(circle at 50% 40%,#fff8f3cc,#ffd8c8dd);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:5}
+.ov.show{display:flex}
+#result{justify-content:flex-end;padding-bottom:max(24px,env(safe-area-inset-bottom));background:linear-gradient(#fff0 30%,#fffffff4 58%);backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn{border:none;font-family:inherit;font-weight:900;font-size:22px;padding:13px 38px;border-radius:30px;color:#fff;background:linear-gradient(var(--acc1),var(--acc));box-shadow:0 6px 0 var(--acc2),0 10px 18px #0003;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--acc2)}
+.btn.alt{background:linear-gradient(var(--alt1),var(--alt2));box-shadow:0 6px 0 var(--alt3);font-size:17px;padding:10px 24px}
+.res{font-size:15px;line-height:1.8;font-weight:700;margin-bottom:14px}
+#adSlot{width:100%;flex:none}
+html.ads-on #adSlot{min-height:82px;margin-bottom:10px}
+@media (max-height:599px){html.ads-on #adSlot{display:none}}
+@media (min-height:800px){html.ads-on #adSlot{min-height:132px}}
+.reslinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.reslinks a,.reslinks button{font:inherit;font-size:13px;font-weight:800;color:var(--ink);text-decoration:none;background:#fffd;border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;line-height:1.3}
+.reslinks .more-next{border-color:#7be0b3;background:#effcf6}
+/* 玩法说明 / FAQ（电脑：游戏区下方；手机：全屏面板） */
+#guide{display:none}
+.side{color:var(--ink);user-select:text;-webkit-user-select:text;touch-action:pan-y}
+.side *{user-select:text;-webkit-user-select:text}
+.side .card{background:#f1f6fd;border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:0 4px 16px #0003;font-size:14px;line-height:1.6}
+.side h2{margin:0 0 6px;font-size:17px;color:var(--head)}
+.side p{margin:6px 0}.side ul{margin:4px 0;padding-left:18px}.side li{margin:3px 0}
+.side b{color:var(--head)}
+.side details{border-top:1px solid var(--line);padding:7px 0}.side details:first-of-type{border-top:0}
+.side summary{cursor:pointer;font-weight:800}
+.side a{color:var(--head);font-weight:800}
+.side .coming{color:#6d5560;font-size:13px}
+.gclose{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.glink{margin-top:12px;font:inherit;font-size:14px;font-weight:800;color:var(--ink);background:#fffd;border:2px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+.gbtn{position:absolute;right:8px;bottom:14px;margin:0;z-index:8;font-size:13px;padding:6px 14px;box-shadow:0 2px 6px #0003;pointer-events:auto}
+#tips{background:#1d1d2aaa;backdrop-filter:blur(2px);z-index:20}
+.tipbox{width:min(92%,340px);background:var(--gbg);border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px #0006;text-align:left}
+.tipbox h2{margin:0 0 8px;font-size:18px;color:var(--head)}
+.tipbox p{margin:6px 0;font-size:14.5px;line-height:1.55;font-weight:600}
+.tipbox p b{color:var(--head)}
+.tipbox .btn{display:block;margin:14px auto 4px;font-size:17px;padding:10px 28px}
+.tipbox .glink{display:block;margin:6px auto 0;font-size:12.5px;border-color:transparent;background:none;text-decoration:underline;color:#6d5560}
+.tipbox .reslinks{margin-top:8px}
+html.guide-open #guide{display:block;position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--gbg);padding:max(12px,env(safe-area-inset-top)) 14px 24px;overscroll-behavior:contain}
+html.guide-open .gclose{display:block;position:sticky;top:0;margin:0 0 12px auto;font:inherit;font-weight:900;font-size:14px;background:#fff;border:2px solid var(--acc1);border-radius:999px;padding:6px 14px;color:var(--ink);cursor:pointer;z-index:1}
+@media (hover:hover){
+  canvas{cursor:pointer}
+  .mini:hover,.langbtn:hover,.gback a:hover,.reslinks a:hover,.reslinks button:hover,.glink:hover{background:#fff;border-color:var(--acc1)}
+  .btn:hover{filter:brightness(1.07)}
+}
+/* 录像按钮位置（样式在共享 rec.js） */
+#recBar{left:8px;bottom:calc(10px + env(safe-area-inset-bottom))}
+/* 电脑（≥1024px 横屏）：画布居中放大、两侧不放文字；说明 / FAQ 在游戏区下方 */
+@media (min-width:1024px) and (min-height:560px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto;touch-action:auto}
+  #stage{width:min(100vw,calc(100dvh * 1.62));height:100dvh;margin:0 auto}
+  #guide{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;max-width:1040px;margin:0 auto;padding:30px 24px 48px}
+  #guide .card{width:100%}
+  #top{padding-left:16px;padding-right:16px}
+  #recBar{left:14px;bottom:14px}
+  .gbtn{right:14px;bottom:14px}
+  #hint{bottom:150px}
+}
+#stage:has(#result.show) #sbtns,#stage:has(#result.show) .gbtn{visibility:hidden}
+#lvl,#score{color:#fff;text-shadow:0 1px 3px #000a}#score b{color:#89b6f5}
+
+body{background:radial-gradient(ellipse at 50% 40%,#3b4532,#0d110b)}
+#stage{background:#9fb0a2}
+.gbtn{bottom:calc(10px + env(safe-area-inset-bottom))}
+#hint{bottom:calc(58px + env(safe-area-inset-bottom));background:#000b;color:#fff;border-color:#fff3}
+#lvl,#score{color:#fff;text-shadow:0 1px 3px #000c,0 0 8px #0006}#score b{color:#ffcf7a}
+.rcol{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;pointer-events:auto;position:relative;z-index:6}
+#tools{display:flex;gap:6px}
+.tbtn{height:30px;padding:0 10px;border-radius:15px;border:2px solid #ffffff55;background:#000a;color:#fff;font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap;line-height:1}
+.tbtn.on{background:linear-gradient(#bfe39a,#7fb94e);color:#14240a;border-color:#dff3c8}
+.tbtn.off{opacity:.6}
+canvas{cursor:crosshair}
+#toast{color:#ffcf7a;text-shadow:0 3px 0 #000,0 0 12px #000}
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1 class="sr" data-t="name">Chop Wood</h1>
+  <canvas id="c" aria-label="Chop Wood game"></canvas>
+  <div id="top">
+    <div class="col">
+      <div class="row1"><header class="gback" id="gback" hidden><a href="../../" id="btnBack" data-t="back">← Back</a></header></div>
+      <div id="lvl">Oak log</div>
+      <div id="score">Split 0</div>
+    </div>
+    <div class="rcol">
+      <div id="sbtns"><label class="langbtn" data-tt="lang" title="Language"><span aria-hidden="true">🌐</span><span id="langLbl">English</span><span aria-hidden="true">▾</span><select id="langSel" aria-label="Language / 语言 / 言語"><option value="en">English</option><option value="zh">中文</option><option value="ja">日本語</option></select></label><button class="mini" id="btnSnd" data-tt="sound" title="Sound">🔊</button><button class="mini" id="btnVib" data-tt="vib" title="Vibration">📳</button></div>
+      <div id="tools"><button type="button" class="tbtn on" id="btnAmb" data-tt="tt.amb" title="Forest sounds">🌲 <span data-t="amb">Forest</span></button></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="hint"></div>
+
+  <button type="button" class="glink gbtn" id="btnTips" data-t="tips.btn" aria-haspopup="dialog">Guide</button>
+  <div class="ov" id="tips" role="dialog" aria-modal="true" aria-labelledby="tipsT">
+    <div class="tipbox">
+      <h2 id="tipsT" data-t="tips.title">Quick tips</h2>
+      <p data-th="tips.1"></p>
+      <p data-th="tips.2"></p>
+      <button class="btn alt" type="button" id="btnTipsClose" data-t="tips.ok">Got it</button>
+      <div class="reslinks"><a href="../../" data-home data-t="more">🏠 More games</a><button type="button" id="btnShare" data-t="share">📤 Share</button></div>
+      <button type="button" class="glink" id="btnGuide" data-t="tips.more">Full guide &amp; FAQ</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 玩法说明 / 常见问题：电脑上在游戏区下方（滚动可见），手机上点「玩法」里的链接全屏打开。静态 HTML，搜索引擎可直接收录。 -->
+<div id="guide" aria-label="Guide">
+  <aside class="side" id="sideL">
+    <button type="button" class="gclose" id="btnGuideClose" data-t="g.close">✕ Close</button>
+    <div class="card"><h2 data-t="g.about.h">About</h2><div data-th="g.about"></div></div>
+    <div class="card"><h2 data-t="g.how.h">How to play</h2><div class="gsteps"><p data-th="step1"></p><p data-th="step2"></p><p data-th="step3"></p></div></div>
+  </aside>
+  <aside class="side" id="sideR">
+    <div class="card"><h2 data-t="g.ctrl.h">Controls</h2><div data-th="g.ctrl"></div></div>
+    <div class="card faq"><h2 data-t="g.faq.h">FAQ</h2>
+      <details open><summary data-t="g.q1"></summary><p data-t="g.a1"></p></details>
+      <details><summary data-t="g.q2"></summary><p data-t="g.a2"></p></details>
+      <details><summary data-t="g.q3"></summary><p data-t="g.a3"></p></details>
+      <details><summary data-t="g.q4"></summary><p data-t="g.a4"></p></details>
+      <details><summary data-t="g.q5"></summary><p data-t="g.a5"></p></details>
+    </div>
+    <div class="card plat-only"><h2 data-t="g.more.h">More games</h2><p><a href="../../" data-t="g.more">Browse all games →</a></p><p class="coming" data-t="g.coming"></p></div>
+  </aside>
+</div>
+
+<script>
+/* ---------- 多语言 en / zh / ja ---------- */
+(()=>{
+const LANGS=['en','zh','ja'],HTML_LANG={en:'en',zh:'zh-Hans',ja:'ja'},LBL={en:'English',zh:'中文',ja:'日本語'},KEY='tob_lang';
+function detect(){const pl=document.documentElement.dataset.langPage;if(LANGS.includes(pl))return pl;
+  let s=null;try{s=localStorage.getItem(KEY)}catch(e){}if(LANGS.includes(s))return s;
+  const list=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];
+  for(const raw of list){const l=String(raw||'').toLowerCase();if(l.startsWith('zh'))return'zh';if(l.startsWith('ja'))return'ja';if(l.startsWith('en'))return'en'}
+  return'en'}
+let LANG=detect();
+const TX={
+ "en": {
+  "tips.btn": "Guide",
+  "tips.title": "Quick tips",
+  "tips.ok": "Got it",
+  "tips.more": "Full guide & FAQ",
+  "sound": "Sound",
+  "vib": "Vibration",
+  "lang": "Language",
+  "back": "← Back",
+  "more": "🏠 More games",
+  "share": "📤 Share",
+  "g.close": "✕ Close",
+  "g.how.h": "How to play",
+  "g.ctrl.h": "Controls",
+  "g.faq.h": "FAQ",
+  "g.more.h": "More games",
+  "g.more": "Browse all games →",
+  "g.coming": "More satisfying mini-games are on the way ✨",
+  "title": "Chop Wood · Realistic Wood Splitting Game with Real Axe Sounds | Turn Off Brain",
+  "meta.desc": "Chop Wood is a free, realistic 3D wood-splitting game. Swing a steel axe at logs on a chopping stump, watch the crack spread and the halves fly, and stack your woodpile — all with real recorded axe, split and log sounds. No download, works on phone and desktop.",
+  "g.about.h": "About Chop Wood",
+  "g.about": "<p><b>Chop Wood</b> is a free wood-splitting game that runs right in your browser. A log stands on an old chopping stump in a quiet forest clearing; swing the axe, hear the thunk, watch the crack open and the two halves fly apart — then they get stacked on a growing woodpile.</p><p>Every sound is a <b>real recording</b>: axe chops, wood cracking, logs landing and the whoosh of the swing, with several takes per sound so it never repeats. The recordings are CC0 (public domain) from Freesound.org; see the credits file for the recordists.</p>",
+  "g.ctrl": "<ul><li><b>Phone / tablet:</b> tap the log to swing the axe at that spot.</li><li><b>Mouse:</b> move over the log to aim (an orange line shows where the blade lands), click to chop.</li><li><b>Keyboard:</b> Space / Enter = chop, ← → (or A / D) = aim.</li><li><b>Buttons:</b> 🌲 = forest ambience on/off, 🔊 sound, 📳 vibration, ⏺ = record a clip with sound and share it to X.</li></ul>",
+  "g.q1": "Is Chop Wood free?",
+  "g.a1": "Yes. It is completely free and runs in the browser — no download, no sign-up.",
+  "g.q2": "Are these real axe sounds?",
+  "g.a2": "Yes. They are real recordings of axes chopping and splitting logs, wood cracking and split pieces landing, released as CC0 by Freesound recordists (credits in the game's assets folder).",
+  "g.q3": "Why does a log sometimes take more hits?",
+  "g.a3": "Thicker logs, stringy woods like elm and logs with knots are tougher. Aim for the middle — hitting near the edge only glances off and chips the bark.",
+  "g.q4": "Can I record it and post it to X?",
+  "g.a4": "Yes — tap ⏺ to record a clip with sound, then tap “Share to X”. On a phone it opens the share sheet with the video; on a computer the video is saved and an X post window opens for you to attach it.",
+  "g.q5": "Does it work on my phone?",
+  "g.a5": "Yes, it is made for phones in portrait as well as desktop browsers. For the best sound turn off silent mode and avoid Bluetooth headphones, which add a delay.",
+  "rec.title": "Your wood-chopping clip 🎬",
+  "name": "Chop Wood",
+  "sub": "Split logs with a real axe — real recorded sounds",
+  "tips.1": "🪓 <b>Tap the log</b> to swing the axe. Hit the <b>middle</b> — near the edge it just glances off.",
+  "tips.2": "🪵 Big, knotty or elm logs take a few hits. Split halves get stacked on the woodpile. Keyboard: Space = chop, ← → = aim.",
+  "step1": "👆 <b>Tap</b> the log (or click it) to swing the axe down on that spot.",
+  "step2": "🎯 Aim for the <b>centre</b>: the crack spreads faster and the log splits in one or two hits. Near the edge the blade glances off and only knocks off bark.",
+  "step3": "🪵 Knotted, thick and stringy logs are tougher. Each split log adds two pieces to your <b>woodpile</b>, and a new log is set up automatically.",
+  "score": "Split {s}",
+  "hint.load": "Loading axe sounds… {p}%",
+  "hint.play": "🪓 Tap the log to chop — aim for the middle",
+  "hint.keys": "🪓 Click the log to chop · Space = chop · ← → = aim",
+  "hint.nogl": "Your browser can't show 3D graphics",
+  "hint.glance": "Glanced off — aim closer to the middle",
+  "hint.knot": "🪵 Knotty log — it takes a few more hits",
+  "toast": "{s} logs split! 🪓",
+  "log.oak": "Oak log",
+  "log.pine": "Pine log",
+  "log.birch": "Birch log",
+  "log.elm": "Elm log",
+  "knotty": "knotty",
+  "tt.amb": "Forest sounds",
+  "amb": "Forest",
+  "share.score": "I split {s} logs in Chop Wood 🪓",
+  "share.plain": "Chop Wood — split logs with a realistic axe and real sounds",
+  "rec.text": "Splitting wood with a realistic axe 🪓 turnoffbrain.com",
+  "lvl": "{name}"
+ },
+ "zh": {
+  "tips.btn": "玩法",
+  "tips.title": "小提示",
+  "tips.ok": "知道了",
+  "tips.more": "完整玩法与常见问题",
+  "sound": "音效",
+  "vib": "震动",
+  "lang": "语言",
+  "back": "← 返回",
+  "more": "🏠 更多游戏",
+  "share": "📤 分享",
+  "g.close": "✕ 关闭",
+  "g.how.h": "怎么玩",
+  "g.ctrl.h": "操作方式",
+  "g.faq.h": "常见问题",
+  "g.more.h": "更多游戏",
+  "g.more": "查看全部游戏 →",
+  "g.coming": "更多解压小游戏正在制作中 ✨",
+  "title": "砍柴 · 逼真劈柴小游戏，真实斧头音效 | 关脑小游戏",
+  "meta.desc": "砍柴是一款免费的逼真3D劈柴小游戏：抡起钢斧砍向树桩上的原木，看裂缝一点点张开、两半木头飞出去，再码成一垛柴。斧子砍木、木头开裂、柴块落地全是真实录音。免下载，手机电脑都能玩。",
+  "g.about.h": "关于砍柴",
+  "g.about": "<p><b>砍柴</b>是一款在浏览器里直接玩的免费劈柴小游戏。林间空地上一个老树桩，上面立着一截原木；抡下斧子，“咚”的一声，裂缝张开，两半木头飞出去，接着被码到旁边越堆越高的柴垛上。</p><p>所有声音都是<b>真实录音</b>：斧子砍进木头、木头开裂、柴块落地、挥斧的风声，每种声音都有好几条轮换，不会听腻。录音来自 Freesound.org 的 CC0（公有领域）素材，录音者名单见素材目录里的 CREDITS 文件。</p>",
+  "g.ctrl": "<ul><li><b>手机 / 平板：</b>点原木上的位置，斧子就砍向那里。</li><li><b>鼠标：</b>在原木上移动瞄准（橙色线就是斧刃落点），点击砍下。</li><li><b>键盘：</b>空格 / 回车 = 砍，← →（或 A / D）= 瞄准。</li><li><b>按钮：</b>🌲 = 林间环境声开关，🔊 声音，📳 振动，⏺ = 录一段带声音的视频，可以直接发到 X。</li></ul>",
+  "g.q1": "砍柴免费吗？",
+  "g.a1": "免费。直接在浏览器里玩，不用下载，也不用注册。",
+  "g.q2": "是真的斧头声音吗？",
+  "g.a2": "是的。斧子砍木、劈开原木、木头开裂、柴块落地都是真实录音，来自 Freesound 录音者以 CC0 公开的素材（名单在游戏素材目录里）。",
+  "g.q3": "为什么有的木头要砍好几下？",
+  "g.a3": "粗的、带节疤的、榆木这种纤维缠绕的木头更难劈。尽量砍中间——砍到边上斧子会滑开，只能削掉点树皮。",
+  "g.q4": "能录下来发到 X 吗？",
+  "g.a4": "可以。点 ⏺ 录一段带声音的视频，再点「分享到 X」：手机上会弹出系统分享面板并带上视频；电脑上会先保存视频，再打开 X 发帖页，把视频加进去就能发。",
+  "g.q5": "手机上能玩吗？",
+  "g.a5": "能，竖屏手机和电脑浏览器都适配了。想要声音更好，关掉静音模式，尽量别用蓝牙耳机（会有延迟）。",
+  "rec.title": "你的砍柴录像 🎬",
+  "name": "砍柴",
+  "sub": "抡起斧子劈原木，真实录音的砍柴声",
+  "tips.1": "🪓 <b>点原木</b>就会抡斧子砍下去。尽量砍<b>中间</b>，砍到边上会滑开。",
+  "tips.2": "🪵 粗的、带节疤的、榆木要多砍几下。劈开的木头会自动码到柴垛上。键盘：空格 = 砍，← → = 瞄准。",
+  "step1": "👆 <b>点</b>一下原木（或用鼠标点），斧子就砍向那个位置。",
+  "step2": "🎯 瞄准<b>中间</b>：裂缝张得快，一两下就劈开。砍到边上斧刃会滑开，只能削掉一块树皮。",
+  "step3": "🪵 带节疤、粗、纤维缠绕的木头更难劈。每劈开一根，两半木头就会码到<b>柴垛</b>上，再自动放上新的原木。",
+  "score": "已劈 {s} 根",
+  "hint.load": "正在加载砍柴声音… {p}%",
+  "hint.play": "🪓 点原木砍下去，尽量砍中间",
+  "hint.keys": "🪓 点原木砍 · 空格 = 砍 · ← → = 瞄准",
+  "hint.nogl": "你的浏览器无法显示3D画面",
+  "hint.glance": "砍偏了，斧子滑开了——往中间砍",
+  "hint.knot": "🪵 带节疤的木头，要多砍几下",
+  "toast": "已经劈了 {s} 根！🪓",
+  "log.oak": "橡木",
+  "log.pine": "松木",
+  "log.birch": "白桦",
+  "log.elm": "榆木",
+  "knotty": "带节疤",
+  "tt.amb": "林间环境声",
+  "amb": "森林",
+  "share.score": "我在「砍柴」里劈了 {s} 根木头 🪓",
+  "share.plain": "砍柴——用逼真的斧子劈原木，真实录音的砍柴声",
+  "rec.text": "用逼真的斧子劈柴 🪓 turnoffbrain.com",
+  "lvl": "{name}"
+ },
+ "ja": {
+  "tips.btn": "遊び方",
+  "tips.title": "ワンポイント",
+  "tips.ok": "OK",
+  "tips.more": "くわしい遊び方・FAQ",
+  "sound": "サウンド",
+  "vib": "バイブ",
+  "lang": "言語",
+  "back": "← 戻る",
+  "more": "🏠 他のゲーム",
+  "share": "📤 シェア",
+  "g.close": "✕ 閉じる",
+  "g.how.h": "遊び方",
+  "g.ctrl.h": "操作方法",
+  "g.faq.h": "よくある質問",
+  "g.more.h": "他のゲーム",
+  "g.more": "すべてのゲームを見る →",
+  "g.coming": "スッキリ系ミニゲームを制作中 ✨",
+  "title": "薪割り · 本物の斧の音で遊ぶリアルな薪割りゲーム | 脳オフゲーム",
+  "meta.desc": "薪割りは無料のリアルな3D薪割りゲーム。切り株の上の丸太に鋼の斧を振り下ろすと、割れ目が広がって二つに割れて飛び、薪の山に積まれていきます。斧の音、木が割れる音、薪が落ちる音はすべて本物の録音。ダウンロード不要、スマホでもPCでも遊べます。",
+  "g.about.h": "薪割りについて",
+  "g.about": "<p><b>薪割り</b>はブラウザですぐ遊べる無料の薪割りゲームです。静かな森の空き地、古い切り株の上に丸太が立っています。斧を振り下ろすと「コーン」と響き、割れ目が開いて二つに割れて飛び、横の薪の山に積まれていきます。</p><p>音はすべて<b>本物の録音</b>：斧が木に食い込む音、木が裂ける音、薪が落ちる音、斧を振る風切り音。音ごとに複数のテイクを切り替えるので飽きません。録音は Freesound.org の CC0（パブリックドメイン）素材で、録音者は素材フォルダの CREDITS に記載しています。</p>",
+  "g.ctrl": "<ul><li><b>スマホ / タブレット：</b>丸太をタップすると、その位置に斧を振り下ろします。</li><li><b>マウス：</b>丸太の上で動かして狙い（オレンジの線が刃の落ちる位置）、クリックで割ります。</li><li><b>キーボード：</b>スペース / Enter = 割る、← →（または A / D）= 狙う。</li><li><b>ボタン：</b>🌲 = 森の環境音オン/オフ、🔊 音、📳 振動、⏺ = 音付きで録画して X にシェア。</li></ul>",
+  "g.q1": "薪割りは無料ですか？",
+  "g.a1": "はい、完全無料です。ブラウザで遊べるので、ダウンロードも登録も不要です。",
+  "g.q2": "本物の斧の音ですか？",
+  "g.a2": "はい。斧で丸太を割る音、木が裂ける音、割れた薪が落ちる音はすべて本物の録音で、Freesound の録音者が CC0 で公開した素材です（クレジットはゲームの素材フォルダにあります）。",
+  "g.q3": "何回も叩かないと割れない丸太があるのはなぜ？",
+  "g.a3": "太い丸太、節のある丸太、繊維がからんだニレは割れにくいです。真ん中を狙いましょう。端に当たると刃がすべって樹皮が少し飛ぶだけです。",
+  "g.q4": "録画して X に投稿できますか？",
+  "g.a4": "できます。⏺ で音付きの動画を録画し、「X でシェア」をタップ。スマホでは動画付きで共有メニューが開き、PC では動画を保存してから X の投稿画面が開くので、動画を添付して投稿できます。",
+  "g.q5": "スマホでも遊べますか？",
+  "g.a5": "はい、縦向きのスマホにも PC のブラウザにも対応しています。音を楽しむならマナーモードをオフにし、遅延のある Bluetooth イヤホンは避けるのがおすすめです。",
+  "rec.title": "薪割りの録画 🎬",
+  "name": "薪割り",
+  "sub": "リアルな斧で丸太を割ろう、本物の録音つき",
+  "tips.1": "🪓 <b>丸太をタップ</b>すると斧を振り下ろします。<b>真ん中</b>を狙って。端だと刃がすべります。",
+  "tips.2": "🪵 太い丸太、節のある丸太、ニレは何回か必要。割れた薪は薪の山に積まれます。キーボード：スペース = 割る、← → = 狙う。",
+  "step1": "👆 丸太を<b>タップ</b>（クリック）すると、その位置に斧を振り下ろします。",
+  "step2": "🎯 <b>真ん中</b>を狙うと割れ目が早く広がり、1〜2回で割れます。端だと刃がすべって樹皮が飛ぶだけ。",
+  "step3": "🪵 節のある丸太、太い丸太、繊維のからんだ丸太は手ごわい。割るたびに二つの薪が<b>薪の山</b>に積まれ、新しい丸太が自動で置かれます。",
+  "score": "{s} 本割った",
+  "hint.load": "斧の音を読み込み中… {p}%",
+  "hint.play": "🪓 丸太をタップして割ろう。真ん中を狙って",
+  "hint.keys": "🪓 丸太をクリックで割る · スペース = 割る · ← → = 狙う",
+  "hint.nogl": "このブラウザでは3Dを表示できません",
+  "hint.glance": "すべった！もっと真ん中を狙って",
+  "hint.knot": "🪵 節のある丸太。何回か叩こう",
+  "toast": "{s} 本割った！🪓",
+  "log.oak": "ナラの丸太",
+  "log.pine": "マツの丸太",
+  "log.birch": "シラカバの丸太",
+  "log.elm": "ニレの丸太",
+  "knotty": "節あり",
+  "tt.amb": "森の環境音",
+  "amb": "森",
+  "share.score": "「薪割り」で {s} 本割った 🪓",
+  "share.plain": "薪割り — リアルな斧と本物の音で丸太を割るゲーム",
+  "rec.text": "リアルな斧で薪割りしてみた 🪓 turnoffbrain.com",
+  "lvl": "{name}"
+ }
+};
+function t(k,v){let s=TX[LANG][k];if(s===undefined)s=TX.en[k];if(s===undefined)s=k;
+  return v?String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m):s}
+const subs=[];
+function apply(){
+  const h=document.documentElement;h.lang=HTML_LANG[LANG];h.dataset.uiLang=LANG;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
+  document.querySelectorAll('[data-th]').forEach(el=>{el.innerHTML=t(el.dataset.th)});
+  document.querySelectorAll('[data-tt]').forEach(el=>{el.title=t(el.dataset.tt)});
+  const lb=document.getElementById('langLbl');if(lb)lb.textContent=LBL[LANG];
+  const sel=document.getElementById('langSel');if(sel)sel.value=LANG;
+}
+function set(l,fromSite){if(!LANGS.includes(l)||l===LANG&&fromSite)return;
+  if(!fromSite&&window.Site&&Site.setLang&&Site.setLang(l))return;
+  LANG=l;if(!fromSite){try{localStorage.setItem(KEY,l)}catch(e){}}
+  apply();subs.forEach(f=>{try{f(l)}catch(e){}})}
+window.PK_I18N={t,lang:()=>LANG,set,onChange:f=>subs.push(f),apply};
+if(window.Site&&Site.onLang)Site.onLang(l=>set(l,true));
+function init(){apply();const sel=document.getElementById('langSel');if(sel)sel.addEventListener('change',()=>set(sel.value))}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener('click',e=>{
+  const tips=document.getElementById('tips');
+  if(e.target.closest('#btnTips')){tips.classList.add('show')}
+  else if(e.target.closest('#btnTipsClose')||e.target===tips){tips.classList.remove('show')}
+  else if(e.target.closest('#btnGuide')){tips.classList.remove('show');const g=document.getElementById('guide');
+    if(matchMedia('(min-width:1024px) and (min-height:560px)').matches){if(g)g.scrollIntoView({behavior:'smooth'});return}
+    document.documentElement.classList.add('guide-open');if(g)g.scrollTop=0}
+  else if(e.target.closest('#btnGuideClose'))document.documentElement.classList.remove('guide-open')});
+})();
+</script>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+<script>
+// 平台接入：分享 + 左上角「返回」
+(() => {
+  const tr = window.PK_I18N.t;
+  const b = document.getElementById('btnShare');
+  if (b && window.Site) {
+    b.addEventListener('click', () => {
+      const n = (document.getElementById('score').textContent || '').match(/\d+/);
+      const text = n && +n[0] ? tr('share.score', { s: n[0] }) : tr('share.plain');
+      Site.share({ title: tr('name'), text, url: Site.shareUrlFor('games/chop-wood/') });
+    });
+  } else if (b) b.remove();
+  const back = document.getElementById('gback');
+  const a = document.getElementById('btnBack');
+  if (back && a && window.Site) {
+    back.hidden = false;
+    a.addEventListener('click', e => {
+      let fromHome = false;
+      try { const r = new URL(document.referrer); fromHome = r.origin === location.origin && r.pathname === new URL(a.href).pathname; } catch (err) {}
+      if (fromHome && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  }
+})();
+</script>
+<script src="../../ad.js"></script>
+</body>
+</html>
