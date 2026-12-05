@@ -89,6 +89,8 @@ const PAGES = [
     genre: { en: ['Casual', 'Relaxing', 'Simulation'], zh: ['休闲', '解压', '模拟'], ja: ['カジュアル', '癒し', 'シミュレーション'] } },
   { src: 'games/drum-kit/index.html', route: 'games/drum-kit/', kind: 'game', slug: 'drum-kit', priority: '0.9', lvlName: 'fin.red',
     genre: { en: ['Music', 'Casual', 'Simulation'], zh: ['音乐', '休闲', '模拟'], ja: ['音楽', 'カジュアル', 'シミュレーション'] } },
+  { src: 'games/chop-wood/index.html', route: 'games/chop-wood/', kind: 'game', slug: 'chop-wood', priority: '0.9', lvlName: 'log.oak',
+    genre: { en: ['Casual', 'Relaxing', 'Simulation'], zh: ['休闲', '解压', '模拟'], ja: ['カジュアル', '癒し', 'シミュレーション'] } },
   { src: 'about.html', route: 'about', kind: 'page', priority: '0.4' },
   { src: 'privacy.html', route: 'privacy', kind: 'page', priority: '0.3' },
   { src: 'terms.html', route: 'terms', kind: 'page', priority: '0.3' },

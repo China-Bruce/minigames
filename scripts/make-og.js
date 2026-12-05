@@ -148,6 +148,9 @@ GAMES['fidget-spinner'] = { bg: '#f7d4d7', en: { name: "Fidget Spinner", tag: "F
 GAMES['drum-kit'] = { bg: '#2a1d17', en: { name: "Drum Kit", tag: "A realistic 3D drum set with real recorded sounds", site: "Turn Off Brain" },
     zh: { name: "架子鼓", tag: "逼真的3D架子鼓，真实录音鼓声", site: "关脑小游戏" },
     ja: { name: "ドラムセット", tag: "本物の録音で鳴るリアルな3Dドラム", site: "脳オフゲーム" } };
+GAMES['chop-wood'] = { bg: '#3b4a2c', en: { name: "Chop Wood", tag: "Split logs with a realistic axe and real recorded sounds", site: "Turn Off Brain" },
+    zh: { name: "砍柴", tag: "抡起斧子劈原木，真实录音的砍柴声", site: "关脑小游戏" },
+    ja: { name: "薪割り", tag: "リアルな斧で丸太を割ろう、本物の録音つき", site: "脳オフゲーム" } };
 const GAME = GAMES['pupu-nose'];
 const FONT = `font-family:"Noto Sans CJK SC","Noto Sans CJK JP","Noto Sans",system-ui,sans-serif`;
 const css = `*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;overflow:hidden;${FONT};color:#3b2a33}`;
