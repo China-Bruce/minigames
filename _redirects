@@ -87,3 +87,17 @@
 /zh/page/5/ /zh/page/4/ 301
 /ja/page/5 /ja/page/4/ 301
 /ja/page/5/ /ja/page/4/ 301
+
+# 已下架：捏碎方便面（解压面）、剥橘子（剥桔子）
+/games/crush-noodles/* / 301
+/games/crush-noodles / 301
+/zh/games/crush-noodles/* /zh/ 301
+/zh/games/crush-noodles /zh/ 301
+/ja/games/crush-noodles/* /ja/ 301
+/ja/games/crush-noodles /ja/ 301
+/games/peel-orange/* / 301
+/games/peel-orange / 301
+/zh/games/peel-orange/* /zh/ 301
+/zh/games/peel-orange /zh/ 301
+/ja/games/peel-orange/* /ja/ 301
+/ja/games/peel-orange /ja/ 301

@@ -70,12 +70,6 @@ GAMES['pottery-wheel'] = { bg: '#f7ded4', en: { name: "Pottery Wheel", tag: "Sha
 GAMES['high-pressure-wash'] = { bg: '#b7e3f2', en: { name: "Pressure Wash", tag: "Hold to spray and blast the dirt away", site: "Turn Off Brain" },
     zh: { name: "高压水枪洗地", tag: "按住喷射，把脏东西冲得干干净净", site: "关脑小游戏" },
     ja: { name: "高圧洗浄", tag: "押しっぱなしで噴射して、汚れを洗い流す", site: "脳オフゲーム" } };
-GAMES['peel-orange'] = { bg: '#ffe7c2', en: { name: "Peel an Orange", tag: "Peel the skin, pull the segments apart, and eat", site: "Turn Off Brain" },
-    zh: { name: "剥橘子", tag: "把皮剥下来，再一瓣瓣掰开吃掉", site: "关脑小游戏" },
-    ja: { name: "みかんの皮むき", tag: "皮をむいて、房を一つずつ分けて食べる", site: "脳オフゲーム" } };
-GAMES['crush-noodles'] = { bg: '#f3e0b8', en: { name: "Crush Instant Noodles", tag: "Crush the brick through the pack, then tear in the seasoning", site: "Turn Off Brain" },
-    zh: { name: "捏碎方便面", tag: "隔着包装把面饼捏得粉碎，再撒上调料", site: "关脑小游戏" },
-    ja: { name: "カップ麺を砕く", tag: "袋の上から麺を砕いて、スープの素をふりかける", site: "脳オフゲーム" } };
 GAMES['shear-sheep'] = { bg: '#c5e8ff', en: { name: "Shear the Sheep", tag: "Glide the clippers through fluffy wool until the sheep is bare", site: "Turn Off Brain" },
     zh: { name: "给羊剪毛", tag: "用电推子滑过蓬松的羊毛，剪完它会害羞地咩叫", site: "关脑小游戏" },
     ja: { name: "羊の毛刈り", tag: "ふわふわの毛にバリカンを滑らせると、羊ははにかんで鳴く", site: "脳オフゲーム" } };

@@ -7,8 +7,6 @@
  */
 export const GAMES = {
   'high-pressure-wash': { title: '高压水枪洗地', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
-  'peel-orange': { title: '剥橘子', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
-  'crush-noodles': { title: '捏碎方便面', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'shear-sheep': { title: '给羊剪毛', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'poke-jelly': { title: '戳果冻', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
   'swat-mosquito': { title: '拍蚊子', rank: false, maxScore: 1000000, maxPerSec: 400, minSec: 5, maxSec: 3 * 3600 },
